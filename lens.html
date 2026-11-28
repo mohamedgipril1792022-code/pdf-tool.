@@ -141,7 +141,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     
     
     
-    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة للصفحة. ولا تُرسَل الصفحة إلا لو فيها أرقام قضايا أو قراءتها ضعيفة، ومرة واحدة فقط لكل حكم: النتيجة تُحفظ مع الحكم ولا تُقرأ تاني بعد الإغلاق.</span></div>
+    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><label class="chk" id="gautol"><input type="checkbox" id="gauto"> في التسجيل الجنائي: صفحات أرقام القضايا تتقرأ بجوجل تلقائيًا (لو المفتاح متسجّل) <span class="hint">— الأرقام العربية-الهندية (٠-٩) مش بتتقرأ صح بالتسراكت، فسطور أرقام القضايا بتتقرأ بجوجل؛ والصفحة الواحدة بتتقرأ بجوجل مرة واحدة بس</span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة للصفحة. ولا تُرسَل الصفحة إلا لو فيها أرقام قضايا أو قراءتها ضعيفة، ومرة واحدة فقط لكل حكم: النتيجة تُحفظ مع الحكم ولا تُقرأ تاني بعد الإغلاق.</span></div>
     <div style="margin:6px 0"><button id="winck" type="button" class="s">🩺 فحص القارئ</button><div id="winckr" style="margin-top:6px;line-height:1.9"></div></div>
     <details class="lset" id="wini"><summary>📥 تثبيت قارئ ويندوز على جهاز آخر</summary>
       <ol class="hint" style="margin:6px 0;padding-inline-start:22px;line-height:1.9"><li>اضغط الزر أدناه لنسخ أمر التثبيت.</li><li>على ذلك الجهاز: كليك يمين على زر ابدأ ← «Terminal (Admin)» أو «Windows PowerShell (Admin)».</li><li>الصق (Ctrl+V) ثم Enter وانتظر حتى تظهر «تم التثبيت بنجاح».</li><li>في Edge: اسمح بـ «Local network» للموقع، ثم أعد فتح البرنامج.</li></ol>
@@ -918,6 +918,23 @@ const GT={wait:'…جارٍ القراءة',empty:'لم يجد جوجل نصًا
 const GV={bad:false,n:0,pg:0};
 function gKey(){try{return(localStorage.getItem(NS+'gkey')||'').trim()}catch(e){return''}}
 function gOn(){const c=$('gon');return !!(c&&c.checked&&!GV.bad&&gKey()&&navigator.onLine!==false)}
+/* المفتاح متسجّل والجهاز متصل — شرط اتصال/تكلفة بس (من غير مفتاح مفيش قراءة بجوجل خالص) */
+function gReady(){return !!(gKey()&&!GV.bad&&navigator.onLine!==false)}
+/* الإعداد الخام لقراءة صفحات أرقام القضايا بجوجل — الافتراضي مفعّل */
+function gAutoRaw(){try{return localStorage.getItem(NS+'gauto')!=='0'}catch(e){return true}}
+/* افتراضي التسجيل الجنائي (١٧٣): صفحة فيها رقم قضية/دعوى تتقرأ بجوجل من غير ما يفعّل القارئ بنفسه،
+   طالما المفتاح متسجّل. في pdf tools الحالة زي ما كانت (تفعيل يدوي). */
+function gAuto(){return MODE==='t'&&gAutoRaw()}
+/* هل الصفحة فيها سطر رقم قضية/دعوى؟ (نفس تعبير ١٧٢) */
+function gCase(r){try{for(const l of((r&&r.data&&r.data.lines)||[])){if(GCQ.test((l&&l.text)||''))return true}return false}catch(e){return false}}
+/* القرار النهائي: هل الصفحة دي تتقرأ بجوجل؟ (قاعدة واحدة تجمع ١٧٢ و١٧٣) */
+function gShould(r){
+  if(!r||!r.data||!Array.isArray(r.data.lines)||r._gg)return false;   /* اتقرأت بجوجل قبل كده — مفيش فلوس مرتين */
+  const byCase=gCase(r),weak=(r.data.confidence||100)<60;
+  if(!byCase&&!weak)return false;                                     /* أسباب/منطوق/حيثيات: محلي مجانًا */
+  if(!gReady())return false;                                          /* مفيش مفتاح أو النت واقف */
+  return byCase?(gAuto()||gOn()):gOn();                              /* أرقام القضايا: افتراضي في التسجيل أو بتفعيل القارئ — غيرها: بتفعيل القارئ */
+}
 function gSt(t){const e=$('gst');if(e)e.textContent=t}
 async function gCall(b64){
   const res=await fetch('https://vision.googleapis.com/v1/images:annotate?key='+encodeURIComponent(gKey()),{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1016,7 +1033,11 @@ function needG(r){
   }catch(e){return true}
 }
 async function gFix(c,r){
-  if(!gOn()||!c||!c.width||!r||!r.data||!Array.isArray(r.data.lines)||r._gg||!needG(r))return r;
+  /* قواعد ١٧٢ زي ما هي: مفيش قراءة تانية لنفس الصفحة (r._gg) = مفيش فلوس تتدفع مرتين،
+     والصفحات العادية (أسباب/منطوق/حيثيات) تتقرأ محليًا مجانًا.
+     زيادة ١٧٣: صفحة أرقام القضايا في التسجيل الجنائي تتقرأ بجوجل افتراضيًا لو المفتاح متسجّل
+     (الأرقام العربية-الهندية ٠-٩ مش بتتقرأ صح بمحرك تسراكت العربي، فالقراءة المحلية بتطلّع الرقم غلط). */
+  if(!c||!c.width||!gShould(r))return r;
   const L=r.data.lines,pk=gPick(L),idx=[];
   L.forEach((l,i)=>{if(!l||!l.bbox)return;const t=(l.text||'').trim();if(t&&(pk.has(i)||/[0-9٠-٩۰-۹]/.test(t)||((l.confidence||100)<60&&t.length>=3)))idx.push(i)});
   if(!idx.length)return r;
@@ -1061,7 +1082,9 @@ async function gFix(c,r){
   return r;
 }
 (function(){
-  const on=$('gon'),ky=$('gkey'),bt=$('gtest');if(!on||!ky)return;
+  const on=$('gon'),ky=$('gkey'),bt=$('gtest'),au=$('gauto');if(!on||!ky)return;
+  if(au){const lab=au.closest('label');if(lab)lab.hidden=MODE!=='t';au.checked=gAutoRaw();
+   au.onchange=()=>{try{localStorage.setItem(NS+'gauto',au.checked?'1':'0')}catch(e){}GV.bad=false}}
   try{on.checked=localStorage.getItem(NS+'gon')==='1';ky.value=gKey()}catch(e){}
   const box=$('gbox'),sh=()=>{if(box)box.hidden=!on.checked;if(on.checked&&!gKey())gSt(GT.need);else if(!on.checked)gSt('')};sh();
   on.onchange=()=>{try{localStorage.setItem(NS+'gon',on.checked?'1':'0')}catch(e){}GV.bad=false;sh()};
@@ -1119,7 +1142,7 @@ function render(force){
       el.querySelector('button').onclick=async()=>{await copy(el.querySelector('textarea').value);flash(el.querySelector('button'))};
       box.appendChild(el);bindCard(el);
     }
-    el.classList.toggle('warn',low);try{el.querySelector('.gpg').hidden=!gOn()}catch(e){}
+    el.classList.toggle('warn',low);try{el.querySelector('.gpg').hidden=!gReady()}catch(e){}
     el.querySelector('span').textContent='صفحة '+p+({j:' · حكم',r:' · تقرير مفوض',p:' · عريضة/أخرى'}[S.raw[p].dt]||'')+(S.raw[p].gg?' · قراءة جوجل ✓':'')+(low&&!S.raw[p].gg?' ⚠ جودة القراءة ضعيفة — جرّب الدقة العالية':'');
     setCard(el,txt0||'(لا يوجد نص مقروء في هذه الصفحة)',force);setChips(el,S.raw[p].lw);if(!el._nums||force)setNums(el,S.raw[p].nums)
   });
@@ -4167,5 +4190,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٢</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٣</div></body>
 </html>
