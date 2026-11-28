@@ -91,6 +91,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     <div class="hint">كود هذا الجهاز:</div>
     <div id="phCode" style="font-size:26px;font-weight:800;letter-spacing:8px;direction:ltr;text-align:center;color:var(--gold)">----</div>
     <div class="hint" id="phRS"></div>
+    <div class="row" style="justify-content:center"><button id="phPairB" hidden>🔗 ربط جهاز جديد (كود جديد)</button></div>
   </div>
   <div id="phSB" hidden style="margin-top:8px">
     <div class="row"><input id="phIn" type="text" inputmode="numeric" maxlength="4" placeholder="كود الجهاز المستقبِل (٤ أرقام)" style="flex:1;direction:ltr;text-align:center;font-size:20px">
@@ -3608,11 +3609,54 @@ var qrcode = function() {
 let phPeer=null,phBeacon=null;
 let LAPID='';try{LAPID=localStorage.getItem(NS+'lapid')||''}catch(e){}
 if(!/^pdftg-l-/.test(LAPID)){LAPID='pdftg-l-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);try{localStorage.setItem(NS+'lapid',LAPID)}catch(e){}}
+let TID='';try{TID=localStorage.getItem(NS+'tid')||''}catch(e){}   // المعرف الدائم للموبايل المربوط — مفيش غيره يقدر يبعت صور أو أوامر حذف
+function saveTID(v){TID=v||'';try{if(TID)localStorage.setItem(NS+'tid',TID);else localStorage.removeItem(NS+'tid')}catch(e){}}
+// بوابة الأمان: أي اتصال جديد لازم يكون من الموبايل المربوط، أو يعدّي بسماح صريح على الشاشة الأول
+let apT=0;
+function phKickAp(){clearTimeout(apT);const o=document.getElementById('phAp');if(o)o.remove()}
+function phAsk(src,c,onAns){
+  phKickAp();
+  const d=document.createElement('div');d.id='phAp';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  const box=document.createElement('div');box.style.cssText='background:#1c1c22;border:1px solid #444;border-radius:14px;padding:18px;max-width:340px;text-align:center;color:#eee';
+  const t1=document.createElement('div');t1.style.cssText='font-size:30px';t1.textContent='📱';
+  const t2=document.createElement('div');t2.style.cssText='font-weight:800;margin:8px 0 4px';t2.textContent=src==='code'?'جهاز بيحاول يربط لأول مرة بالكود':'جهاز بيحاول يتصل باللاب';
+  const t3=document.createElement('div');t3.style.cssText='direction:ltr;word-break:break-all;font-size:11px;opacity:.6';t3.textContent=String(c.peer||'');
+  const t4=document.createElement('div');t4.style.cssText='font-size:13px;opacity:.8;margin:8px 0';t4.textContent='سمّح بس لو ده موبايلك اللي قدامك دلوقتي.';
+  const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;justify-content:center';
+  const by=document.createElement('button');by.textContent='✅ سماح';by.className='pri';
+  const bn=document.createElement('button');bn.textContent='⛔ رفض';
+  rw.appendChild(by);rw.appendChild(bn);
+  box.appendChild(t1);box.appendChild(t2);box.appendChild(t3);box.appendChild(t4);box.appendChild(rw);d.appendChild(box);document.body.appendChild(d);
+  const done=ok=>{phKickAp();onAns(ok)};
+  by.onclick=()=>done(true);bn.onclick=()=>done(false);
+  apT=setTimeout(()=>done(false),60000);
+}
+function phReject(c,why){   // رفض هادي: بلّغ الجهاز التاني واقفل — ومفيش أي أمر بيتنفذ منه
+  try{if(c.open)c.send({t:'rej'});else c.on('open',()=>{try{c.send({t:'rej'})}catch(e){}})}catch(e){}
+  setTimeout(()=>{try{c.close()}catch(e){}},900);
+  const e=$('phRS');if(e)e.textContent=why;phDotSet('⛔ اتصال مرفوض');
+}
+function phGate(c,src){
+  if(TID&&c.peer===TID){c._ok=true;attachRecv(c);return}   // الموبايل المربوط: يعدّي على طول من غير سؤال
+  if(TID){phReject(c,'⛔ اتصال مرفوض من جهاز غير معروف — لو ده موبايلك: دوس «ربط جهاز جديد»');return}
+  phAsk(src,c,ok=>{   // مفيش جهاز مربوط لسه: أول ربط بسماح صريح على الشاشة
+    if(!ok){phReject(c,'⛔ اترفض طلب الربط');return}
+    saveTID(c.peer);
+    if(src==='code'){   // الربط بالكود: ابعت المعرف الدائم وبعدين اقفل باب الكود — ميفتحش تاني غير من «ربط جهاز جديد»
+      const fin=()=>{try{c.send({t:'lap',id:LAPID})}catch(e){}
+        setTimeout(()=>{try{c.close()}catch(e){}try{phBeacon&&phBeacon.destroy()}catch(e){}phBeacon=null;
+          $('phCode').textContent='🔒';$('phPairB').hidden=false;$('phRS').textContent='🔒 اتقفل باب الكود — جهازك بيتصل بالمعرف الدائم من دلوقتي'},1200)};
+      if(c.open)fin();else c.on('open',fin);
+    }else{c._ok=true;attachRecv(c);$('phPairB').hidden=false}
+  });
+}
 const PBC=(()=>{try{return new BroadcastChannel((MODE==='t'?'tasgeel-'+KIND:'pdftools')+'-lens-recv')}catch(e){return {postMessage(){},onmessage:null}}})();
 PBC.onmessage=e=>{if(e.data&&e.data.t==='release'){try{phPeer&&phPeer.destroy()}catch(x){}try{phBeacon&&phBeacon.destroy()}catch(x){}phPeer=null;phBeacon=null;const el=$('phRS');if(el)el.textContent='الاستقبال اتنقل لنافذة تانية من البرنامج — دوس «استقبال» هنا لو عايزه يرجع'}};
 addEventListener('pagehide',()=>{try{phPeer&&phPeer.destroy()}catch(e){}try{phBeacon&&phBeacon.destroy()}catch(e){}});
 function myCode(){let c='';try{c=localStorage.getItem(NS+'pcode')||''}catch(e){}if(!/^\d{4}$/.test(c)){c=String(Math.floor(1000+Math.random()*9000));try{localStorage.setItem(NS+'pcode',c)}catch(e){}}return c}
 function attachRecv(c){
+  if(!c._ok)return;   // اللي ماعدّاش من البوابة مايستلمش أوامر
   $('phRS').textContent='✅ تم ربط جهاز';phDotSet('🟢 الموبايل متصل');setTimeout(()=>phLink(c,'phRS'),2000);
   const cfg=()=>{try{c.send({t:'cfg',q:+$('qual').value})}catch(e){}};c.on('open',cfg);if(c.open)cfg();$('qual').addEventListener('change',cfg);
   c.on('data',async m=>{
@@ -3650,7 +3694,7 @@ $('phRecv').onclick=async()=>{
         setTimeout(mk,500);return}
       if(/network|server-error|socket/.test(er.type)){try{pr.destroy()}catch(e){}setTimeout(mk,5000);return}});
     pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
-    pr.on('connection',attachRecv);
+    pr.on('connection',c=>phGate(c,'code'));
   };
   // المعرف الدائم للاب: الموبايل بيوصله مباشرة من غير كود بعد أول ربط
   let tries2=0;
@@ -3663,9 +3707,14 @@ $('phRecv').onclick=async()=>{
       if(/network|server-error|socket/.test(er.type)){$('phRS').textContent='⚠ مفيش اتصال بسيرفر الربط — اتأكد من النت، وهحاول تاني لوحدي';try{pr.destroy()}catch(e){}setTimeout(mkMain,5000);return}
       $('phRS').textContent='مشكلة في الربط: '+er.type});
     pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
-    pr.on('connection',attachRecv);
+    pr.on('connection',c=>phGate(c,'direct'));
   };
-  mk();mkMain();
+  if(!TID)mk();else{$('phCode').textContent='🔒'}   // في جهاز مربوط خلاص: باب الكود مقفول — بيتفتح بس من «ربط جهاز جديد»
+  mkMain();
+  $('phPairB').hidden=!TID;
+  $('phPairB').onclick=()=>{saveTID('');   // ربط جهاز جديد: القديم ميبقاش معروف، وكود جديد بيتفتح لمرة واحدة
+    code=String(Math.floor(1000+Math.random()*9000));try{localStorage.setItem(NS+'pcode',code)}catch(e){}
+    $('phPairB').hidden=true;$('phRS').textContent='باب الربط اتفتح بكود جديد — سمّح من الشاشة لما موبايلك يتصل';mk()};
 };
 let phC=null,phTo='';const PHT={};let PHL='',PHRELAY=false;
 // نوع الاتصال: مباشر (نفس الشبكة — سريع) ولا عن طريق سيرفر وسيط (أبطأ)
@@ -3692,14 +3741,17 @@ async function phConnect(dest,quiet){
   $('phSS').textContent=quiet?'🔄 بيرجع يتصل باللاب…':'جاري الاتصال…';phDotSet('🟡 بيحاول يتصل باللاب…');
   try{await loadPeer()}catch(e){$('phSS').textContent='تعذّر تحميل مكتبة الربط — تأكد من الاتصال بالإنترنت.';return}
   try{phC&&phC.close()}catch(e){}try{phSP&&phSP.destroy()}catch(e){}
-  const pr=new Peer();phSP=pr;let done=false;phCing=pr;setTimeout(()=>{if(phCing===pr)phCing=null},16000);
+  let phid='';try{phid=localStorage.getItem(NS+'phid')||''}catch(e){}
+  if(!/^pdftg-p-/.test(phid)){phid='pdftg-p-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);try{localStorage.setItem(NS+'phid',phid)}catch(e){}}
+  const pr=new Peer(phid);phSP=pr;let done=false;phCing=pr;setTimeout(()=>{if(phCing===pr)phCing=null},16000);
   const tm=setTimeout(()=>{if(!done)$('phSS').textContent='تأخر الاتصال — تأكد أن الجهاز الآخر في وضع «استقبال».'},15000);
-  pr.on('error',er=>{$('phSS').textContent=er.type==='peer-unavailable'?'اللاب مش متاح — افتح البرنامج عليه وهيتصل لوحده':'مشكلة: '+er.type;if(er.type==='peer-unavailable')phDotSet('🔴 اللاب مش متاح — افتح البرنامج عليه')});
+  pr.on('error',er=>{if(er.type==='unavailable-id'){phid='pdftg-p-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36);try{localStorage.setItem(NS+'phid',phid)}catch(e){}setTimeout(()=>phConnect(dest,true),700);return}
+    $('phSS').textContent=er.type==='peer-unavailable'?'اللاب مش متاح — افتح البرنامج عليه وهيتصل لوحده':'مشكلة: '+er.type;if(er.type==='peer-unavailable')phDotSet('🔴 اللاب مش متاح — افتح البرنامج عليه')});
   pr.on('open',()=>{
     const c=pr.connect(dest,{reliable:true});phC=c;
     c.on('open',()=>{done=true;clearTimeout(tm);phTo=dest;if(phCing===pr)phCing=null;try{localStorage.setItem(NS+'pto',dest)}catch(e){}
       $('phSS').textContent='✅ متصل — صوّر وهتوصل للاب لوحدها';phDotSet('🟢 متصل باللاب');try{c.send({t:'who'})}catch(e){}hbStart();if(PQ.length)setTimeout(phRun,300);setTimeout(()=>phLink(c,'phSS'),1500);$('phCam').hidden=false;$('phChg').hidden=false;$('phIn').parentNode.hidden=true});
-    c.on('data',m=>{if(m&&m.t==='lap'){try{localStorage.setItem(NS+'lap',m.id)}catch(e){}if(c.peer!==m.id){try{c.close()}catch(e){}setTimeout(()=>phConnect(m.id,true),400)}return}if(m&&m.t==='pong'){PHONG=Date.now();return}if(m&&m.t==='got'){const x=PHT[m.id];delete PHT[m.id];PHL=x?' · '+toArN(x.kb)+' ك.ب في '+toArN(((performance.now()-x.t)/1000).toFixed(1))+' ث':'';$('phSS').textContent='✅ وصلت للجهاز التاني'+PHL+' — بيتجهّز للقراءة';return}if(m&&m.t==='cfg'){PHQ=+m.q||0;try{localStorage.setItem(NS+'phq',PHQ)}catch(e){}return}if(m&&m.t==='ok'){const k0=Object.keys(PHT)[0];if(k0)delete PHT[k0]}if(m&&m.t==='ok')$('phSS').textContent='✅ أُرسلت واستلمها الجهاز الآخر (الصور: '+m.n+')'+PHL;else if(m&&m.t==='err')$('phSS').textContent='⚠ '+m.e});
+    c.on('data',m=>{if(m&&m.t==='rej'){hbStop();const e=$('phSS');if(e)e.textContent='⛔ اللاب رفض الجهاز — افتح على اللاب «ربط جهاز جديد» وسمّح من شاشته';phDotSet('🔴 مرفوض — لازم سماح من اللاب');return}if(m&&m.t==='lap'){try{localStorage.setItem(NS+'lap',m.id)}catch(e){}if(c.peer!==m.id){try{c.close()}catch(e){}setTimeout(()=>phConnect(m.id,true),400)}return}if(m&&m.t==='pong'){PHONG=Date.now();return}if(m&&m.t==='got'){const x=PHT[m.id];delete PHT[m.id];PHL=x?' · '+toArN(x.kb)+' ك.ب في '+toArN(((performance.now()-x.t)/1000).toFixed(1))+' ث':'';$('phSS').textContent='✅ وصلت للجهاز التاني'+PHL+' — بيتجهّز للقراءة';return}if(m&&m.t==='cfg'){PHQ=+m.q||0;try{localStorage.setItem(NS+'phq',PHQ)}catch(e){}return}if(m&&m.t==='ok'){const k0=Object.keys(PHT)[0];if(k0)delete PHT[k0]}if(m&&m.t==='ok')$('phSS').textContent='✅ أُرسلت واستلمها الجهاز الآخر (الصور: '+m.n+')'+PHL;else if(m&&m.t==='err')$('phSS').textContent='⚠ '+m.e});
     c.on('close',()=>{if(phC!==c)return;hbStop();$('phSS').textContent='🔄 الاتصال اتقطع — بيرجع يتصل لوحده…';phDotSet('🟡 بيرجع يتصل باللاب…');if(document.visibilityState==='visible')setTimeout(()=>phEnsure(),800)});
   });
 }
@@ -4074,5 +4126,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٦٨</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٦٩</div></body>
 </html>
