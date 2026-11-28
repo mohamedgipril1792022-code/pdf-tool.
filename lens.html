@@ -893,9 +893,17 @@ $('winck').onclick=async()=>{const R=$('winckr'),L=[],ic={ok:'✅',bad:'❌',war
  catch(e){L.push(['القراءة العربية','bad',esc(e.message||'خطأ')+(/Arabic OCR pack/i.test(e.message)?' — ثبّت حزمة OCR العربي من زر التثبيت أدناه (بصلاحية المسؤول)':'')])}
  L.push(['Microsoft Word (لتحويل doc)','warn','لا يُفحص هنا؛ يظهر نجاحه أو سببه عند فهرسة أول ملف doc']);
  show();const st=$('winst');if(st)st.textContent=WO.ok?'— متصل ✓':'— غير متصل (يُستعمل القارئ العادي)'};
-$('winins').onclick=async()=>{const t=new TextDecoder().decode(Uint8Array.from(atob(WINS),c=>c.charCodeAt(0))),st=$('wininsS');let ok=false;
-  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
-  st.textContent=ok?'✓ نُسخ — الصقه في PowerShell (Admin)':'تعذّر النسخ تلقائياً';};
+$('winins').onclick=()=>{const st=$('wininsS');let t='';
+  try{t=new TextDecoder().decode(Uint8Array.from(atob(WINS),c=>c.charCodeAt(0)))}catch(e){st.textContent='⚠ تعذّر تجهيز الأمر';return}
+  /* نسخ يعمل على أي عنوان (حتى http على الشبكة المحلية أو داخل iframe): execCommand أولاً وبشكل متزامن مع الضغطة، ثم clipboard API، ولا تظهر علامة ✓ إلا لو نجحت إحداهما فعلاً */
+  const box=$('wininsBox');if(box){box.remove()}
+  let ok=false;
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;opacity:.01;z-index:-1';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}ok=!!document.execCommand('copy');ta.remove()}catch(e){ok=false}
+  const manual=()=>{if($('wininsBox'))return;const w=document.createElement('div');w.id='wininsBox';w.style.cssText='margin:8px 0';w.innerHTML='<div class="hint" style="margin-bottom:4px">لم ينسخ المتصفح تلقائيًا — الأمر محدد أدناه: اضغط Ctrl+C ثم الصقه في PowerShell (Admin)</div><textarea readonly style="width:100%;height:90px;direction:ltr;font-size:11px"></textarea>';w.querySelector('textarea').value=t;$('winins').parentNode.appendChild(w);const ta=w.querySelector('textarea');ta.focus();ta.select()};
+  if(ok){st.textContent='✓ نُسخ — الصقه في PowerShell (Admin)';return}
+  st.textContent='…';
+  let p;try{p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()}catch(e){p=Promise.reject(e)}
+  p.then(()=>{st.textContent='✓ نُسخ — الصقه في PowerShell (Admin)'},()=>{st.textContent='⚠ تعذّر النسخ تلقائيًا';manual()});};
 $('win').onchange=()=>{try{localStorage.setItem(NS+'win',$('win').checked?'1':'0')}catch(e){}if($('win').checked)winPing(true);else{$('winst').textContent='';winCls()}};
 setTimeout(()=>winPing(true),400);
 const GT={wait:'…جارٍ القراءة',empty:'لم يجد جوجل نصًا في الصفحة',need:'— أدخل المفتاح',testing:'— جارٍ الاختبار…',good:'— المفتاح يعمل ✓',bad:'— المفتاح مرفوض: ',err:'— جوجل غير متاح الآن (قُرئت بقارئ ويندوز): ',ok:(p,n)=>'— ✓ '+p.toLocaleString('ar-EG')+' صفحة · صُحِّح '+n.toLocaleString('ar-EG')+' سطر'};
@@ -4126,5 +4134,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٦٩</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٠</div></body>
 </html>
