@@ -58,6 +58,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 .lset{margin:8px 0}.lset>summary{cursor:pointer;font-weight:700;padding:6px 0}body.wn .nr,body.wn .chips{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.chips button{min-height:30px;padding:2px 8px;background:#C9A24B33}
 .res h3 .acts{display:flex;gap:6px}
+.xb{border-color:var(--gold)}.xb h3{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}.xb textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:10px;line-height:1.9;font:inherit;font-size:1rem}.xbar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;align-items:center}.xbar .xg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.xbar button{min-height:34px;padding:2px 8px}.xbh{font-size:.78rem;opacity:.65;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbf{font-size:.85rem;color:var(--bad);margin:2px 0}.res.xsk textarea,.res.xsk .chips,.res.xsk .nr,.res.xsk .nrl{display:none!important}.res.xsk{opacity:.65}
 </style>
 </head>
 <body>
@@ -177,6 +178,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     <button id="txt">تنزيل TXT</button>
     <button id="doc">تنزيل Word</button>
   </div>
+  <div id="xbs" hidden></div>
   <div id="pages"></div>
 </section>
 <style>#fjList details{margin:6px 0}#fjList summary{cursor:pointer;font-weight:700;padding:6px 4px}#fjList .fjg{margin-inline-start:14px}#fjList .fji{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:var(--card)}#fjList .fji p{margin:4px 0 6px;line-height:1.7;white-space:pre-wrap}#fjList .fji b{font-size:13px;color:var(--mute)}</style><details class="panel" id="fjBox"><summary style="cursor:pointer;font-weight:700">📋 جمل ثابتة</summary>
@@ -926,11 +928,14 @@ function gAutoRaw(){try{return localStorage.getItem(NS+'gauto')!=='0'}catch(e){r
    طالما المفتاح متسجّل. في pdf tools الحالة زي ما كانت (تفعيل يدوي). */
 function gAuto(){return MODE==='t'&&gAutoRaw()}
 /* هل الصفحة فيها سطر رقم قضية/دعوى؟ (نفس تعبير ١٧٢) */
+/* سطور التصرف النهائي (التطبيق): «التصرفات النهائية…» — جملة بتتقرأ بجوجل سطرها بس (١٧٤) */
+const GDQ=/التصرفات?\s*النهائي|الشهادات\s*الرسمي|بالتصرفات/;
+function gDisp(r){try{for(const l of((r&&r.data&&r.data.lines)||[])){if(GDQ.test(GNZ((l&&l.text)||'').replace(/فى/g,'في')))return true}return false}catch(e){return false}}
 function gCase(r){try{for(const l of((r&&r.data&&r.data.lines)||[])){if(GCQ.test((l&&l.text)||''))return true}return false}catch(e){return false}}
 /* القرار النهائي: هل الصفحة دي تتقرأ بجوجل؟ (قاعدة واحدة تجمع ١٧٢ و١٧٣) */
 function gShould(r){
   if(!r||!r.data||!Array.isArray(r.data.lines)||r._gg)return false;   /* اتقرأت بجوجل قبل كده — مفيش فلوس مرتين */
-  const byCase=gCase(r),weak=(r.data.confidence||100)<60;
+  const byCase=gCase(r)||gDisp(r),weak=(r.data.confidence||100)<60;
   if(!byCase&&!weak)return false;                                     /* أسباب/منطوق/حيثيات: محلي مجانًا */
   if(!gReady())return false;                                          /* مفيش مفتاح أو النت واقف */
   return byCase?(gAuto()||gOn()):gOn();                              /* أرقام القضايا: افتراضي في التسجيل أو بتفعيل القارئ — غيرها: بتفعيل القارئ */
@@ -958,6 +963,7 @@ const GRULES=[
   {s:/طلبات\s*(ال)?مدعي|(بطلب|يطلب|وطلب|طالبا|طالبين|ويطلب)\s*(ال)?(مدعي|الحكم|في\s*ختام)|ختام\s*صحيف/,n:7},
   {s:/(لذلك|لما\s*تقدم|ولما\s*تقدم|وعلي\s*ذلك|وبناء\s*علي\s*ما\s*تقدم)[^\n]{0,25}(نري|يري|فان|نوصي)|نري\s*الحكم|انتهي\s*(التقرير|المفوض|الراي|راي)|الراي\s*القانوني/,n:9},
   {s:/فلهذه\s*الاسباب|حكمت\s*المحكمه/,n:9},
+  {s:/التصرفات?\s*النهائي|الشهادات\s*الرسمي|انقضت\s*(ب|ال)/,n:3},
   {s:/القضايا\s*(ارقام|المطلوب|التاليه|الاتيه|الاتي)|محو\s*(ال)?(قضي|سابق)|رد\s*(ال)?اعتبار/,n:10},
 ];
 function gPick(L){
@@ -967,6 +973,177 @@ function gPick(L){
   N.forEach((t,i)=>{for(const R of GRULES)if(R.s.test(t))for(let k=i;k<Math.min(L.length,i+R.n);k++){P.add(k);if(R.e&&k>i&&R.e.test(N[k]))break;if(R.e&&k===i&&R.e.test(t.replace(R.s,'')))break}});
   return P}
 /* إرسال صفحة كاملة إلى جوجل (زر «🔎 جوجل للصفحة» على كل صفحة) */
+/* ===== ١٧٤: خانات القص التلقائي (طلبات المدعي · شرح الدعوى · ما انتهى إليه التقرير · التطبيق · المنطوق) =====
+   كل خانة: مرتكز بداية ونهاية بمطابقة تقريبية (بتستحمل تشويش الـOCR) على مستوى السطر، والمستخدم يوسّع/يضيّق الحدود بسطر.
+   الدوال نقية (من غير DOM) عشان تتجرب لوحدها. */
+const XT=(()=>{
+  const nz=s=>(s||'').replace(/[\u064B-\u065F\u0640\u0670\u200e\u200f\u202a-\u202e]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ؤئ]/g,'ي').replace(/[^\u0621-\u064A0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;
+    for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1));p=c}return p[n]}
+  const sim=(a,b)=>{const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1};
+  /* lines: [{t,p}] — يرجّع [{i,s}] لكل سطر تبدأ عنده أفضل نافذة كلمات تطابق النمط */
+  function prep(lines){const toks=[];lines.forEach((l,i)=>{const t=nz(l.t);l.n=t;t.split(' ').filter(Boolean).forEach(w=>toks.push({w,i}))});return toks}
+  const PC={};
+  function pat(s){return PC[s]||(PC[s]=nz(s).split(' '))}
+  /* أفضل تطابق للنمط عند بداية كل سطر: النافذة تبدأ من كلمة في السطر وتكمل لحد عدد كلمات النمط (حتى لو عدّت السطر اللي بعده) */
+  function scan(lines,toks,pats,from,to){
+    const out=[];const first={};toks.forEach((t,k)=>{if(!(t.i in first))first[t.i]=k});
+    const lastk={};toks.forEach((t,k)=>{lastk[t.i]=k});
+    for(let i=from;i<=to;i++){
+      if(!(i in first))continue;let best=0;
+      for(const ps of pats){const P=pat(ps),m=P.length,ph=P.join(' ');
+        for(let k=first[i];k<=lastk[i];k++){
+          if(sim(toks[k].w,P[0])<.5)continue;   /* أول كلمة في النافذة لازم تشبه أول كلمة في المرتكز (عشان النافذة ما تبدأش من آخر سطر قبله) */
+          for(const mm of [m,m+1,m-1]){if(mm<1||k+mm>toks.length)continue;
+            const s=sim(toks.slice(k,k+mm).map(t=>t.w).join(' '),ph);if(s>best)best=s}
+        }}
+      out.push({i,s:best})}
+    return out}
+  /* أول سطر (أو آخر سطر لو last) درجته >= thr في المدى */
+  function find(lines,toks,pats,from,to,thr,last){
+    from=Math.max(0,from);to=Math.min(lines.length-1,to);if(to<from)return null;
+    const r=scan(lines,toks,pats,from,to).filter(x=>x.s>=thr);
+    if(!r.length)return null;return last?r[r.length-1]:r[0]}
+  /* ===== أنواع الصفحات في الملف المجمّع: غلاف / تقرير مفوضي / عريضة ===== */
+  const RPT=['تقرير هيئة مفوضي الدولة','هيئة مفوضي الدولة تقرير'],PET=['تحية طيبة وبعد','مقدمه لسيادتكم','السيد المستشار رئيس محكمة القضاء الاداري','السيد المستشار رئيس المحكمة'];
+  function pageTypes(pages){ /* pages: [{p,L:[{t}]}] بالترتيب → {p:'c'|'r'|'p'} */
+    const ty={};let cur='c',any=false;
+    pages.forEach(pg=>{
+      const head=pg.L.slice(0,9).map(l=>({t:l.t,p:pg.p}));const tk=prep(head);
+      const r=find(head,tk,RPT,0,head.length-1,.8),q=find(head,tk,PET,0,head.length-1,.78);
+      if(r&&(!q||r.s>=q.s)){cur='r';any=true}else if(q){cur='p';any=true}
+      ty[pg.p]=cur});
+    if(!any){ /* مفيش علامة فصل: لو النص كله فيه «نرى الحكم/مفوضي» يبقى تقرير وإلا عريضة */
+      const all=pages.flatMap(pg=>pg.L.map(l=>({t:l.t,p:pg.p})));const tk=prep(all);
+      const isR=!!(find(all,tk,['نرى الحكم','هيئة مفوضي الدولة','وذكر المدعي شرحا لدعواه'],0,all.length-1,.82));
+      pages.forEach(pg=>ty[pg.p]=isR?'r':'p')}
+    return ty}
+  /* ===== مولّد الخانات: يرجّع {s,e,flag} على فهرس السطور (e شامل) أو null ===== */
+  const NOS=['وكيل المدعي','وكيل الطاعن','وكيل المدعيه','وكيل الطاعنه','وكيل الطاعنين','وكيل المدعين'];
+  function boxPetition(L,tk,tyOf){ /* طلبات المدعي من العريضة */
+    const idx=L.map((l,i)=>i).filter(i=>tyOf(L[i].p)==='p'),lo=idx.length?idx[0]:0,hi=idx.length?idx[idx.length-1]:L.length-1;
+    let src='العريضة';let a=lo,b=hi;
+    let st=find(L,tk,['اولا بقبول الدعوي شكلا','اولا بقبول الطعن شكلا','اولا قبول الدعوي شكلا','اولا قبول الطعن شكلا'],a,b,.8,true);
+    if(!st&&!idx.length){ /* مفيش عريضة في الملف: الطلبات من وقائع التقرير */
+      const ri=L.map((l,i)=>i).filter(i=>tyOf(L[i].p)==='r');if(ri.length){a=ri[0];b=ri[ri.length-1];src='وقائع التقرير';
+        st=find(L,tk,['اولا بقبول الدعوي شكلا','اولا بقبول الطعن شكلا','وطلب في ختامها الحكم'],a,b,.8)}}
+    if(!st)return null;
+    if(tyOf(L[st.i].p)==='r'){ /* الطلبات جاية من وقائع التقرير (مفيش عريضة): تنتهي قبل «وذكر المدعي شرحًا» */
+      src='وقائع التقرير';const x=find(L,tk,['وذكر المدعي شرحا لدعواه','وذكر شرحا لدعواه','وذكرت المدعيه شرحا لدعواها','وذكر المدعي شرحا للدعوي'],st.i+1,Math.min(L.length-1,st.i+25),.8);
+      return{s:st.i,e:x?x.i-1:Math.min(L.length-1,st.i+5),flag:x?'':'النهاية مخمّنة — راجع',src}}
+    const en=find(L,tk,NOS,st.i,Math.min(b,st.i+40),.72);
+    if(en)return{s:st.i,e:en.i-1>=st.i?en.i-1:st.i,flag:'',src};
+    /* النهاية تحت التوقيع والـOCR بيبوّظها: آخر سطر طلبات (مصروفات/أتعاب/آثار) أو ٦ سطور بعد «في الموضوع» */
+    const mo=find(L,tk,['وفي الموضوع بالغاء','مع ما يترتب علي ذلك من اثار','ومقابل اتعاب المحاماه','المصروفات'],st.i,Math.min(b,st.i+40),.78,true);
+    const e=Math.min(b,mo?mo.i+(/موضوع/.test(L[mo.i].n)?4:1):st.i+10);
+    return{s:st.i,e,flag:'النهاية مخمّنة (توقيع الوكيل مش ظاهر في القراءة) — راجع آخر السطور',src}}
+  function boxExplain(L,tk,tyOf){ /* شرح الدعوى من التقرير */
+    const ri=L.map((l,i)=>i).filter(i=>tyOf(L[i].p)==='r'),lo=ri.length?ri[0]:0,hi=ri.length?ri[ri.length-1]:L.length-1;
+    const st=find(L,tk,['وذكر المدعي شرحا لدعواه','وذكر شرحا لدعواه','وذكرت المدعيه شرحا لدعواها','وذكر المدعون شرحا لدعواهم','وذكر المدعي شرحا للدعوي','علي سند من القول','واورد المدعي شرحا لدعواه'],lo,hi,.8);
+    if(!st)return null;
+    const en=find(L,tk,['بطلباته سالفه البيان','بطلباتها سالفه البيان','بطلباتهم سالفه البيان','الي اقامه الدعوي بطلباته','مما حذاه الي اقامه الدعوي','الطلبات سالفه البيان'],st.i,Math.min(hi,st.i+30),.8);
+    if(en)return{s:st.i,e:en.i,flag:''};
+    const nx=find(L,tk,['وتدوول نظر الشق العاجل','وتداول نظر الدعوي','ونفاذا لذلك وردت الدعوي','وبجلسه تقرر','وحددت لنظرها جلسه'],st.i+1,Math.min(hi,st.i+30),.78);
+    return{s:st.i,e:nx?nx.i-1:Math.min(hi,st.i+8),flag:'النهاية مخمّنة — راجع'}}
+  function boxConclusion(L,tk,tyOf){ /* ما انتهى إليه التقرير: من آخر صفحة فيه */
+    const ri=L.map((l,i)=>i).filter(i=>tyOf(L[i].p)==='r');if(!ri.length)return null;const lo=ri[0],hi=ri[ri.length-1];
+    const lp=L[hi].p;let from=hi;while(from>lo&&L[from-1].p===lp)from--;
+    let st=find(L,tk,['لذا نري الحكم','نري الحكم','لذلك نري الحكم','فلهذه الاسباب','نوصي بالحكم'],from,hi,.8,true);
+    if(!st)st=find(L,tk,['لذا نري الحكم','نري الحكم','لذلك نري الحكم','فلهذه الاسباب'],lo,hi,.8,true);
+    if(!st)return null;
+    const en=find(L,tk,['مفوض الدوله','رئيس الدائره','المستشار مفوض الدوله','نائب رئيس مجلس الدوله'],st.i+1,hi,.8);
+    return{s:st.i,e:en?Math.max(st.i,en.i-1):hi,flag:en?'':'النهاية مخمّنة (نهاية التقرير) — راجع'}}
+  /* التطبيق (القضايا المطلوب محوها + التصرف النهائي) — يبدأ من «تطبيقًا لما تقدم» وينتهي قبل «فلهذه الأسباب» */
+  function boxTatbiq(L,tk){
+    const st=find(L,tk,['ومن حيث انه تطبيقا لما تقدم','وتطبيقا لما تقدم','وبتطبيق ما تقدم','تطبيقا لما تقدم'],0,L.length-1,.8);
+    if(!st)return null;
+    const en=find(L,tk,['فلهذه الاسباب','حكمت المحكمه بقبول','حكمت المحكمه ببطلان','حكمت المحكمه بعدم','حكمت المحكمه برفض'],st.i+1,L.length-1,.78);
+    if(en)return{s:st.i,e:Math.max(st.i,en.i-1),flag:''};
+    const ex=find(L,tk,['ومن حيث ان من خسر الدعوي يلزم المصروفات'],st.i+1,L.length-1,.8);
+    return{s:st.i,e:ex?ex.i-1:L.length-1,flag:'النهاية مخمّنة — راجع'}}
+  /* المنطوق: من «فلهذه الأسباب / حكمت المحكمة بـ…» لحد «سكرتير/رئيس المحكمة» (بيشمل المصروفات) */
+  function boxDispositive(L,tk){
+    let st=find(L,tk,['فلهذه الاسباب'],0,L.length-1,.8,true);
+    const hk=find(L,tk,['حكمت المحكمه بقبول','حكمت المحكمه ببطلان','حكمت المحكمه بعدم','حكمت المحكمه برفض','حكمت المحكمه بالغاء','حكمت المحكمه باحاله'],0,L.length-1,.78,true);
+    if(hk&&(!st||hk.i>=st.i))st=st&&hk.i-st.i<=3?st:hk;
+    if(!st){ /* أقرب سطر فيه فعل منطوق قرب آخر الملف */
+      st=find(L,tk,['بقبول الدعوي شكلا وفي الموضوع','ببطلان عريضه الدعوي','بعدم قبول الدعوي','برفض الدعوي'],Math.max(0,L.length-24),L.length-1,.78,true)}
+    if(!st)return null;
+    const en=find(L,tk,['سكرتير المحكمه','رئيس المحكمه','نائب رئيس مجلس الدوله'],st.i+1,L.length-1,.78);
+    const e=en?Math.max(st.i,en.i-1):L.length-1;
+    return{s:st.i,e,flag:en?'':'النهاية مخمّنة — راجع'}}
+  /* ===== تقسيم الأحكام: الصفحة الأولى + من صفحة بداية التطبيق لآخر صفحة ===== */
+  function keepPages(L,tk){const b=boxTatbiq(L,tk);const nums=[...new Set(L.map(l=>l.p))];
+    const lastP=nums[nums.length-1],firstP=nums[0];
+    if(!b)return{keep:new Set([firstP,lastP]),tat:null};
+    const sp=L[b.s].p;return{keep:new Set(nums.filter(p=>p===firstP||p>=sp)),tat:sp}}
+  /* سطور «القضية رقم …» و«التصرف النهائي» اللي تتبعت لجوجل (لقراءة الأرقام بس) */
+  const CASEQ=['القضيه رقم لسنه جنح','القضيه رقم لسنه'],DISPQ=['التصرفات النهائيه','التصرف النهائي'];
+  return{nz,sim,lev,prep,find,pageTypes,boxPetition,boxExplain,boxConclusion,boxTatbiq,boxDispositive,keepPages,CASEQ,DISPQ}
+})();
+
+/* ===== ١٧٤: خانات القص (قابلة للتعديل) — أحكام: التطبيق والمنطوق · عرائض وتقارير: طلبات المدعي وشرح الدعوى وما انتهى إليه التقرير ===== */
+const XBO={};const XB_HID=new Set();
+function xbGrpOf(p){if(!S.files||!S.files.length)return 0;let a=0;for(let i=0;i<S.files.length;i++){a+=S.files[i].n;if(p<=a)return i}return S.files.length-1}
+function xbSt(k){if(XBO[k])return XBO[k];let v=null;try{v=JSON.parse(localStorage.getItem(NS+'xb:'+k)||'null')}catch(e){}return XBO[k]=v||{ds:0,de:0,ed:null}}
+function xbPut(k){try{localStorage.setItem(NS+'xb:'+k,JSON.stringify(XBO[k]))}catch(e){}}
+function xbDefs(L,tk,tyOf){
+  if(KIND==='j')return[{id:'tat',t:'📌 التطبيق — القضايا المطلوب محوها والتصرف النهائي',b:XT.boxTatbiq(L,tk)},{id:'dsp',t:'⚖️ المنطوق',b:XT.boxDispositive(L,tk)}];
+  return[{id:'pet',t:'📝 طلبات المدعي (من العريضة)',b:XT.boxPetition(L,tk,tyOf)},{id:'exp',t:'📖 شرح الدعوى (من التقرير)',b:XT.boxExplain(L,tk,tyOf)},{id:'con',t:'🧾 ما انتهى إليه التقرير',b:XT.boxConclusion(L,tk,tyOf)}]}
+function xbRender(){
+  const host=$('xbs');if(!host||MODE!=='t')return;
+  const ps=Object.keys(S.raw).map(Number).sort((a,b)=>a-b);
+  const G={};ps.forEach(p=>(G[xbGrpOf(p)]=G[xbGrpOf(p)]||[]).push(p));
+  const live=new Set();
+  for(const g in G){
+    const pl=G[g],L=[];pl.forEach(p=>{const o=S.raw[p];String((o&&(o.ft||o.text))||'').split('\n').forEach(t=>{t=t.replace(/[\u200e\u200f]/g,'').trim();if(t&&!/CamScanner|تم المسح الضوئي|الممسوحة ضوتيا/.test(t))L.push({t,p})})});
+    if(!L.length)continue;
+    const tk=XT.prep(L),ty=XT.pageTypes(pl.map(p=>({p,L:L.filter(l=>l.p===p)}))),tyOf=p=>ty[p]||'c';
+    const fn=(S.files&&S.files[g]&&S.files[g].name)||('ملف '+(+g+1));
+    /* صفحات الحكم المطلوبة: الأولى + من بداية التطبيق لآخر صفحة — الباقي (دستور وأسباب) يتطوي */
+    if(KIND==='j'){const kp=XT.keepPages(L,tk);pl.forEach(p=>{const el=$('pages').querySelector('[data-p="'+p+'"]');if(!el)return;
+      const skip=!!kp.tat&&!kp.keep.has(p),sp=el.querySelector('h3 span');
+      el.classList.toggle('xsk',skip&&!el._xo);
+      if(sp){if(skip&&!/مش مطلوبة/.test(sp.textContent))sp.textContent+=' · أسباب — مش مطلوبة (اضغط للعرض)';if(!sp._xc){sp._xc=1;sp.style.cursor='pointer';sp.onclick=()=>{el._xo=!el._xo;el.classList.toggle('xsk',!el._xo&&/مش مطلوبة/.test(sp.textContent))}}}})}
+    for(const d of xbDefs(L,tk,tyOf)){
+      const k=fn+'|'+d.id,st=xbSt(k);live.add(k);
+      const n=L.length,A=d.b;let s=-1,e=-1;
+      if(A){s=Math.max(0,Math.min(n-1,A.s+st.ds));e=Math.max(s,Math.min(n-1,A.e+st.de))}
+      const sig=JSON.stringify([s,e,n,A&&A.flag,L.length&&L[Math.max(s,0)].t.length]);
+      let el=host.querySelector('[data-k="'+CSS.escape(k)+'"]');
+      if(!el){
+        el=document.createElement('div');el.className='panel xb';el.dataset.k=k;
+        el.innerHTML='<h3><span class="xbt"></span><span class="acts"><button type="button" class="xcp">نسخ</button></span></h3><div class="xbf"></div>'
+         +'<div class="xbar"><span class="xg">بداية: <button type="button" data-a="sUp">⬆ زوّد سطر</button><button type="button" data-a="sDn">⬇ شيل سطر</button></span>'
+         +'<span class="xg">نهاية: <button type="button" data-a="eDn">⬇ زوّد سطر</button><button type="button" data-a="eUp">⬆ شيل سطر</button></span>'
+         +'<button type="button" data-a="rs">↺ القص التلقائي</button></div>'
+         +'<div class="xbh xpv"></div><textarea dir="rtl" placeholder="(مفيش نص مقصوص — اكتب أو الصق بنفسك)"></textarea><div class="xbh xnx"></div>';
+        host.appendChild(el);
+        const ta=el.querySelector('textarea');
+        ta.oninput=()=>{st.ed=ta.value;el._ed=1;xbPut(k)};
+        el.querySelector('.xcp').onclick=async e=>{await copy(ta.value);flash(e.currentTarget)};
+        el.querySelectorAll('.xbar button').forEach(b=>b.onclick=()=>{
+          if(st.ed!=null&&b.dataset.a!=='rs'&&!confirm('عدّلت النص بإيدك — تحريك الحدود هيرجّع النص لقص السطور. تكمل؟'))return;
+          const a=b.dataset.a;
+          if(a==='rs'){st.ds=0;st.de=0}else{st.ed=null;el._ed=0;if(a==='sUp')st.ds--;if(a==='sDn')st.ds++;if(a==='eUp')st.de--;if(a==='eDn')st.de++}
+          st.ed=null;el._ed=0;el._sig='';xbPut(k);xbRender()});
+      }
+      el.querySelector('.xbt').textContent=d.t+(fn&&S.files&&S.files.length>1?' — '+fn:'');
+      el.querySelector('.xbf').textContent=A?(A.flag||(A.src&&A.src!=='العريضة'?'المصدر: '+A.src:'')):'⚠ المرتكز مش ظاهر في القراءة — تقدر تكتب/تلصق النص بنفسك، أو ارفع صفحة أوضح.';
+      el.querySelector('.xbf').style.display=el.querySelector('.xbf').textContent?'':'none';
+      const ta=el.querySelector('textarea');
+      if(el._sig!==sig&&(st.ed==null||!el._ed)){
+        ta.value=st.ed!=null?st.ed:(A?L.slice(s,e+1).map(l=>l.t).join('\n'):'');el._sig=sig}
+      else if(st.ed!=null&&!el._ed&&ta!==document.activeElement){ta.value=st.ed;el._ed=1}
+      const pv=el.querySelector('.xpv'),nx=el.querySelector('.xnx');
+      pv.textContent=A&&s>0?'السطر اللي قبل: '+L[s-1].t.slice(0,70):'';nx.textContent=A&&e<n-1?'السطر اللي بعد: '+L[e+1].t.slice(0,70):'';
+      el.querySelector('.xbar').style.display=A?'':'none';
+    }
+  }
+  host.querySelectorAll('.xb').forEach(el=>{if(!live.has(el.dataset.k))el.remove()});
+  host.hidden=!host.children.length;
+}
+
 /* ===== العرض التلقائي حسب نوع الورقة =====
    الحكم: كاملًا — تقرير المفوض: طلبات المدعي وما انتهى إليه فقط — غيرهما (عريضة الدعوى…): من «قبول الدعوى شكلًا» إلى «وكيل المدعي»
    لو لم يوجد الجزء المطلوب في الورقة كلها تُعرض كاملة */
@@ -1146,6 +1323,7 @@ function render(force){
     el.querySelector('span').textContent='صفحة '+p+({j:' · حكم',r:' · تقرير مفوض',p:' · عريضة/أخرى'}[S.raw[p].dt]||'')+(S.raw[p].gg?' · قراءة جوجل ✓':'')+(low&&!S.raw[p].gg?' ⚠ جودة القراءة ضعيفة — جرّب الدقة العالية':'');
     setCard(el,txt0||'(لا يوجد نص مقروء في هذه الصفحة)',force);setChips(el,S.raw[p].lw);if(!el._nums||force)setNums(el,S.raw[p].nums)
   });
+  try{xbRender()}catch(e){console.error('xb',e)}
 }
 try{const v=localStorage.getItem(NS+'so2');if(v)$('so').value=v}catch(e){}
 $('so').onchange=()=>{try{localStorage.setItem(NS+'so2',$('so').value)}catch(e){}};
@@ -4190,5 +4368,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٣</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٤</div></body>
 </html>
