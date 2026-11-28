@@ -141,7 +141,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     
     
     
-    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة لكل صفحة.</span></div>
+    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة للصفحة. ولا تُرسَل الصفحة إلا لو فيها أرقام قضايا أو قراءتها ضعيفة، ومرة واحدة فقط لكل حكم: النتيجة تُحفظ مع الحكم ولا تُقرأ تاني بعد الإغلاق.</span></div>
     <div style="margin:6px 0"><button id="winck" type="button" class="s">🩺 فحص القارئ</button><div id="winckr" style="margin-top:6px;line-height:1.9"></div></div>
     <details class="lset" id="wini"><summary>📥 تثبيت قارئ ويندوز على جهاز آخر</summary>
       <ol class="hint" style="margin:6px 0;padding-inline-start:22px;line-height:1.9"><li>اضغط الزر أدناه لنسخ أمر التثبيت.</li><li>على ذلك الجهاز: كليك يمين على زر ابدأ ← «Terminal (Admin)» أو «Windows PowerShell (Admin)».</li><li>الصق (Ctrl+V) ثم Enter وانتظر حتى تظهر «تم التثبيت بنجاح».</li><li>في Edge: اسمح بـ «Local network» للموقع، ثم أعد فتح البرنامج.</li></ol>
@@ -255,8 +255,13 @@ async function loadMany(fs){
   S.files=[...base,...add];mkDoc();
   if(!base.length){S.sel=new Set();S.raw={};S.regs=[];S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
   showDoc();await persistFiles();if(!base.length)await DB.set('state',{});
+  S.cached=0;S.hid=bufHash(S.files);
+  if(!base.length&&S.hid){try{const hc=await DB.get('res:'+S.hid);
+    if(hc&&hc.raw&&Object.keys(hc.raw).length){S.sel=new Set(hc.sel||[...Array(S.doc.numPages)].map((_,i)=>i+1));S.raw=hc.raw;S.rc=hc.rc||{};S.sc=hc.sc||0;render(true);$('out').hidden=false;S.cached=1;
+      $('status').textContent='هذا الحكم مقروء من قبل — رجعت النتائج المحفوظة فورًا، من غير قراءة ولا استهلاك جوجل.'}}catch(e){}}
   if(bad.length)$('fname').textContent+=' — تعذّر فتح: '+bad.join('، ');
   /* قراءة تلقائية لكل صفحات الملفات الجديدة بمجرد الرفع (كل أنواع لينس) — الأحكام في التسجيل تبدأ بشاشة المراجعة */
+  if(S.cached){upd();save();return}
   {const t0=base.reduce((n,f)=>n+f.n,0),np=[];for(let p=t0+1;p<=S.doc.numPages;p++){S.sel.add(p);np.push(p)}upd();
    if(!$('autoRd').checked){$('autoRd').checked=true;try{localStorage.setItem(NS+'autoRd','1')}catch(e){}}
    if(KIND==='j'&&!t0)setTimeout(()=>runRead(np,true),400);else autoSched()}
@@ -649,7 +654,7 @@ function cfx(text){
     if(tok.length>3&&tok[0]==='و'){const r2=one(tok.slice(1));if(r2!=null)return 'و'+r2}
     return tok});
 }
-function packRes(r){const ft=(()=>{const v=vocabFix(r.data.text||'',r.data.words);try{return cfx(v)}catch(e){return v}})(),t=(r._pg&&$('trm').checked)?trimSafe(ft):ft;return{text:t,ft:r._pg?ft:null,conf:Math.round(r.data.confidence||0),lw:lowWords(r.data.words,t),nums:r._nums||[]}}
+function packRes(r){const ft=(()=>{const v=vocabFix(r.data.text||'',r.data.words);try{return cfx(v)}catch(e){return v}})(),t=(r._pg&&$('trm').checked)?trimSafe(ft):ft;return{text:t,ft:r._pg?ft:null,conf:Math.round(r.data.confidence||0),lw:lowWords(r.data.words,t),nums:r._nums||[],gg:r._gg?1:0}}
 $('tplOn').onchange=()=>{render(true)};
 try{if(localStorage.getItem(NS+'atrm')==='0')$('atrm').checked=false}catch(e){}
 $('atrm').onchange=()=>{try{localStorage.setItem(NS+'atrm',$('atrm').checked?'1':'0')}catch(e){}render(true);try{save()}catch(e){}};
@@ -690,8 +695,10 @@ async function withW(fn){
 async function killPool(){if(S.pool){for(const w of S.pool){try{await w.terminate()}catch(e){}}}S.pool=null;S.free=[];S.waiters=[]}
 async function runRead(pages,fresh){
   if(!pages.length||S.busy)return;
+  pages=pages.filter(p=>!(S.raw[p]&&S.raw[p].gg)); /* الصفحة اللي قُرأت بجوجل مش بتتقرأ تاني */
+  if(!pages.length){$('status').textContent='الصفحات المحددة كلها مقروءة ومحفوظة بالفعل — مفيش قراءة جديدة ولا استهلاك جوجل.';return}
   S.busy=true;S.stop=false;$('go').disabled=true;$('stop').hidden=false;$('bar').hidden=false;
-  if(fresh){S.raw={};$('pages').innerHTML=''}$('out').hidden=false;if(fresh)try{liveStart(pages)}catch(e){}
+  if(fresh){for(const k in S.raw)if(!(S.raw[k]&&S.raw[k].gg))delete S.raw[k];$('pages').innerHTML=''}$('out').hidden=false;if(fresh)try{liveStart(pages)}catch(e){}
   const W=+$('qual').value;let done=0;
   try{
     const wn=await useWin();if(!wn)await getWorker();
@@ -996,8 +1003,20 @@ async function gPage(p,btn){
   }catch(e){if(String(e&&e.message)===GT.empty)gSt('— '+GT.empty);else gErr(e);btn.textContent=o}
   btn.disabled=false;setTimeout(()=>{btn.textContent=o},1500);
 }
+/* متى يقرأ جوجل؟ — قاعدة واحدة صريحة:
+   1) لا يقرأ إطلاقًا لو الصفحة اتقرأت بجوجل قبل كده (r._gg) — مفيش فلوس تتدفع مرتين.
+   2) يقرأ الصفحة فقط لو فيها سطر رقم قضية/دعوى (قضية رقم N … أو رقم N لـ…) أو قراءتها المحلية ضعيفة (ثقة أقل من 60).
+   3) باقي الصفحات (الأسباب والمنطوق والحيثيات) تُقرأ محليًا مجانًا. */
+const GCQ=/قضي[ةه][^0-9٠-٩\n]{0,16}[0-9٠-٩]|رقم\s*[0-9٠-٩]{1,}\s*ل/;
+function needG(r){
+  try{
+    if((r.data.confidence||100)<60)return true;
+    for(const l of(r.data.lines||[])){const t=(l&&l.text)||'';if(GCQ.test(t))return true}
+    return false
+  }catch(e){return true}
+}
 async function gFix(c,r){
-  if(!gOn()||!c||!c.width||!r||!r.data||!Array.isArray(r.data.lines))return r;
+  if(!gOn()||!c||!c.width||!r||!r.data||!Array.isArray(r.data.lines)||r._gg||!needG(r))return r;
   const L=r.data.lines,pk=gPick(L),idx=[];
   L.forEach((l,i)=>{if(!l||!l.bbox)return;const t=(l.text||'').trim();if(t&&(pk.has(i)||/[0-9٠-٩۰-۹]/.test(t)||((l.confidence||100)<60&&t.length>=3)))idx.push(i)});
   if(!idx.length)return r;
@@ -1029,7 +1048,7 @@ async function gFix(c,r){
     if(nt===ot)return;
     ch.push({old,ot,line:{text:nt,confidence:95,bbox:old.bbox,words:ws.map(w=>({text:w.text,confidence:w.confidence,bbox:w.bbox}))}});
   });
-  GV.pg++;
+  GV.pg++;r._gg=1;
   if(ch.length){
     let txt=r.data.text||'';
     for(const x of ch){const j=L.indexOf(x.old);if(j>=0)L[j]=x.line;
@@ -1057,7 +1076,7 @@ async function gFix(c,r){
 
 $('autoRd').onchange=()=>{try{localStorage.setItem(NS+'autoRd',$('autoRd').checked?'1':'0')}catch(e){}if($('autoRd').checked)autoSched()};
 function autoRead(){
-  if(!$('autoRd').checked||!S.doc)return;
+  if(!$('autoRd').checked||!S.doc||!S.restored)return;
   const pages=[...S.sel].filter(p=>!S.raw[p]).sort((a,b)=>a-b);if(!pages.length)return;
   if(S.busy){S.again=true;return}
   runRead(pages,false);
@@ -1393,6 +1412,15 @@ function fixDates(t){
 }
 
 /* ===== حفظ دائم (IndexedDB): الملف والنتايج بيفضلوا لحد ما تحذفهم ===== */
+/* بصمة الملف: مفتاح الكاش — نفس الحكم لا يُقرأ مرتين ولا يُرسَل لجوجل مرتين */
+function bufHash(fs){
+  try{
+    let h=2166136261>>>0;const mix=u=>{for(let i=0;i<u.length;i++){h^=u[i];h=Math.imul(h,16777619)>>>0}};
+    const te=new TextEncoder();
+    for(const f of fs){const u=new Uint8Array(f.buf);mix(te.encode(f.name+'|'+u.length+'|'));mix(u.subarray(0,32768));if(u.length>32768)mix(u.subarray(u.length-32768))}
+    return (h>>>0).toString(16)+'-'+fs.reduce((a,f)=>a+f.n,0)
+  }catch(e){return ''}
+}
 const DB={p:null,
   open(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}}))},
   async get(k){const d=await this.open();return d?new Promise(r=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):null},
@@ -1403,7 +1431,9 @@ function save(){clearTimeout(svT);svT=setTimeout(saveNow,400)}
 async function saveNow(){
   if(!S.doc||!S.saved)return;
   const cards=[...document.querySelectorAll('.res')].map(e=>({p:e.dataset.p,pg:e.parentNode.id,t:e.querySelector('textarea').value,pl:e._plain,d:!!e._dirty,w:e.classList.contains('warn'),lw:e._lw||[],nu:e._nums||[]}));
-  await DB.set('state',{sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value});
+  const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
+  await DB.set('state',st);
+  try{if(S.hid)await DB.set('res:'+S.hid,st)}catch(e){}
 }
 function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}save()}
 function mkBox(fr,n){const b=document.createElement('div');b.className='box';b.textContent=n;
@@ -4125,14 +4155,17 @@ $('phF').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)sendFiles(fs)};
 (async()=>{
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-  const f=await DB.get('file');if(!f||!f.buf)return;
-  if(typeof pdfjsLib==='undefined'){$('fname').textContent='يوجد ملف محفوظ «'+f.name+'» — محتاج إنترنت لتحميل مكتبة PDF وافتحه.';return}
+  const f=await DB.get('file');if(!f||!f.buf){S.restored=true;return}
+  if(typeof pdfjsLib==='undefined'){$('fname').textContent='يوجد ملف محفوظ «'+f.name+'» — محتاج إنترنت لتحميل مكتبة PDF وافتحه.';S.restored=true;return}
   if(f.multi&&f.multi.length>1){try{S.files=[];for(const m of f.multi)S.files.push(await pdfPart(m.buf,m.name));mkDoc();showDoc()}catch(e){$('fname').textContent='تعذّر فتح الملفات المحفوظة.';return}}
   else if(!await openDoc(f.buf.slice(0),f.name))return;
-  const st=await DB.get('state');if(st)restore(st);
+  S.cached=0;try{S.hid=bufHash(S.files);const hc=await DB.get('res:'+S.hid);
+    if(hc&&hc.raw&&Object.keys(hc.raw).length){restore(hc);S.cached=1;$('status').textContent='هذا الحكم مقروء من قبل — رجعت النتائج المحفوظة فورًا، من غير قراءة ولا استهلاك جوجل.'}}catch(e){}
+  if(!S.cached){const st=await DB.get('state');if(st)restore(st)}
+  S.restored=true;
   S.saved=f.name;if(f.name===PN){$('phWipe').hidden=false;try{S.phone=(await DB.get('phone'))||[]}catch(e){}}upd();
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧١</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٢</div></body>
 </html>
