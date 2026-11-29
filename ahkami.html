@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أحكامي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--card:#fff;--fg:#1c2530;--line:#cfd6de;--acc:#1B3A5C;--accfg:#fff;--head:#e4dfd2;--gold:#C9A24B;--ok:#2e7d4f;--bad:#b3261e;--mark:#ffe58a}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b222b;--fg:#e8edf2;--line:#35414e;--acc:#C9A24B;--accfg:#12263F;--head:#2a3542;--ok:#6fcf97;--bad:#ff8a80;--mark:#6b5a1d}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
+header{background:#12263F;color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center}
+header b{font-size:1.05rem}header span{color:#C9A24B;font-size:.8rem;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:12px 12px max(24px,env(safe-area-inset-bottom,0px))}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+button,input,select,textarea{font:inherit}
+button{font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--head);color:var(--fg);padding:9px 12px;cursor:pointer;min-height:42px}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+button.bad{color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+input[type=text],input[type=number],select,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);min-height:42px;width:100%}
+textarea{min-height:170px;line-height:1.7}
+.f{flex:1 1 140px;min-width:130px}.f label{display:block;font-size:.8rem;opacity:.75;margin-bottom:2px}
+.hint{font-size:.85rem;opacity:.8;margin:6px 0 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}.tabs button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:var(--bg)}
+.card h4{margin:0 0 4px;font-size:1rem}.meta{font-size:.82rem;opacity:.8}
+.snip{margin:6px 0;font-size:.92rem;line-height:1.7}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+#full{white-space:pre-wrap;line-height:1.9;font-size:1rem}
+#msg{position:fixed;bottom:max(14px,env(safe-area-inset-bottom,0px));inset-inline:12px;margin:auto;max-width:520px;background:#12263F;color:#fff;border-radius:10px;padding:10px 14px;text-align:center;display:none;z-index:9}
+.badge{display:inline-block;background:var(--head);border-radius:20px;padding:1px 9px;font-size:.78rem;margin-inline-end:4px}
+</style>
+</head>
+<body>
+<header><b>⚖️ أحكامي</b><span id="cnt"></span></header>
+<main>
+<div class="tabs" role="tablist">
+<button id="t1" class="on" onclick="tab(1)">🔎 بحث</button>
+<button id="t2" onclick="tab(2)">➕ إضافة حكم</button>
+<button id="t3" onclick="tab(3)">💾 نسخ احتياطي</button>
+</div>
+
+<section id="p1">
+<div class="panel">
+<div class="row" style="margin-top:0"><input type="text" id="q" placeholder="رقم الطعن (مثال 7191/46) أو عبارة من نص الحكم" onkeydown="if(event.key==='Enter')doSearch()" style="flex:1 1 220px"><button class="pri" onclick="doSearch()">بحث</button></div>
+<div class="row">
+<div class="f"><label>المحكمة</label><select id="fc" onchange="doSearch()"><option value="">الكل</option></select></div>
+<div class="f"><label>الترتيب</label><select id="fs" onchange="doSearch()"><option value="r">بالصلة</option><option value="d">الأحدث</option></select></div>
+</div>
+<p class="hint">البحث عربي كامل النص على اللي محفوظ على جهازك بس. من غير كتابة: بيعرض كل المحفوظ.</p>
+</div>
+<div id="res"></div>
+</section>
+
+<section id="p2" style="display:none">
+<div class="panel">
+<div class="row" style="margin-top:0"><button onclick="document.getElementById('pdf').click()">📄 رفع PDF</button><input type="file" id="pdf" accept="application/pdf" style="display:none" onchange="loadPdf(this.files[0]);this.value=''"><span class="hint" id="pst"></span></div>
+<p class="hint">أو الصق نص الحكم هنا. الأداة بتاخد بس اللي إنت تلصقه أو ترفعه بإيدك.</p>
+<textarea id="txt" placeholder="الصق نص الحكم هنا" oninput="autoMeta()"></textarea>
+<div class="row">
+<div class="f"><label>رقم الطعن</label><input type="text" id="mn" inputmode="numeric"></div>
+<div class="f"><label>السنة القضائية</label><input type="text" id="my" inputmode="numeric"></div>
+<div class="f"><label>تاريخ الجلسة (يوم/شهر/سنة)</label><input type="text" id="md" placeholder="2019/09/07"></div>
+</div>
+<div class="row">
+<div class="f"><label>المحكمة</label><input type="text" id="mc" list="courts"></div>
+<div class="f"><label>الموضوع / ملاحظة (اختياري)</label><input type="text" id="mt"></div>
+</div>
+<datalist id="courts"><option value="المحكمة الإدارية العليا"><option value="محكمة القضاء الإداري"><option value="محكمة النقض - مدني"><option value="محكمة النقض - جنائي"><option value="المحكمة الدستورية العليا"><option value="فتاوى مجلس الدولة"></datalist>
+<p class="hint" id="mh">البيانات بتتملي تلقائي من النص وتقدر تعدّلها قبل الحفظ.</p>
+<div class="row"><button class="pri" onclick="saveJ()">حفظ الحكم</button><button onclick="clearForm()">مسح الخانات</button></div>
+</div>
+</section>
+
+<section id="p3" style="display:none">
+<div class="panel">
+<p style="margin-top:0">كل الأحكام محفوظة على جهازك بس (داخل المتصفح). لو مسحت بيانات المتصفح بتضيع، فاعمل نسخة احتياطية.</p>
+<div class="row"><button class="pri" onclick="exp()">⬇️ تصدير الكل (JSON)</button><button onclick="document.getElementById('imp').click()">⬆️ استيراد</button><input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
+<p class="hint">الاستيراد بيضيف للموجود، ولو الحكم موجود بنفس المحكمة والرقم والسنة بيتحدّث.</p>
+</div>
+</section>
+
+<div class="panel" id="view" style="display:none">
+<div class="row" style="margin-top:0"><button onclick="closeView()">← رجوع</button><button onclick="editCur()">تعديل البيانات</button><button onclick="copyCur()">نسخ النص</button><button class="bad" onclick="delCur()">حذف</button></div>
+<h3 id="vh"></h3><div class="meta" id="vm"></div><hr style="border:0;border-top:1px solid var(--line)"><div id="full"></div>
+</div>
+</main>
+<div id="msg"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- تخزين محلي (IndexedDB) ---------- */
+let DB=null,DOCS=[],CUR=null,EDIT=null;
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('ahkami',1);r.onupgradeneeded=()=>r.result.createObjectStore('j',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function tx(m){return DB.transaction('j',m).objectStore('j')}
+function all(){return new Promise((ok,no)=>{const r=tx('readonly').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function put(o){return new Promise((ok,no)=>{const r=tx('readwrite').put(o);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+function del(id){return new Promise((ok,no)=>{const r=tx('readwrite').delete(id);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2800)}
+/* ---------- تطبيع عربي ---------- */
+const AR='٠١٢٣٤٥٦٧٨٩',PR='۰۱۲۳۴۵۶۷۸۹';
+function digits(s){return String(s||'').replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[۰-۹]/g,c=>PR.indexOf(c))}
+function norm(s){return digits(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase()}
+const STOP=new Set('في من على الى الي عن ان انه انها هذا هذه ذلك التي الذي ما لا او ثم قد كان كانت وفي ومن وعلي والي مع كل بعد قبل اذا لم لن بين حيث كما هو هي'.split(' '));
+function toks(s){return norm(s).split(/[^\u0621-\u064Aa-z0-9]+/).filter(w=>w&&!STOP.has(w))}
+/* الجذع الخفيف: شيل ال/و/ب/ل/ف من الأول (لو الكلمة طويلة) */
+function stem(w){if(w.length>4&&/^(وال|بال|لل|فال|كال)/.test(w))w=w.replace(/^(وال|بال|فال|كال)/,'');if(w.length>3&&w.startsWith('ال'))w=w.slice(2);if(w.length>4&&w.startsWith('لل'))w=w.slice(2);return w}
+function stoks(s){return toks(s).map(stem)}
+/* ---------- استخراج البيانات من النص ---------- */
+function extractMeta(t){
+  const s=digits(t.slice(0,6000)),o={};
+  let m=s.match(/(?:الطعن|الدعوى|الدعوي)\s*(?:رقم|رقمي)?\s*(\d{1,6})\s*(?:\/|لسنة|لسنه|ل\s*سنة)\s*(\d{1,4})/);
+  if(!m)m=s.match(/(?:رقم)\s*(\d{1,6})\s*(?:لسنة|لسنه)\s*(\d{1,4})/);
+  if(!m)m=s.match(/(\d{1,6})\s*\/\s*(\d{2,4})\s*ق/);
+  if(m){o.n=m[1];o.y=m[2]}
+  let d=s.match(/(?:جلسة|بجلسة|الجلسة|الصادر)\s*(?:يوم\s*\S+\s*)?(?:الموافق\s*)?(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if(!d){const mo={'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12};
+    const r=s.match(/(?:جلسة|بجلسة)\s*(?:يوم\s*\S+\s*)?(?:الموافق\s*)?(\d{1,2})\s*(?:من\s*)?(يناير|فبراير|مارس|[اأ]بريل|مايو|يونيو|يوليو|[اأ]غسطس|سبتمبر|[اأ]كتوبر|نوفمبر|ديسمبر)\s*(?:سنة\s*)?(\d{4})/);
+    if(r)d=[0,r[1],mo[r[2]],r[3]]}
+  if(!d)d=s.match(/(?:جلسة|بجلسة)[^\d]{0,30}(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if(d){const a=+d[1],b=+d[2],y=+d[3];if(y>1900&&y<2100&&a>=1&&a<=31&&b>=1&&b<=12)o.d=y+'/'+String(b).padStart(2,'0')+'/'+String(a).padStart(2,'0')}
+  const n=norm(s);
+  if(/الاداريه العليا/.test(n))o.c='المحكمة الإدارية العليا';
+  else if(/القضاء الاداري/.test(n))o.c='محكمة القضاء الإداري';
+  else if(/الدستوريه العليا/.test(n))o.c='المحكمة الدستورية العليا';
+  else if(/محكمه النقض/.test(n)){o.c=/جنائي|جنايه|جنح/.test(n.slice(0,3000))?'محكمة النقض - جنائي':'محكمة النقض - مدني'}
+  else if(/فتو[يى]|الجمعيه العموميه لقسمي/.test(n))o.c='فتاوى مجلس الدولة';
+  return o}
+function autoMeta(){
+  const t=$('txt').value;if(t.length<40)return;
+  const o=extractMeta(t),F=[['mn','n'],['my','y'],['md','d'],['mc','c']],got=[];
+  for(const[i,k]of F){const el=$(i);if(o[k]&&(!el.value||el.dataset.auto==='1')){el.value=o[k];el.dataset.auto='1';got.push(k)}}
+  $('mh').textContent=got.length?'اتملت تلقائي من النص — راجعها وعدّل لو لزم.':'ما قدرتش أستخرج بيانات من الترويسة، اكتبها بإيدك.'}
+['mn','my','md','mc'].forEach(i=>document.addEventListener('input',e=>{if(e.target.id===i)e.target.dataset.auto='0'}));
+/* ---------- PDF ---------- */
+let pdfjsP=null;
+function loadPdfjs(){if(pdfjsP)return pdfjsP;return pdfjsP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok()};s.onerror=()=>no(new Error('تعذر تحميل قارئ PDF (محتاج إنترنت أول مرة)'));document.head.appendChild(s)})}
+async function loadPdf(f){
+  if(!f)return;const st=$('pst');st.textContent='جارٍ القراءة…';
+  try{await loadPdfjs();const buf=await f.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out=[];
+    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),c=await pg.getTextContent();let line=[],y=null,txt='';
+      for(const it of c.items){const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){txt+=line.join(' ')+'\n';line=[]}y=yy;line.push(it.str)}
+      txt+=line.join(' ');out.push(txt);st.textContent='صفحة '+i+' من '+pdf.numPages}
+    const t=out.join('\n\n').trim();
+    if(t.replace(/\s/g,'').length<80){st.textContent='الـPDF ده صور من غير نص. استخدم أداة التعرف (Lens) أو الصق النص.';return}
+    $('txt').value=t;st.textContent='تمت القراءة: '+pdf.numPages+' صفحة';autoMeta()
+  }catch(e){st.textContent='فشل: '+e.message}}
+/* ---------- حفظ ---------- */
+function key(o){return [o.c||'',digits(o.n||'').trim(),digits(o.y||'').trim()].join('|')}
+function clearForm(){['txt','mn','my','md','mc','mt'].forEach(i=>{$(i).value='';$(i).dataset.auto='0'});EDIT=null;$('pst').textContent='';$('mh').textContent='البيانات بتتملي تلقائي من النص وتقدر تعدّلها قبل الحفظ.'}
+async function saveJ(){
+  const text=$('txt').value.trim();if(text.length<30){toast('الصق نص الحكم الأول');return}
+  const o={n:digits($('mn').value).trim(),y:digits($('my').value).trim(),d:digits($('md').value).trim().replace(/-/g,'/'),c:$('mc').value.trim(),t:$('mt').value.trim(),text};
+  o.id=EDIT||('j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  if(!EDIT){const dup=DOCS.find(x=>x.n&&key(x)===key(o));if(dup){if(!confirm('الحكم ده محفوظ قبل كده ('+(dup.c||'')+' '+dup.n+'/'+dup.y+'). أحدّثه؟'))return;o.id=dup.id}}
+  o.added=(DOCS.find(x=>x.id===o.id)||{}).added||new Date().toISOString();o.upd=new Date().toISOString();
+  await put(o);await refresh();clearForm();toast('اتحفظ ✓');tab(1);doSearch()}
+/* ---------- بحث ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let IDX=[];
+function build(){IDX=DOCS.map(d=>{const tk=stoks(d.text+' '+(d.t||'')),tf=new Map();tk.forEach(w=>tf.set(w,(tf.get(w)||0)+1));return{d,tf,len:tk.length||1,nt:norm(d.text+' '+(d.t||''))}});
+  const cs=[...new Set(DOCS.map(d=>d.c).filter(Boolean))].sort(),cur=$('fc').value;$('fc').innerHTML='<option value="">الكل</option>'+cs.map(c=>'<option>'+esc(c)+'</option>').join('');$('fc').value=cs.includes(cur)?cur:'';
+  $('cnt').textContent=DOCS.length+' حكم'}
+async function refresh(){DOCS=await all();build()}
+function dkey(d){return d.d||''}
+function doSearch(){
+  const qraw=$('q').value.trim(),c=$('fc').value,so=$('fs').value;let list=[];
+  const cn=digits(qraw).match(/^(\d{1,6})\s*(?:\/|لسنة|لسنه|ل\s*سنة|\s)\s*(\d{1,4})\s*(?:ق|قضائية|قضائيه)?$/)||digits(qraw).match(/^(\d{1,6})$/);
+  const qt=stoks(qraw),N=IDX.length||1,avg=IDX.reduce((a,x)=>a+x.len,0)/N||1;
+  const df=new Map();qt.forEach(w=>df.set(w,IDX.filter(x=>x.tf.has(w)).length));
+  const nq=norm(qraw).replace(/\s+/g,' ');
+  for(const x of IDX){const d=x.d;if(c&&d.c!==c)continue;let sc=0,why='';
+    if(!qraw){sc=1}
+    else if(cn){const a=digits(d.n||'');if(a===cn[1]&&(!cn[2]||digits(d.y||'')===cn[2])){sc=1000;why='رقم'}else if(!cn[2]&&x.nt.includes(cn[1])){sc=1}else continue}
+    else{let hit=0;for(const w of new Set(qt)){const f=x.tf.get(w)||0;if(!f)continue;hit++;const idf=Math.log(1+(N-df.get(w)+.5)/(df.get(w)+.5));sc+=idf*(f*2.2)/(f+1.2*(.25+.75*x.len/avg))}
+      if(!hit)continue;if(hit<Math.ceil(qt.length*.6))continue;sc*=hit/qt.length;
+      if(nq.length>3&&x.nt.includes(nq)){sc*=2.5;sc+=3}}
+    list.push({d,sc,x})}
+  list.sort((a,b)=>so==='d'?(dkey(b.d)>dkey(a.d)?1:dkey(b.d)<dkey(a.d)?-1:b.sc-a.sc):b.sc-a.sc);
+  const shown=list.slice(0,60);
+  $('res').innerHTML=(qraw?'<div class="hint">'+list.length+' نتيجة'+(list.length>60?' (أول 60)':'')+'</div>':'')+(shown.length?shown.map(r=>card(r,qt,nq)).join(''):'<div class="panel">'+(DOCS.length?'مفيش نتائج.':'لسه مفيش أحكام محفوظة. من «إضافة حكم» الصق أول حكم.')+'</div>')}
+function card(r,qt,nq){const d=r.d;
+  const h='حكم '+(d.c?esc(d.c)+' — ':'')+'الطعن '+esc(d.n||'؟')+(d.y?' لسنة '+esc(d.y)+' ق':'');
+  return '<div class="card"><h4>'+h+'</h4><div class="meta">'+(d.d?'<span class="badge">جلسة '+esc(d.d)+'</span>':'')+(d.t?'<span class="badge">'+esc(d.t)+'</span>':'')+'</div><div class="snip">'+snippet(d.text,qt,nq)+'</div><button onclick="openJ(\''+d.id+'\',\''+encodeURIComponent($('q').value)+'\')">عرض الحكم كامل</button></div>'}
+/* مقتطف: ابحث عن العبارة أو أول كلمة مطابقة. التطبيع بيحافظ على الأطوال تقريباً فنعمل خريطة حرف بحرف */
+function nmap(s){let o='',m=[];for(let i=0;i<s.length;i++){const n=norm(s[i]);o+=n;for(let k=0;k<n.length;k++)m.push(i);if(!n.length){}}return{o,m}}
+function snippet(text,qt,nq){
+  const t=text.length>300000?text.slice(0,300000):text,{o,m}=nmap(t);let pos=-1,len=0;
+  if(nq&&nq.length>3){pos=o.indexOf(nq);len=nq.length}
+  if(pos<0&&qt.length){const raw=norm(qt.join(' ')).split(' ');for(const w of raw){const p=o.indexOf(w.slice(0,Math.max(3,w.length-1)));if(p>=0){pos=p;len=w.length;break}}}
+  if(pos<0)return esc(t.slice(0,220).replace(/\s+/g,' '))+'…';
+  const a=Math.max(0,m[pos]-110),b=Math.min(t.length,(m[Math.min(pos+len,m.length-1)]||0)+160),s0=m[pos],s1=m[Math.min(pos+len-1,m.length-1)]+1;
+  return (a?'…':'')+esc(t.slice(a,s0).replace(/\s+/g,' '))+'<mark>'+esc(t.slice(s0,s1))+'</mark>'+esc(t.slice(s1,b).replace(/\s+/g,' '))+(b<t.length?'…':'')}
+/* ---------- عرض ---------- */
+function openJ(id,q){CUR=DOCS.find(x=>x.id===id);if(!CUR)return;q=decodeURIComponent(q||'');
+  $('vh').textContent='حكم '+(CUR.c?CUR.c+' — ':'')+'الطعن '+(CUR.n||'؟')+(CUR.y?' لسنة '+CUR.y+' ق':'');
+  $('vm').textContent=(CUR.d?'جلسة '+CUR.d+' · ':'')+(CUR.t||'');
+  const nq=norm(q).replace(/\s+/g,' '),{o,m}=nmap(CUR.text);let html=esc(CUR.text);
+  if(nq.length>2){const spans=[];let p=0;const words=nq.length>3&&o.includes(nq)?[nq]:norm(stoks(q).join(' ')).split(' ').filter(w=>w.length>2).map(w=>w.slice(0,Math.max(3,w.length-1)));
+    for(const w of words){p=0;while((p=o.indexOf(w,p))>=0&&spans.length<400){spans.push([m[p],m[Math.min(p+w.length-1,m.length-1)]+1]);p+=w.length}}
+    spans.sort((a,b)=>a[0]-b[0]);let out='',last=0;for(const[s,e]of spans){if(s<last)continue;out+=esc(CUR.text.slice(last,s))+'<mark>'+esc(CUR.text.slice(s,e))+'</mark>';last=e}html=out+esc(CUR.text.slice(last))}
+  $('full').innerHTML=html;$('view').style.display='block';['p1','p2','p3'].forEach(i=>$(i).style.display='none');document.querySelector('.tabs').style.display='none';scrollTo(0,0)}
+function closeView(){$('view').style.display='none';document.querySelector('.tabs').style.display='flex';tab(1)}
+async function delCur(){if(!CUR||!confirm('تحذف الحكم ده نهائياً من جهازك؟'))return;await del(CUR.id);await refresh();closeView();doSearch();toast('اتحذف')}
+function editCur(){if(!CUR)return;closeView();tab(2);$('txt').value=CUR.text;$('mn').value=CUR.n||'';$('my').value=CUR.y||'';$('md').value=CUR.d||'';$('mc').value=CUR.c||'';$('mt').value=CUR.t||'';EDIT=CUR.id;$('mh').textContent='وضع التعديل: الحفظ هيحدّث الحكم نفسه.'}
+function copyCur(){navigator.clipboard.writeText(CUR.text).then(()=>toast('اتنسخ'),()=>toast('تعذر النسخ'))}
+/* ---------- تبويبات / نسخ احتياطي ---------- */
+function tab(n){[1,2,3].forEach(i=>{$('p'+i).style.display=i===n?'block':'none';$('t'+i).classList.toggle('on',i===n)});$('view').style.display='none';document.querySelector('.tabs').style.display='flex';if(n===2&&!EDIT&&$('txt').value==='')$('txt').focus()}
+function exp(){const b=new Blob([JSON.stringify({app:'ahkami',v:1,at:new Date().toISOString(),docs:DOCS},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ahkami-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('اتصدّر '+DOCS.length+' حكم')}
+async function imp(f){if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;let add=0,up=0;
+  for(const x of arr){if(!x||typeof x.text!=='string'||x.text.length<30)continue;const o={id:String(x.id||('j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:digits(x.n||''),y:digits(x.y||''),d:x.d||'',c:x.c||'',t:x.t||'',text:x.text,added:x.added||new Date().toISOString(),upd:new Date().toISOString()};
+    const dup=o.n?DOCS.find(z=>key(z)===key(o)):DOCS.find(z=>z.id===o.id);if(dup){o.id=dup.id;o.added=dup.added;up++}else add++;await put(o);await refresh()}
+  toast('اتضاف '+add+' وتحدّث '+up);doSearch()}catch(e){toast('الملف ده مش نسخة احتياطية صالحة')}}
+(async()=>{try{DB=await openDB();await refresh();doSearch();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
+</script>
+</body>
+</html>
