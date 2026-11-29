@@ -80,8 +80,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 <div class="panel">
 <p style="margin-top:0">كل الأحكام محفوظة على جهازك بس (داخل المتصفح). لو مسحت بيانات المتصفح بتضيع، فاعمل نسخة احتياطية.</p>
 <div class="row"><button class="pri" onclick="exp()">⬇️ تصدير الكل (JSON)</button><button onclick="document.getElementById('imp').click()">⬆️ استيراد</button><input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
-<p class="hint">الاستيراد بيضيف للموجود، ولو الحكم موجود بنفس المحكمة والرقم والسنة بيتحدّث.</p>
+<p class="hint">الاستيراد بيضيف الجديد بس. لو في أحكام متطابقة (نفس المحكمة والرقم والسنة) بتظهر معاينة وإنت اللي بتختار تستبدل أنهي.</p>
 </div>
+<div class="panel" id="prev" style="display:none"></div>
 </section>
 
 <div class="panel" id="view" style="display:none">
@@ -243,10 +244,33 @@ function copyCur(){navigator.clipboard.writeText(CUR.text).then(()=>toast('ات�
 /* ---------- تبويبات / نسخ احتياطي ---------- */
 function tab(n){[1,2,3].forEach(i=>{$('p'+i).style.display=i===n?'block':'none';$('t'+i).classList.toggle('on',i===n)});$('view').style.display='none';document.querySelector('.tabs').style.display='flex';if(n===2&&!EDIT&&$('txt').value==='')$('txt').focus()}
 function exp(){const b=new Blob([JSON.stringify({app:'ahkami',v:1,at:new Date().toISOString(),docs:DOCS},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ahkami-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('اتصدّر '+DOCS.length+' حكم')}
-async function imp(f){if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;let add=0,up=0;
-  for(const x of arr){if(!x||typeof x.text!=='string'||x.text.length<30)continue;const o={id:String(x.id||('j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:digits(x.n||''),y:digits(x.y||''),d:x.d||'',c:x.c||'',t:x.t||'',text:x.text,added:x.added||new Date().toISOString(),upd:new Date().toISOString()};
-    const dup=o.n?DOCS.find(z=>key(z)===key(o)):DOCS.find(z=>z.id===o.id);if(dup){o.id=dup.id;o.added=dup.added;up++}else add++;await put(o);await refresh()}
-  toast('اتضاف '+add+' وتحدّث '+up);doSearch()}catch(e){toast('الملف ده مش نسخة احتياطية صالحة')}}
+let PEND=null;
+function lbl(d){return (d.c?d.c+' — ':'')+'الطعن '+(d.n||'؟')+(d.y?' لسنة '+d.y+' ق':'')}
+async function imp(f){if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;
+  const fresh=[],conf=[],seen=new Set();let bad=0;
+  for(const x of arr){if(!x||typeof x.text!=='string'||x.text.length<30){bad++;continue}
+    const o={id:String(x.id||('j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:digits(x.n||''),y:digits(x.y||''),d:x.d||'',c:x.c||'',t:x.t||'',text:x.text,added:x.added||new Date().toISOString(),upd:new Date().toISOString()};
+    const k=o.n?key(o):null;if(k){if(seen.has(k)){bad++;continue}seen.add(k)}
+    const dup=o.n?DOCS.find(z=>z.n&&key(z)===k):null;
+    if(dup){conf.push({o,dup});continue}
+    if(DOCS.some(z=>z.id===o.id)||fresh.some(z=>z.id===o.id))o.id='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    fresh.push(o)}
+  if(!conf.length){for(const o of fresh)await put(o);await refresh();doSearch();toast('اتضاف '+fresh.length+' حكم جديد'+(bad?' (اتخطّى '+bad+' غير صالح)':''));return}
+  PEND={fresh,conf};showPrev(bad)}catch(e){toast('الملف ده مش نسخة احتياطية صالحة')}}
+function showPrev(bad){
+  const same=PEND.conf.filter(c=>c.o.text===c.dup.text).length;
+  $('prev').innerHTML='<h3 style="margin-top:0">معاينة الاستيراد</h3><p>في الملف: <b>'+(PEND.fresh.length+PEND.conf.length)+'</b> حكم. جديد: <b>'+PEND.fresh.length+'</b>. متطابق مع المحفوظ عندك: <b>'+PEND.conf.length+'</b> (منهم '+same+' نصه نفس النص بالظبط).'+(bad?' اتخطّى '+bad+' غير صالح.':'')+'</p><p class="hint">الافتراضي: بنضيف الجديد بس والمحفوظ عندك بتعديلاته يفضل زي ما هو. علّم اللي عايز تستبدله بنسخة الملف.</p><div class="row" style="margin-top:0"><button onclick="selAll(true)">علّم الكل</button><button onclick="selAll(false)">شيل التعليم</button></div>'+
+   PEND.conf.map((c,i)=>'<label class="card" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="cs" data-i="'+i+'" style="width:20px;height:20px;margin-top:3px"><span><b>'+esc(lbl(c.dup))+'</b><br><span class="meta">'+(c.o.text===c.dup.text?'نفس النص':'النص مختلف ('+c.dup.text.length+' حرف عندك، '+c.o.text.length+' في الملف)')+'</span></span></label>').join('')+
+   '<div class="row"><button class="pri" onclick="applyImp(false)">إضافة الجديد فقط ('+PEND.fresh.length+')</button><button onclick="applyImp(true)">إضافة الجديد + استبدال المعلَّم</button><button onclick="cancelImp()">إلغاء</button></div>';
+  $('prev').style.display='block';$('prev').scrollIntoView()}
+function selAll(v){document.querySelectorAll('#prev .cs').forEach(c=>c.checked=v)}
+function cancelImp(){PEND=null;$('prev').style.display='none';$('prev').innerHTML='';toast('اتلغى الاستيراد، مفيش حاجة اتغيرت')}
+async function applyImp(rep){if(!PEND)return;let add=0,up=0;
+  for(const o of PEND.fresh){await put(o);add++}
+  if(rep){const sel=[...document.querySelectorAll('#prev .cs')].filter(c=>c.checked).map(c=>+c.dataset.i);
+    for(const i of sel){const{o,dup}=PEND.conf[i];o.id=dup.id;o.added=dup.added;await put(o);up++}}
+  const skipped=PEND.conf.length-up;PEND=null;$('prev').style.display='none';$('prev').innerHTML='';await refresh();doSearch();
+  toast('اتضاف '+add+' جديد'+(up?'، واستُبدل '+up:'')+'، وفضل '+skipped+' زي ما هو عندك')}
 (async()=>{try{DB=await openDB();await refresh();doSearch();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
 </script>
 </body>
