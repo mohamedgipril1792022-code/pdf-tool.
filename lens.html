@@ -734,9 +734,9 @@ async function runRead(pages,fresh){
    يمين: مربعات القضايا والتصرف — يسار: صورة التطبيق من الحكم وتحتها الصفحة الأولى من مذكرة الدفاع */
 const RV={fs:null,o:null,items:[],K:0,cur:0,cache:{},full:{},end:null,readDone:true,zoom:100,live:false};
 const rvEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,st:{c0:(j.cases||[]).join('\n'),cases:(j.cases||[]).join('\n'),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||''}}}
-function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim()}})}
-function rvSave(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return;const q=o.querySelector('[data-cs]');if(!q)return;const s=it.st;s.cases=q.value;const a=o.querySelector('[data-app]');if(a)s.app=a.value;const f=o.querySelector('[data-fv]');if(f)s.fv=f.value;const g=o.querySelector('[data-ag]');if(g)s.ag=g.value}
+function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,st:{c0:(j.cases||[]).join('\n'),cases:(j.cases||[]).join('\n'),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
+function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()!==(s.jf0||'').trim())?s.jf:null}})}
+function rvSave(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return;const q=o.querySelector('[data-cs]');if(!q)return;const s=it.st;s.cases=q.value;const a=o.querySelector('[data-app]');if(a)s.app=a.value;const f=o.querySelector('[data-fv]');if(f)s.fv=f.value;const g=o.querySelector('[data-ag]');if(g)s.ag=g.value;const jf=o.querySelector('[data-jf]');if(jf)s.jf=jf.value}
 function rvKd(e){if(!RV.o)return;if(e.key==='Escape'){e.preventDefault();rvClose(false)}}
 function rvOpen(K,end,live){if(RV.o)RV.o.remove();RV.items=[];RV.K=K;RV.cur=0;RV.cache={};RV.full={};RV.end=end;RV.live=!!live;RV.readDone=!live;
   try{const fe=window.frameElement;if(fe&&RV.fs==null){RV.fs=fe.getAttribute('style')||'';rvFit();window.parent.addEventListener('resize',rvFit)}}catch(e){}
@@ -781,7 +781,11 @@ async function rvShow(){
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
     if(!RV.o||RV.items[RV.cur]!==it||!box)return;
-    if(!d){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b><div style="color:#b9770e">⚠ لم أجد مذكرة دفاع للدعوى '+rvEsc(j.no)+' لسنة '+rvEsc(j.yr)+' — تأكد من رقم الدعوى</div>';return}
+    if(!d){const s=it.st;
+      box.innerHTML='<b>📄 لا توجد مذكرة دفاع — الوقائع اللي هتتنقل لمذكرة الرأي (من أول صفحة في الحكم)</b><div style="color:#b9770e;font-size:13px;margin:2px 0 4px">⚠ لم أجد مذكرة دفاع للدعوى '+rvEsc(j.no)+' لسنة '+rvEsc(j.yr)+' — راجع الوقائع وعدّلها لو لزم (كل فقرة في سطر)</div>'
+       +(s.jf?'':'<div style="color:#c0392b;font-size:13px">لم أجد فقرة «أقام المدعي…» في الحكم — اكتب الوقائع هنا</div>')
+       +'<textarea data-jf rows="'+Math.min(14,Math.max(5,Math.ceil((s.jf||'').length/90)+2))+'" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #999;border-radius:8px;background:var(--bg,#fff);color:inherit">'+rvEsc(s.jf||'')+'</textarea>';
+      const ta=box.querySelector('[data-jf]');ta.oninput=()=>{s.jf=ta.value};return}
     const pageStyle='margin-top:6px;padding:14px 18px;background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;box-shadow:0 1px 4px #0002;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.9';
     if(d.paras&&d.paras.length){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')+'<div style="'+pageStyle+'">'+d.paras.map(x=>'<div style="text-align:'+(x.c?'center':'justify')+(x.b?';font-weight:700':'')+'">'+rvEsc(x.t)+'</div>').join('')+'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';return}
     box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')
@@ -4386,5 +4390,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٥</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٦</div></body>
 </html>
