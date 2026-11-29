@@ -734,8 +734,11 @@ async function runRead(pages,fresh){
    يمين: مربعات القضايا والتصرف — يسار: صورة التطبيق من الحكم وتحتها الصفحة الأولى من مذكرة الدفاع */
 const RV={fs:null,o:null,items:[],K:0,cur:0,cache:{},full:{},end:null,readDone:true,zoom:100,live:false};
 const rvEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,noap:!!(window._NOAP&&window._NOAP[i]),st:{c0:(j.cases||[]).join('\n'),cases:(j.cases||[]).join('\n'),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
-function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()!==(s.jf0||'').trim())?s.jf:null}})}
+/* القضايا جوه المربع مرقّمة «١- …» عشان القضية الطويلة اللي بتلف على سطرين ماتتحسبش قضيتين */
+const ARn=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function csNum(t){return String(t||'').split('\n').map(x=>x.replace(/^\s*[\d٠-٩]+\s*[-–.)]\s*/,'').trim()).filter(Boolean).map((x,i)=>ARn(i+1)+'- '+x).join('\n')}
+function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,noap:!!(window._NOAP&&window._NOAP[i]),st:{c0:csNum((j.cases||[]).join('\n')),cases:csNum((j.cases||[]).join('\n')),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
+function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*[\d٠-٩]+\s*[-–.)]\s*/,'').replace(/^(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()!==(s.jf0||'').trim())?s.jf:null}})}
 function rvSave(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return;const q=o.querySelector('[data-cs]');if(!q)return;const s=it.st;s.cases=q.value;const a=o.querySelector('[data-app]');if(a)s.app=a.value;const f=o.querySelector('[data-fv]');if(f)s.fv=f.value;const g=o.querySelector('[data-ag]');if(g)s.ag=g.value;const jf=o.querySelector('[data-jf]');if(jf)s.jf=jf.value}
 function rvKd(e){if(!RV.o)return;if(e.key==='Escape'){e.preventDefault();rvClose(false)}}
 function rvOpen(K,end,live){if(RV.o)RV.o.remove();RV.items=[];RV.K=K;RV.cur=0;RV.cache={};RV.full={};RV.end=end;RV.live=!!live;RV.readDone=!live;
@@ -854,6 +857,23 @@ async function rvShow(){
   o.querySelector('[data-zo]').onclick=()=>rvZoom(-20);o.querySelector('[data-zi]').onclick=()=>rvZoom(20);o.querySelector('[data-zr]').onclick=()=>rvZoom(0);rvBar();o.querySelector('[data-gsel]').onclick=e=>rvGSel(e.currentTarget);
   o.onpointerdown=e=>{const t=e.target;if(!t.closest||t.closest('[data-gres],button,textarea,input,select,a,label,summary'))return;const ib=o.querySelector('[data-img]');if(ib&&ib.dataset.gsel==='1'&&t.closest('img[data-pimg]'))return;if(ib&&ib.dataset.gsel==='1')rvGOff(ib,o.querySelector('[data-gsel]'));rvGClear()};
   const first=o.querySelector('[data-app],[data-fv]')||o.querySelector('[data-cs]');if(first)setTimeout(()=>first.focus({preventScroll:true}),50);
+  {const q=o.querySelector('[data-cs]');if(q){const n=document.createElement('small');n.style.cssText='display:block;opacity:.8;margin-top:2px';q.after(n);
+    const cnt=()=>{const L=q.value.split('\n').filter(x=>x.trim()).length;n.textContent='عدد القضايا: '+ARn(L)+' — كل قضية في سطر واحد (لو لفّت على سطرين في الشاشة بتفضل قضية واحدة طالما مادوستش Enter)'};
+    q.addEventListener('input',cnt);q.addEventListener('blur',()=>{const v=csNum(q.value);if(v!==q.value){q.value=v;it.st.cases=v}cnt()});cnt()}}
+  /* القضايا أو التصرف فاضيين (القارئ المحلي ماقراش كويس): جوجل يقرا صفحات الحكم ويطلّعهم لوحده */
+  try{const s=it.st,needC=!s.cases.trim(),needA=j.ty==='r'?(!s.fv.trim()&&!s.ag.trim()):!s.app.trim();
+   if((needC||needA)&&gReady()&&!it.gAll&&window.parent.parseJudg){it.gAll=1;const fp=(it.fp||[]).slice(0,5);
+    const nt=document.createElement('div');nt.style.cssText='color:#1a73e8;font-size:13px';nt.textContent='⏳ جوجل بيقرا صفحات الحكم عشان يطلّع '+(needC?'القضايا':'')+(needC&&needA?' و':'')+(needA?'التصرف':'')+'…';
+    const fl=o.querySelector('[data-cs]');if(fl&&fl.previousElementSibling)fl.previousElementSibling.before(nt);
+    (async()=>{try{let txt='';for(const p of fp){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n\n'}
+      try{txt=cfx(txt)}catch(e){}
+      const js=window.parent.parseJudg(txt)||[],j2=js[0];if(!j2){nt.textContent='جوجل قرا الحكم بس مالقاش رقم الدعوى — استعمل «✂ جوجل لجزء»';return}
+      const got=[];if(needC&&(j2.cases||[]).length){s.cases=csNum(j2.cases.join('\n'));got.push('القضايا')}
+      if(needA){if(j.ty==='r'){if(j2.fv)s.fv=j2.fv;if(j2.ag)s.ag=j2.ag;if(j2.fv||j2.ag)got.push('التصرف')}else if(j2.app){s.app=j2.app;got.push('التصرف')}}
+      if(!RV.o||RV.items[RV.cur]!==it)return;
+      const q=RV.o.querySelector('[data-cs]');if(q&&needC)q.value=s.cases;const a=RV.o.querySelector('[data-app]');if(a&&needA)a.value=s.app;const f=RV.o.querySelector('[data-fv]');if(f&&needA)f.value=s.fv;const g=RV.o.querySelector('[data-ag]');if(g&&needA)g.value=s.ag;
+      nt.textContent=got.length?'✓ جوجل قرا الحكم وطلّع '+got.join(' و')+' — راجعهم':'جوجل قرا الحكم بس مالقاش القضايا/التصرف — استعمل «✂ جوجل لجزء»'}
+     catch(e){nt.textContent='تعذّرت قراءة جوجل: '+String(e&&e.message||e).slice(0,100)}})()}}catch(e){}
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
     if(!RV.o||RV.items[RV.cur]!==it||!box)return;
@@ -942,6 +962,8 @@ function liveDone(){if(!LV.on)return;liveTick();RV.readDone=true;rvBar()}
 async function liveEnd(v){const r=await liveEnd0(v);try{if(LR.res){const f=LR.res;LR.res=null;f(v===false?{ok:false,cancel:true}:{ok:!!r})}}catch(e){}return r}
 async function liveEnd0(v){LV.on=false;if(v===false){LV.closed=true;return}
  const D=jdata();let js=[];try{js=window.parent.parseJudg(D.t)}catch(e){}
+ /* ملف حكم واحد (التشغيل المخفي من مذكرات الرأي): الترويسة المتكررة في كل صفحة ممكن تتقري كأحكام زيادة — المراجعة تخص الحكم الواحد */
+ if(js.length!==D.idx.length&&S.forceRv&&D.idx.length===1&&js.length>1)return sendOp(D,[v[LV.kOf[D.idx[0]]]||null]);
  if(js.length!==D.idx.length){alert('تعذّر ربط المراجعة بالأحكام بالترتيب — سيُنقل النص بدون التعديلات، راجعها في مذكرات الرأي.');return sendOp(D)}
  const ov=D.idx.map(i=>v[LV.kOf[i]]||null);return sendOp(D,ov)}
 /* ===== تشغيل مخفي من صفحة مذكرات الرأي في التسجيل: ملف حكم واحد ← قراءة ← شاشة المراجعة ← نقل للمذكرة =====
@@ -4486,5 +4508,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٤</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٥</div></body>
 </html>
