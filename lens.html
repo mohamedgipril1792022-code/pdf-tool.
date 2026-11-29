@@ -234,7 +234,7 @@ async function pdfPart(buf,name){const doc=await pdfjsLib.getDocument({data:new 
 function mkDoc(){let off=0;const parts=S.files.map(f=>{const o={f,off};off+=f.n;return o});
   S.doc={numPages:off,parts,getPage(p){for(const o of parts)if(p>o.off&&p<=o.off+o.f.n)return o.f.doc.getPage(p-o.off);return Promise.reject(Error('صفحة غير موجودة'))}}}
 function savedName(){return S.files.length>1?S.files.length+' ملفات PDF':(S.files[0]?S.files[0].name:'')}
-async function persistFiles(){S.saved=savedName();await DB.set('file',{name:S.saved,buf:S.files[0].buf,multi:S.files.map(f=>({name:f.name,buf:f.buf}))})}
+async function persistFiles(){S.saved=savedName();if(S.pre)return;await DB.set('file',{name:S.saved,buf:S.files[0].buf,multi:S.files.map(f=>({name:f.name,buf:f.buf}))})}
 function fileList(){const L=$('flist');L.innerHTML='';if(S.files.length<2)return;let a=1;
   S.files.forEach((f,i)=>{const b=a+f.n-1,lo=a,r=document.createElement('div');r.className='fr';
    r.innerHTML='<span class="fn"></span><small>'+(f.n===1?'صفحة '+lo:'صفحات '+lo+'–'+b)+'</small>';r.querySelector('.fn').textContent=(i+1)+'. '+f.name;
@@ -256,7 +256,7 @@ async function loadMany(fs){
   if(app){S.phone=[];$('phWipe').hidden=true}
   S.files=[...base,...add];mkDoc();
   if(!base.length){S.sel=new Set();S.raw={};S.regs=[];S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
-  showDoc();await persistFiles();if(!base.length)await DB.set('state',{});
+  showDoc();await persistFiles();if(!base.length&&!S.pre)await DB.set('state',{});
   S.cached=0;S.hid=bufHash(S.files);
   if(!base.length&&S.hid){try{const hc=await DB.get('res:'+S.hid);
     if(hc&&hc.raw&&Object.keys(hc.raw).length){S.sel=new Set(hc.sel||[...Array(S.doc.numPages)].map((_,i)=>i+1));S.raw=hc.raw;S.rc=hc.rc||{};S.sc=hc.sc||0;render(true);$('out').hidden=false;S.cached=1;
@@ -728,7 +728,7 @@ async function runRead(pages,fresh){
   S.busy=false;$('stop').hidden=true;upd();
   if(S.again&&!S.stop){S.again=false;autoRead()}
   else if(LV.on){try{liveDone()}catch(e){}}
-  else if(!S.stop&&done>0)setTimeout(()=>{try{if(S.busy||document.getElementById('rvw')||[...S.sel].some(p=>!S.raw[p]))return;const n=window.parent.parseJudg(all().map(a=>a.t).join('\n\n')).length;if(n)$('toOp').click()}catch(e){}},500);
+  else if(!S.stop&&done>0&&!S.pre)setTimeout(()=>{try{if(S.busy||S.pre||document.getElementById('rvw')||[...S.sel].some(p=>!S.raw[p]))return;const n=window.parent.parseJudg(all().map(a=>a.t).join('\n\n')).length;if(n)$('toOp').click()}catch(e){}},500);
 }
 /* ===== شاشة المراجعة: كل الأحكام، وتفتح تلقائيًا بمجرد انتهاء قراءة أول حكم (والقراءة مستمرة للباقي) =====
    يمين: مربعات القضايا والتصرف — يسار: صورة التطبيق من الحكم وتحتها الصفحة الأولى من مذكرة الدفاع */
@@ -948,7 +948,7 @@ async function sendOp(D,ov){try{try{localStorage.setItem(NS+'jdt',$('jdt').value
  const n=await window.parent.lensToOpinion(D.t,$('jdt').value,imgs,ov||undefined);if(n)flash($('toOp'));return n}catch(e){alert('تعذّر النقل: '+e.message)}}
 /* المراجعة الحية أثناء القراءة */
 const LV={on:false,files:[],kOf:{},put:new Set()};
-function liveStart(pages){LV.on=false;LV.closed=false;LV.put=new Set();if(KIND==='d')return;
+function liveStart(pages){LV.on=false;LV.closed=false;LV.put=new Set();if(KIND==='d'||S.pre)return;
  try{if(!(window.parent&&window.parent!==window&&window.parent.parseJudg&&window.parent.lensToOpinion))return;}catch(e){return}
  if(S.saved===PN||!S.files||!S.files.length)return;
  const fi=p=>{let a=0;for(let i=0;i<S.files.length;i++){a+=S.files[i].n;if(p<=a)return i}return S.files.length-1};
@@ -978,7 +978,20 @@ async function toPdfFile(fs){fs=[].concat(fs).filter(Boolean);const pdf=fs.find(
    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));L.push({w:c.width,h:c.height,buf:await b.arrayBuffer()});c.width=c.height=0}
   if(!L.length)throw Error('الملف مش PDF ولا صورة تتقري (المدعوم: PDF أو صور JPG/PNG/WEBP)');
   const nm=String((fs[0]&&fs[0].name)||'حكم').replace(/\.[^.]+$/,'')+'.pdf';return new File([pdfFromJpegs(L)],nm,{type:'application/pdf'})}
+/* قراءة مسبقة في الخلفية (التلقائي في التسجيل): بيقرا الحكم التالي ويحفظ نتيجته في الذاكرة من غير مراجعة —
+   فلما ييجي دوره lensRun بتلاقيه مقروء وتفتح المراجعة فورًا */
+window.lensRvOpen=()=>!!RV.o;
+window.lensPre=async function(file){const sl=t=>new Promise(r=>setTimeout(r,t));try{file=await toPdfFile(file)}catch(e){return{ok:false,msg:e.message}}
+  for(let i=0;i<80&&!S.restored;i++)await sl(100);/* استنى استرجاع الملف المحفوظ عند فتح لينس — عشان مايتضافش على الحكم */
+  if(S.busy)return{ok:false,msg:'busy'};
+  S.pre=1;LV.on=false;S.again=false;S.doc=null;S.files=[];S.saved=null;S.phone=[];S.forceRv=false;try{$('autoRd').checked=true}catch(e){}
+  try{await loadMany([file]);if(S.cached){clearTimeout(svT);return{ok:true,cached:1}}
+   const t0=Date.now();while(!S.busy&&Date.now()-t0<5000)await sl(150);
+   while(S.busy&&Date.now()-t0<20*60e3)await sl(500);
+   clearTimeout(svT);await saveNow();return{ok:true}}
+  catch(e){return{ok:false,msg:e.message}}finally{S.pre=0}};
 window.lensRun=async function(file,opt){opt=opt||{};try{file=await toPdfFile(file)}catch(e){return{ok:false,msg:e.message}}
+  for(let i=0;i<80&&!S.restored;i++)await new Promise(r=>setTimeout(r,100));
   if(LR.res){try{LR.res({ok:false,msg:'اتلغى'})}catch(e){}LR.res=null}
   clearInterval(LR.iv);
   if(S.busy){S.stop=true;for(let i=0;i<100&&S.busy;i++)await new Promise(r=>setTimeout(r,100))}
@@ -1776,7 +1789,7 @@ async function saveNow(){
   if(!S.doc||!S.saved)return;
   const cards=[...document.querySelectorAll('.res')].map(e=>({p:e.dataset.p,pg:e.parentNode.id,t:e.querySelector('textarea').value,pl:e._plain,d:!!e._dirty,w:e.classList.contains('warn'),lw:e._lw||[],nu:e._nums||[]}));
   const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
-  await DB.set('state',st);
+  if(!S.pre)await DB.set('state',st);
   try{if(S.hid)await DB.set('res:'+S.hid,st)}catch(e){}
 }
 function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}save()}
@@ -4511,5 +4524,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٧</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٨</div></body>
 </html>
