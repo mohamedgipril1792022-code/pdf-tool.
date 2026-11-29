@@ -752,6 +752,41 @@ function rvBar(){const o=RV.o;if(!o)return;const b=o.querySelector('[data-prog]'
   const nx=o.querySelector('[data-next]');if(nx){const last=RV.cur>=RV.K-1;nx.textContent=last?(RV.readDone?'تأكيد ونقل لمذكرات الرأي ⏎':'انتظار انتهاء القراءة…'):'التالي ⏎';nx.disabled=last&&!RV.readDone}}
 function rvNext(){rvSave();if(RV.cur>=RV.K-1){if(RV.readDone)rvClose(true);return}RV.cur++;rvShow()}
 function rvPrev(){rvSave();if(RV.cur>0){RV.cur--;rvShow()}}
+/* ===== شاشة المراجعة: تحديد جزء من صورة الحكم بالسحب وقراءته بجوجل ===== */
+function rvGSel(btn){const o=RV.o;if(!o)return;const box=o.querySelector('[data-img]');if(!box)return;
+  if(!gKey()||navigator.onLine===false){alert('قارئ جوجل محتاج مفتاح Google متسجّل في إعدادات القراءة واتصال بالإنترنت');return}
+  if(box.dataset.gsel==='1'){rvGOff(box,btn);return}
+  box.dataset.gsel='1';btn.style.background='#12263F';btn.style.color='#fff';btn.textContent='✂ اسحب على الجزء…';box.style.touchAction='none';box.style.cursor='crosshair';box.style.position='relative';
+  let st=null,rc=null;
+  const dn=ev=>{const im=ev.target.closest&&ev.target.closest('img[data-pimg]');if(!im)return;ev.preventDefault();try{box.setPointerCapture(ev.pointerId)}catch(e){}
+    const b=box.getBoundingClientRect();st={im,x:ev.clientX,y:ev.clientY};rc=document.createElement('div');rc.style.cssText='position:absolute;border:2px solid #1a73e8;background:rgba(26,115,232,.18);pointer-events:none;z-index:5';box.appendChild(rc);mv(ev)};
+  const mv=ev=>{if(!st||!rc)return;const b=box.getBoundingClientRect(),x0=Math.min(st.x,ev.clientX),y0=Math.min(st.y,ev.clientY),x1=Math.max(st.x,ev.clientX),y1=Math.max(st.y,ev.clientY);
+    rc.style.left=(x0-b.left+box.scrollLeft)+'px';rc.style.top=(y0-b.top+box.scrollTop)+'px';rc.style.width=(x1-x0)+'px';rc.style.height=(y1-y0)+'px'};
+  const up=async ev=>{if(!st)return;const im=st.im,r=im.getBoundingClientRect(),cl=v=>Math.max(0,Math.min(1,v));
+    const nx0=cl((Math.min(st.x,ev.clientX)-r.left)/r.width),nx1=cl((Math.max(st.x,ev.clientX)-r.left)/r.width),ny0=cl((Math.min(st.y,ev.clientY)-r.top)/r.height),ny1=cl((Math.max(st.y,ev.clientY)-r.top)/r.height);
+    st=null;const rcc=rc;rc=null;rvGOff(box,btn);
+    if(nx1-nx0<.02||ny1-ny0<.005){if(rcc)rcc.remove();return}
+    const p=+im.dataset.p,cr=+im.dataset.cr||0;rvGRead(p,{x0:nx0,x1:nx1,y0:cr+ny0*(1-cr),y1:cr+ny1*(1-cr)},rcc)};
+  box._g={dn,mv,up};box.addEventListener('pointerdown',dn);box.addEventListener('pointermove',mv);box.addEventListener('pointerup',up)}
+function rvGOff(box,btn){box.dataset.gsel='';box.style.touchAction='';box.style.cursor='';if(box._g){box.removeEventListener('pointerdown',box._g.dn);box.removeEventListener('pointermove',box._g.mv);box.removeEventListener('pointerup',box._g.up);box._g=null}
+  if(btn){btn.style.background='';btn.style.color='';btn.textContent='✂ جوجل لجزء'}}
+async function rvGRead(p,R,rcc){const o=RV.o;if(!o)return;let pan=o.querySelector('[data-gres]');if(pan)pan.remove();
+  pan=document.createElement('div');pan.dataset.gres='1';pan.style.cssText='position:absolute;left:12px;bottom:70px;z-index:10000;width:min(560px,46vw);background:var(--bg,#fff);color:inherit;border:2px solid #1a73e8;border-radius:12px;box-shadow:0 6px 24px #0004;padding:10px 12px;direction:rtl';
+  pan.innerHTML='<b>🔎 قراءة جوجل للجزء المحدد — صفحة '+p+'</b><div data-gm style="margin:6px 0;opacity:.8">⏳ جاري القراءة…</div>';o.appendChild(pan);
+  try{const pg=await S.doc.getPage(p),c=await pageCanvas(pg,3000),pad=.008,
+    sx=Math.max(0,Math.floor((R.x0-pad)*c.width)),sy=Math.max(0,Math.floor((R.y0-pad)*c.height)),sw=Math.min(c.width-sx,Math.ceil((R.x1-R.x0+2*pad)*c.width)),sh=Math.min(c.height-sy,Math.ceil((R.y1-R.y0+2*pad)*c.height));
+    const d=document.createElement('canvas');d.width=sw;d.height=sh;const x=d.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sw,sh);x.drawImage(c,sx,sy,sw,sh,0,0,sw,sh);c.width=c.height=0;
+    const resp=await gCall(d.toDataURL('image/jpeg',.92).split(',')[1]);let t=((resp.fullTextAnnotation&&resp.fullTextAnnotation.text)||'').trim();
+    try{t=t.split('\n').map(l=>cfx(l)).join('\n')}catch(e){}
+    if(!RV.o)return;
+    const ta='width:100%;box-sizing:border-box;padding:8px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #999;border-radius:8px;background:var(--bg,#fff);color:inherit';
+    const bs='padding:6px 12px;border-radius:8px;border:1px solid #999;background:var(--bg,#fff);color:inherit;cursor:pointer;font:inherit;font-size:14px';
+    const hasJf=!!o.querySelector('[data-jf]'),hasApp=!!o.querySelector('[data-app]');
+    pan.querySelector('[data-gm]').outerHTML=t?'<textarea data-gt rows="'+Math.min(9,Math.max(3,t.split('\n').length+1))+'" style="'+ta+'">'+rvEsc(t)+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" data-ga="cs" style="'+bs+'">➕ للقضايا</button>'+(hasApp?'<button type="button" data-ga="app" style="'+bs+'">➕ للتصرف النهائي</button>':'<button type="button" data-ga="fv" style="'+bs+'">➕ لصالح الدولة</button><button type="button" data-ga="ag" style="'+bs+'">➕ ضد الدولة</button>')+(hasJf?'<button type="button" data-ga="jf" style="'+bs+'">➕ للوقائع</button>':'')+'<button type="button" data-gc style="'+bs+'">📋 نسخ</button><span style="flex:1"></span><button type="button" data-gx style="'+bs+'">إغلاق</button></div>':'<div style="color:#c0392b">جوجل مارجعش كلام من الجزء ده — جرّب تحدد مساحة أكبر</div><button type="button" data-gx style="'+bs+'">إغلاق</button>';
+    pan.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const v=(pan.querySelector('[data-gt]')||{}).value||'';const f=o.querySelector('[data-'+b.dataset.ga+']');if(!f||!v.trim())return;f.value=(f.value.trim()?f.value.replace(/\s+$/,'')+'\n':'')+v.trim();f.dispatchEvent(new Event('input'));rvSave();b.textContent='✓ اتضاف'});
+    const cb=pan.querySelector('[data-gc]');if(cb)cb.onclick=()=>{try{navigator.clipboard.writeText((pan.querySelector('[data-gt]')||{}).value||'');cb.textContent='✓ اتنسخ'}catch(e){}};
+  }catch(e){const m=pan.querySelector('[data-gm]');if(m){m.style.color='#c0392b';m.textContent='تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,140)}if(!pan.querySelector('[data-gx]')){const b=document.createElement('button');b.type='button';b.dataset.gx='1';b.textContent='إغلاق';pan.appendChild(b)}}
+  const gx=pan.querySelector('[data-gx]');if(gx)gx.onclick=()=>{pan.remove();if(rcc)rcc.remove()}}
 function rvZoom(d){RV.zoom=Math.max(60,Math.min(300,d===0?100:RV.zoom+d));RV.o&&RV.o.querySelectorAll('[data-pimg]').forEach(im=>im.style.width=RV.zoom+'%');const z=RV.o&&RV.o.querySelector('[data-zv]');if(z)z.textContent=RV.zoom+'%'}
 async function rvShow(){
   const o=RV.o;if(!o)return;const k=RV.cur,it=RV.items[k];
@@ -767,7 +802,7 @@ async function rvShow(){
   o.innerHTML='<div style="padding:10px 16px;border-bottom:1px solid #999;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>حكم '+(k+1)+' من '+RV.K+' — دعوى '+rvEsc(j.no)+' لسنة '+rvEsc(j.yr)+(j.pl?' — '+rvEsc(j.pl):'')+'</b><span style="opacity:.7;font-size:14px">Enter = سطر جديد داخل المربع · للانتقال اضغط «التالي»</span></div>'
    +'<div style="flex:1;display:flex;gap:12px;padding:12px;min-height:0">'
    +'<div style="flex:1.7;display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #999;border-radius:8px">'
-   +'<div style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #ccc;font-size:14px;flex-wrap:wrap"><b data-ptl style="flex:1;min-width:120px"></b><button type="button" data-pp title="الصفحة السابقة" style="'+zb+';font-weight:700">→ الصفحة السابقة</button><button type="button" data-pa style="'+zb+'">رجوع للتطبيق</button><button type="button" data-pn title="الصفحة التالية" style="'+zb+';font-weight:700">الصفحة التالية ←</button><span style="width:8px"></span><button type="button" data-zo style="'+zb+'">−</button><span data-zv>'+RV.zoom+'%</span><button type="button" data-zi style="'+zb+'">+</button><button type="button" data-zr title="ملء العرض" style="'+zb+'">↔</button></div>'
+   +'<div style="display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #ccc;font-size:14px;flex-wrap:wrap"><b data-ptl style="flex:1;min-width:120px"></b><button type="button" data-pp title="الصفحة السابقة" style="'+zb+';font-weight:700">→ الصفحة السابقة</button><button type="button" data-pa style="'+zb+'">رجوع للتطبيق</button><button type="button" data-pn title="الصفحة التالية" style="'+zb+';font-weight:700">الصفحة التالية ←</button><span style="width:8px"></span><button type="button" data-zo style="'+zb+'">−</button><span data-zv>'+RV.zoom+'%</span><button type="button" data-zi style="'+zb+'">+</button><button type="button" data-zr title="ملء العرض" style="'+zb+'">↔</button><span style="width:8px"></span><button type="button" data-gsel title="حدّد جزء من الصفحة بالسحب واقرأه بجوجل" style="'+zb+';font-weight:700">✂ جوجل لجزء</button></div>'
    +'<div data-img style="flex:1;overflow-y:auto;overflow-x:auto;padding:6px;text-align:center;overscroll-behavior:contain;min-height:120px"><small>جاري تحميل صورة الصفحة…</small></div>'+'<div data-def style="flex:0 0 auto;max-height:38%;overflow-y:auto;border-top:2px solid #999;padding:8px 10px;font-size:14px;line-height:1.8;overscroll-behavior:contain"><b>مذكرة الدفاع — الصفحة الأولى</b><div style="opacity:.7">جاري البحث…</div></div></div>'
    +'<div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-y:auto;overscroll-behavior:contain">'
    +(warn.length?'<div style="color:#b9770e;font-size:13px">⚠ '+rvEsc(warn.join(' · '))+'</div>':'')
@@ -776,7 +811,7 @@ async function rvShow(){
    
    +'</div></div>'+foot;
   o.querySelector('[data-next]').onclick=rvNext;o.querySelector('[data-prev]').onclick=rvPrev;o.querySelector('[data-x]').onclick=()=>rvClose(false);
-  o.querySelector('[data-zo]').onclick=()=>rvZoom(-20);o.querySelector('[data-zi]').onclick=()=>rvZoom(20);o.querySelector('[data-zr]').onclick=()=>rvZoom(0);rvBar();
+  o.querySelector('[data-zo]').onclick=()=>rvZoom(-20);o.querySelector('[data-zi]').onclick=()=>rvZoom(20);o.querySelector('[data-zr]').onclick=()=>rvZoom(0);rvBar();o.querySelector('[data-gsel]').onclick=e=>rvGSel(e.currentTarget);
   const first=o.querySelector('[data-app],[data-fv]')||o.querySelector('[data-cs]');if(first)setTimeout(()=>first.focus({preventScroll:true}),50);
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
@@ -806,13 +841,13 @@ async function rvShow(){
   // PageUp / PageDown للتنقل بين الصفحات
   o.onkeydown=e=>{if(e.target&&e.target.tagName==='TEXTAREA')return;if(e.key==='PageUp'&&ci>0){e.preventDefault();goP(fp[ci-1])}else if(e.key==='PageDown'&&ci>=0&&ci<fp.length-1){e.preventDefault();goP(fp[ci+1])}};o.querySelector('[data-pn]').onclick=()=>{if(ci>=0&&ci<fp.length-1)goP(fp[ci+1])};o.querySelector('[data-pa]').onclick=()=>{rvSave();delete RV.pv[k];rvShow()};
   if(pv!=null){const box=o.querySelector('[data-img]');box.innerHTML='';const ck=pv+'|0';if(!(ck in RV.cache))RV.cache[ck]=await thumb(pv,2000,0);if(!RV.o||RV.items[RV.cur]!==it||RV.pv[k]!==pv)return;
-   if(RV.cache[ck]){const im=document.createElement('img');im.dataset.pimg='1';im.src=RV.cache[ck];im.style.cssText='width:'+RV.zoom+'%;max-width:none;display:block;margin:0 auto;border:1px solid #ccc';box.appendChild(im)}else box.innerHTML='<small>تعذّر عرض الصفحة.</small>';return}
+   if(RV.cache[ck]){const im=document.createElement('img');im.dataset.pimg='1';im.dataset.p=pv;im.dataset.cr=0;im.src=RV.cache[ck];im.style.cssText='width:'+RV.zoom+'%;max-width:none;display:block;margin:0 auto;border:1px solid #ccc';box.appendChild(im)}else box.innerHTML='<small>تعذّر عرض الصفحة.</small>';return}
   const box=o.querySelector('[data-img]');box.innerHTML='';const pg=it.pg,gp=it.gp;
   const pages=[];if(pg&&isFinite(pg)){pages.push(pg);for(const q of [pg+1,pg+2])if(gp.includes(q))pages.push(q)}else if(gp.length){pages.push(...gp.slice(-2))}
   if(!pages.length){box.innerHTML='<small>لم أجد صفحة التطبيق تلقائيًا — راجع النص.</small>';return}
   const fr=Math.max(0,(it.fr||0)-.16);
   for(const p of pages){const cr=(p===pg&&fr>.02&&!RV.full[k])?fr:0,ck=p+'|'+cr;if(!(ck in RV.cache))RV.cache[ck]=await thumb(p,2000,cr);if(!RV.o||RV.items[RV.cur]!==it)return;
-    if(RV.cache[ck]){const im=document.createElement('img');im.dataset.pimg='1';im.src=RV.cache[ck];im.style.cssText='width:'+RV.zoom+'%;max-width:none;display:block;margin:0 auto 8px;border:1px solid #ccc';box.appendChild(im)}}
+    if(RV.cache[ck]){const im=document.createElement('img');im.dataset.pimg='1';im.dataset.p=p;im.dataset.cr=cr;im.src=RV.cache[ck];im.style.cssText='width:'+RV.zoom+'%;max-width:none;display:block;margin:0 auto 8px;border:1px solid #ccc';box.appendChild(im)}}
   if(fr>.02&&!RV.full[k]&&box.children.length){const bt=document.createElement('button');bt.type='button';bt.textContent='عرض أعلى الصفحة (ما قبل التطبيق)';bt.style.cssText='margin:4px';bt.onclick=()=>{rvSave();RV.full[k]=1;rvShow()};box.insertBefore(bt,box.firstChild)}
   if(!box.children.length)box.innerHTML='<small>تعذّر عرض الصفحة.</small>';
 }
@@ -4390,5 +4425,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٧</div></body>
 </html>
