@@ -58,7 +58,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 
 <section id="p2" style="display:none">
 <div class="panel">
-<div class="row" style="margin-top:0"><button onclick="document.getElementById('pdf').click()">📄 رفع PDF</button><input type="file" id="pdf" accept="application/pdf" style="display:none" onchange="loadPdf(this.files[0]);this.value=''"><span class="hint" id="pst"></span></div>
+<div class="row" style="margin-top:0"><button onclick="document.getElementById('pdf').click()">📄 رفع PDF أو Word</button><input type="file" id="pdf" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="loadFile(this.files[0]);this.value=''"><span class="hint" id="pst"></span></div>
 <p class="hint">أو الصق نص الحكم هنا. الأداة بتاخد بس اللي إنت تلصقه أو ترفعه بإيدك.</p>
 <textarea id="txt" placeholder="الصق نص الحكم هنا" oninput="autoMeta()"></textarea>
 <div class="row">
@@ -136,6 +136,38 @@ function autoMeta(){
   for(const[i,k]of F){const el=$(i);if(o[k]&&(!el.value||el.dataset.auto==='1')){el.value=o[k];el.dataset.auto='1';got.push(k)}}
   $('mh').textContent=got.length?'اتملت تلقائي من النص — راجعها وعدّل لو لزم.':'ما قدرتش أستخرج بيانات من الترويسة، اكتبها بإيدك.'}
 ['mn','my','md','mc'].forEach(i=>document.addEventListener('input',e=>{if(e.target.id===i)e.target.dataset.auto='0'}));
+/* ---------- Word (.docx): فك الـzip يدوياً + DecompressionStream، من غير مكتبات ---------- */
+async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+async function docxText(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('الملف مش docx صالح');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true),ent={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));ent[name]={meth,csz,off};p+=46+nl+xl+cl}
+  const g=async nm=>{const x=ent[nm];if(!x)return null;const o=x.off,nl=dv.getUint16(o+26,true),xl=dv.getUint16(o+28,true),d=u.subarray(o+30+nl+xl,o+30+nl+xl+x.csz);return new TextDecoder('utf-8').decode(x.meth===0?d:await inflateRaw(d))};
+  const xml=await g('word/document.xml');if(!xml)throw new Error('مفيش word/document.xml');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error('تعذر قراءة المحتوى');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[];
+  function run(node){let t='';for(const c of node.childNodes){if(c.nodeType!==1)continue;const ln=c.localName;
+    if(ln==='t')t+=c.textContent;else if(ln==='tab')t+='\t';else if(ln==='br'||ln==='cr')t+='\n';else if(ln==='noBreakHyphen')t+='-';
+    else if(ln==='r'||ln==='hyperlink'||ln==='smartTag'||ln==='sdt'||ln==='sdtContent'||ln==='ins'||ln==='fldSimple')t+=run(c)}return t}
+  function para(pn){return run(pn)}
+  function walk(node){for(const c of node.childNodes){if(c.nodeType!==1)continue;
+    if(c.localName==='p'&&c.namespaceURI===W)out.push(para(c));
+    else if(c.localName==='del'){/* نص محذوف بتتبع التغييرات */}
+    else walk(c)}}
+  walk(doc.getElementsByTagName('w:body')[0]||doc.documentElement);
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+async function loadFile(f){
+  if(!f)return;const nm=(f.name||'').toLowerCase();
+  if(nm.endsWith('.docx')){const st=$('pst');st.textContent='جارٍ قراءة ملف Word…';
+    try{const t=await docxText(await f.arrayBuffer());
+      if(t.replace(/\s/g,'').length<30){st.textContent='الملف فاضي أو من غير نص.';return}
+      $('txt').value=t;st.textContent='تمت القراءة: '+t.length+' حرف';autoMeta()}
+    catch(e){st.textContent='فشل: '+(e.message||e)}
+    return}
+  if(nm.endsWith('.doc')){$('pst').textContent='ملفات .doc القديمة مش مدعومة. احفظه docx من Word أو الصق النص.';return}
+  return loadPdf(f)}
 /* ---------- PDF ---------- */
 let pdfjsP=null;
 function loadPdfjs(){if(pdfjsP)return pdfjsP;return pdfjsP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok()};s.onerror=()=>no(new Error('تعذر تحميل قارئ PDF (محتاج إنترنت أول مرة)'));document.head.appendChild(s)})}
