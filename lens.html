@@ -759,7 +759,7 @@ function rvGSel(btn){const o=RV.o;if(!o)return;const box=o.querySelector('[data-
   box.dataset.gsel='1';btn.style.background='#12263F';btn.style.color='#fff';btn.textContent='✂ اسحب على الجزء…';box.style.touchAction='none';box.style.cursor='crosshair';box.style.position='relative';
   let st=null,rc=null;
   const dn=ev=>{const im=ev.target.closest&&ev.target.closest('img[data-pimg]');if(!im)return;ev.preventDefault();try{box.setPointerCapture(ev.pointerId)}catch(e){}
-    const b=box.getBoundingClientRect();st={im,x:ev.clientX,y:ev.clientY};rc=document.createElement('div');rc.style.cssText='position:absolute;border:2px solid #1a73e8;background:rgba(26,115,232,.18);pointer-events:none;z-index:5';box.appendChild(rc);mv(ev)};
+    const b=box.getBoundingClientRect();st={im,x:ev.clientX,y:ev.clientY};rc=document.createElement('div');rc.dataset.grect='1';rc.style.cssText='position:absolute;border:2px solid #1a73e8;background:rgba(26,115,232,.18);pointer-events:none;z-index:5';box.appendChild(rc);mv(ev)};
   const mv=ev=>{if(!st||!rc)return;const b=box.getBoundingClientRect(),x0=Math.min(st.x,ev.clientX),y0=Math.min(st.y,ev.clientY),x1=Math.max(st.x,ev.clientX),y1=Math.max(st.y,ev.clientY);
     rc.style.left=(x0-b.left+box.scrollLeft)+'px';rc.style.top=(y0-b.top+box.scrollTop)+'px';rc.style.width=(x1-x0)+'px';rc.style.height=(y1-y0)+'px'};
   const up=async ev=>{if(!st)return;const im=st.im,r=im.getBoundingClientRect(),cl=v=>Math.max(0,Math.min(1,v));
@@ -768,6 +768,22 @@ function rvGSel(btn){const o=RV.o;if(!o)return;const box=o.querySelector('[data-
     if(nx1-nx0<.02||ny1-ny0<.005){if(rcc)rcc.remove();return}
     const p=+im.dataset.p,cr=+im.dataset.cr||0;rvGRead(p,{x0:nx0,x1:nx1,y0:cr+ny0*(1-cr),y1:cr+ny1*(1-cr)},rcc)};
   box._g={dn,mv,up};box.addEventListener('pointerdown',dn);box.addEventListener('pointermove',mv);box.addEventListener('pointerup',up)}
+/* مربع «الوقائع اللي هتتنقل»: موجود لو مفيش مذكرة دفاع؛ ولو فيه مذكرة دفاع بيتعمل عند الطلب ويحل محل وقائعها */
+function rvGFBtn(box){const b=document.createElement('button');b.type='button';b.textContent='🔎 اقرأ الوقائع من الحكم بجوجل (بدل وقائع المذكرة)';b.style.cssText='margin:0 0 6px;padding:5px 10px;border-radius:8px;border:1px solid #1a73e8;background:var(--bg,#fff);color:inherit;cursor:pointer;font:inherit;font-size:13px';b.onclick=()=>rvGFacts(b);box.prepend(b)}
+function rvJfBox(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return null;let ta=o.querySelector('[data-jf]');if(ta)return ta;const box=o.querySelector('[data-def]');if(!box)return null;const s=it.st;s.jf='';
+  const w=document.createElement('div');w.style.cssText='margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #999';
+  w.innerHTML='<b>✏️ الوقائع اللي هتتنقل لمذكرة الرأي (من الحكم — هتحل محل وقائع مذكرة الدفاع)</b><textarea data-jf rows="6" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #1a73e8;border-radius:8px;background:var(--bg,#fff);color:inherit"></textarea><small style="opacity:.7">سيبه فاضي لو عايز وقائع مذكرة الدفاع زي ما هي.</small>';
+  box.prepend(w);ta=w.querySelector('[data-jf]');ta.oninput=()=>{s.jf=ta.value};return ta}
+async function rvGFacts(gb){const it=RV.items[RV.cur];if(!it)return;if(!gKey()||navigator.onLine===false){alert('قارئ جوجل محتاج مفتاح Google متسجّل في إعدادات القراءة واتصال بالإنترنت');return}
+  const fp=it.fp||[];if(!fp.length)return;const t0=gb.textContent;gb.disabled=true;gb.textContent='⏳ جوجل بيقرا أول صفحتين في الحكم…';
+  try{let txt='';for(const p of fp.slice(0,2)){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n'}
+    try{txt=cfx(txt)}catch(e){}
+    let F=[];try{F=(window.parent.judgFacts?window.parent.judgFacts(txt).facts:[])||[]}catch(e){}
+    if(!RV.o||RV.items[RV.cur]!==it)return;const ta=rvJfBox();if(!ta)return;
+    if(F.length){ta.value=F.join('\n\n');it.st.jf=ta.value;gb.textContent='✓ اتقرت الوقائع بجوجل — راجعها'}
+    else{gb.textContent='مالقيتش «أقام المدعي…» في قراءة جوجل — النص كله تحت';const t2=document.createElement('textarea');t2.readOnly=true;t2.rows=6;t2.value=txt.trim();t2.style.cssText=ta.style.cssText;ta.after(t2)}}
+  catch(e){gb.textContent='تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,100)}finally{gb.disabled=false}}
+function rvGClear(){const o=RV.o;if(!o)return;o.querySelectorAll('[data-grect]').forEach(e=>e.remove());const p=o.querySelector('[data-gres]');if(p)p.remove()}
 function rvGOff(box,btn){box.dataset.gsel='';box.style.touchAction='';box.style.cursor='';if(box._g){box.removeEventListener('pointerdown',box._g.dn);box.removeEventListener('pointermove',box._g.mv);box.removeEventListener('pointerup',box._g.up);box._g=null}
   if(btn){btn.style.background='';btn.style.color='';btn.textContent='✂ جوجل لجزء'}}
 async function rvGRead(p,R,rcc){const o=RV.o;if(!o)return;let pan=o.querySelector('[data-gres]');if(pan)pan.remove();
@@ -782,8 +798,8 @@ async function rvGRead(p,R,rcc){const o=RV.o;if(!o)return;let pan=o.querySelecto
     const ta='width:100%;box-sizing:border-box;padding:8px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #999;border-radius:8px;background:var(--bg,#fff);color:inherit';
     const bs='padding:6px 12px;border-radius:8px;border:1px solid #999;background:var(--bg,#fff);color:inherit;cursor:pointer;font:inherit;font-size:14px';
     const hasJf=!!o.querySelector('[data-jf]'),hasApp=!!o.querySelector('[data-app]');
-    pan.querySelector('[data-gm]').outerHTML=t?'<textarea data-gt rows="'+Math.min(9,Math.max(3,t.split('\n').length+1))+'" style="'+ta+'">'+rvEsc(t)+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" data-ga="cs" style="'+bs+'">➕ للقضايا</button>'+(hasApp?'<button type="button" data-ga="app" style="'+bs+'">➕ للتصرف النهائي</button>':'<button type="button" data-ga="fv" style="'+bs+'">➕ لصالح الدولة</button><button type="button" data-ga="ag" style="'+bs+'">➕ ضد الدولة</button>')+(hasJf?'<button type="button" data-ga="jf" style="'+bs+'">➕ للوقائع</button>':'')+'<button type="button" data-gc style="'+bs+'">📋 نسخ</button><span style="flex:1"></span><button type="button" data-gx style="'+bs+'">إغلاق</button></div>':'<div style="color:#c0392b">جوجل مارجعش كلام من الجزء ده — جرّب تحدد مساحة أكبر</div><button type="button" data-gx style="'+bs+'">إغلاق</button>';
-    pan.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const v=(pan.querySelector('[data-gt]')||{}).value||'';const f=o.querySelector('[data-'+b.dataset.ga+']');if(!f||!v.trim())return;f.value=(f.value.trim()?f.value.replace(/\s+$/,'')+'\n':'')+v.trim();f.dispatchEvent(new Event('input'));rvSave();b.textContent='✓ اتضاف'});
+    pan.querySelector('[data-gm]').outerHTML=t?'<textarea data-gt rows="'+Math.min(9,Math.max(3,t.split('\n').length+1))+'" style="'+ta+'">'+rvEsc(t)+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" data-ga="cs" style="'+bs+'">➕ للقضايا</button>'+(hasApp?'<button type="button" data-ga="app" style="'+bs+'">➕ للتصرف النهائي</button>':'<button type="button" data-ga="fv" style="'+bs+'">➕ لصالح الدولة</button><button type="button" data-ga="ag" style="'+bs+'">➕ ضد الدولة</button>')+'<button type="button" data-ga="jf" style="'+bs+';font-weight:700">➕ للوقائع</button>'+'<button type="button" data-gc style="'+bs+'">📋 نسخ</button><span style="flex:1"></span><button type="button" data-gx style="'+bs+'">إغلاق</button></div>':'<div style="color:#c0392b">جوجل مارجعش كلام من الجزء ده — جرّب تحدد مساحة أكبر</div><button type="button" data-gx style="'+bs+'">إغلاق</button>';
+    pan.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{const v=(pan.querySelector('[data-gt]')||{}).value||'';if(b.dataset.ga==='jf')rvJfBox();const f=o.querySelector('[data-'+b.dataset.ga+']');if(!f||!v.trim())return;f.value=(f.value.trim()?f.value.replace(/\s+$/,'')+'\n':'')+v.trim();f.dispatchEvent(new Event('input'));rvSave();b.textContent='✓ اتضاف'});
     const cb=pan.querySelector('[data-gc]');if(cb)cb.onclick=()=>{try{navigator.clipboard.writeText((pan.querySelector('[data-gt]')||{}).value||'');cb.textContent='✓ اتنسخ'}catch(e){}};
   }catch(e){const m=pan.querySelector('[data-gm]');if(m){m.style.color='#c0392b';m.textContent='تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,140)}if(!pan.querySelector('[data-gx]')){const b=document.createElement('button');b.type='button';b.dataset.gx='1';b.textContent='إغلاق';pan.appendChild(b)}}
   const gx=pan.querySelector('[data-gx]');if(gx)gx.onclick=()=>{pan.remove();if(rcc)rcc.remove()}}
@@ -812,6 +828,7 @@ async function rvShow(){
    +'</div></div>'+foot;
   o.querySelector('[data-next]').onclick=rvNext;o.querySelector('[data-prev]').onclick=rvPrev;o.querySelector('[data-x]').onclick=()=>rvClose(false);
   o.querySelector('[data-zo]').onclick=()=>rvZoom(-20);o.querySelector('[data-zi]').onclick=()=>rvZoom(20);o.querySelector('[data-zr]').onclick=()=>rvZoom(0);rvBar();o.querySelector('[data-gsel]').onclick=e=>rvGSel(e.currentTarget);
+  o.onpointerdown=e=>{const t=e.target;if(!t.closest||t.closest('[data-gres],button,textarea,input,select,a,label,summary'))return;const ib=o.querySelector('[data-img]');if(ib&&ib.dataset.gsel==='1'&&t.closest('img[data-pimg]'))return;if(ib&&ib.dataset.gsel==='1')rvGOff(ib,o.querySelector('[data-gsel]'));rvGClear()};
   const first=o.querySelector('[data-app],[data-fv]')||o.querySelector('[data-cs]');if(first)setTimeout(()=>first.focus({preventScroll:true}),50);
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
@@ -822,18 +839,10 @@ async function rvShow(){
        +'<textarea data-jf rows="'+Math.min(14,Math.max(5,Math.ceil((s.jf||'').length/90)+2))+'" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #999;border-radius:8px;background:var(--bg,#fff);color:inherit">'+rvEsc(s.jf||'')+'</textarea>';
       const ta=box.querySelector('[data-jf]');ta.oninput=()=>{s.jf=ta.value};
       const gb=document.createElement('button');gb.type='button';gb.textContent='🔎 اقرأ الوقائع من الحكم بجوجل';gb.style.cssText='margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #1a73e8;background:var(--bg,#fff);color:inherit;cursor:pointer;font:inherit;font-size:14px';box.appendChild(gb);
-      gb.onclick=async()=>{if(!gKey()||navigator.onLine===false){alert('قارئ جوجل محتاج مفتاح Google متسجّل في إعدادات القراءة واتصال بالإنترنت');return}
-        const fp=it.fp||[];if(!fp.length)return;gb.disabled=true;gb.textContent='⏳ جوجل بيقرا أول صفحتين في الحكم…';
-        try{let txt='';for(const p of fp.slice(0,2)){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n'}
-          try{txt=cfx(txt)}catch(e){}
-          let F=[];try{F=(window.parent.judgFacts?window.parent.judgFacts(txt).facts:[])||[]}catch(e){}
-          if(!RV.o||RV.items[RV.cur]!==it)return;
-          if(F.length){ta.value=F.join('\n\n');s.jf=ta.value;gb.textContent='✓ اتقرت الوقائع بجوجل — راجعها'}
-          else{gb.textContent='مالقيتش «أقام المدعي…» في قراءة جوجل — النص كله تحت';const t2=document.createElement('textarea');t2.readOnly=true;t2.rows=6;t2.value=txt.trim();t2.style.cssText=ta.style.cssText;box.appendChild(t2)}}
-        catch(e){gb.textContent='تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,100)}finally{gb.disabled=false}};
+      gb.onclick=()=>rvGFacts(gb);
       return}
     const pageStyle='margin-top:6px;padding:14px 18px;background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;box-shadow:0 1px 4px #0002;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.9';
-    if(d.paras&&d.paras.length){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')+'<div style="'+pageStyle+'">'+d.paras.map(x=>'<div style="text-align:'+(x.c?'center':'justify')+(x.b?';font-weight:700':'')+'">'+rvEsc(x.t)+'</div>').join('')+'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';return}
+    if(d.paras&&d.paras.length){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')+'<div style="'+pageStyle+'">'+d.paras.map(x=>'<div style="text-align:'+(x.c?'center':'justify')+(x.b?';font-weight:700':'')+'">'+rvEsc(x.t)+'</div>').join('')+'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';rvGFBtn(box);return}
     box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')
      +'<div style="'+pageStyle+'">'
      +'<div style="text-align:center;font-weight:700">مذكرة بدفاع</div>'
@@ -841,7 +850,7 @@ async function rvShow(){
      +'<div><b>المقامة من:</b> '+rvEsc(d.pl)+'</div><div><b>ضد:</b> '+rvEsc(d.df)+'</div>'
      +(d.cs?'<div><b>القضايا:</b> '+rvEsc(d.cs).replace(/\n/g,'<br>')+'</div>':'')
      +((d.facts||[]).length?'<div style="margin-top:6px"><b>الوقائع</b></div>'+d.facts.map(x=>'<div style="text-align:justify">'+rvEsc(x)+'</div>').join(''):'')
-     +'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>'})();
+     +'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';rvGFBtn(box)})();
   // صورة الحكم: عرض التطبيق (افتراضي) أو أي صفحة من الحكم
   RV.pv=RV.pv||{};const fp=it.fp||[],pv=RV.pv[k],ttl=o.querySelector('[data-ptl]');
   const goP=q=>{rvSave();RV.pv[k]=q;rvShow()};
@@ -4448,5 +4457,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٩</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٠</div></body>
 </html>
