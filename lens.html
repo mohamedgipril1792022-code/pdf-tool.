@@ -734,7 +734,7 @@ async function runRead(pages,fresh){
    يمين: مربعات القضايا والتصرف — يسار: صورة التطبيق من الحكم وتحتها الصفحة الأولى من مذكرة الدفاع */
 const RV={fs:null,o:null,items:[],K:0,cur:0,cache:{},full:{},end:null,readDone:true,zoom:100,live:false};
 const rvEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,st:{c0:(j.cases||[]).join('\n'),cases:(j.cases||[]).join('\n'),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
+function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,noap:!!(window._NOAP&&window._NOAP[i]),st:{c0:(j.cases||[]).join('\n'),cases:(j.cases||[]).join('\n'),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
 function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()!==(s.jf0||'').trim())?s.jf:null}})}
 function rvSave(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return;const q=o.querySelector('[data-cs]');if(!q)return;const s=it.st;s.cases=q.value;const a=o.querySelector('[data-app]');if(a)s.app=a.value;const f=o.querySelector('[data-fv]');if(f)s.fv=f.value;const g=o.querySelector('[data-ag]');if(g)s.ag=g.value;const jf=o.querySelector('[data-jf]');if(jf)s.jf=jf.value}
 function rvKd(e){if(!RV.o)return;if(e.key==='Escape'){e.preventDefault();rvClose(false)}}
@@ -887,7 +887,7 @@ async function rvShow(){
   o.querySelector('[data-pp]').onclick=()=>{if(ci>0)goP(fp[ci-1])};
   // PageUp / PageDown للتنقل بين الصفحات
   o.onkeydown=e=>{if(e.target&&e.target.tagName==='TEXTAREA')return;if(e.key==='PageUp'&&ci>0){e.preventDefault();goP(fp[ci-1])}else if(e.key==='PageDown'&&ci>=0&&ci<fp.length-1){e.preventDefault();goP(fp[ci+1])}};o.querySelector('[data-pn]').onclick=()=>{if(ci>=0&&ci<fp.length-1)goP(fp[ci+1])};o.querySelector('[data-pa]').onclick=()=>{rvSave();delete RV.pv[k];rvShow()};
-  RV.all=RV.all||{};{const pa=o.querySelector('[data-pall]');if(pa){pa.textContent=RV.all[k]?'📄 صفحة التطبيق':'📑 كل الصفحات';pa.onclick=()=>{rvSave();RV.all[k]=!RV.all[k];rvShow()}}}
+  RV.all=RV.all||{};if(it.noap&&RV.all[k]==null)RV.all[k]=true;{const pa=o.querySelector('[data-pall]');if(pa){pa.textContent=RV.all[k]?'📄 صفحة التطبيق':'📑 كل الصفحات';pa.onclick=()=>{rvSave();RV.all[k]=!RV.all[k];rvShow()}}}
   if(RV.all[k]){ttl.textContent='كل الصفحات · '+fp.length+' صفحة';const box=o.querySelector('[data-img]');box.innerHTML='';
    for(const p of fp){const ck=p+'|a';if(!(ck in RV.cache))RV.cache[ck]=await thumb(p,1700,0);if(!RV.o||RV.items[RV.cur]!==it||!RV.all[k])return;
     const lb=document.createElement('div');lb.textContent='صفحة '+(fp.indexOf(p)+1)+' من '+fp.length;lb.style.cssText='font-size:12px;opacity:.7;margin:6px 0 2px';box.appendChild(lb);
@@ -913,8 +913,10 @@ async function reviewFlow(t,idx,AP,GP,FR){
 /* بيانات الأحكام من الصفحات المقروءة (كل ملف = حكم) */
 function jdata(){const fi=p=>{p=parseInt(p,10)||0;let a=0;for(let i=0;i<S.files.length;i++){a+=S.files[i].n;if(p<=a)return i}return Math.max(0,S.files.length-1)},G=[],skip=new Set();const AL=all();
  AL.forEach(a=>{const o=S.raw[a.p];if(o&&o.st&&o.st.use)skip.add(String(+a.p+1))});AL.forEach(a=>{if(skip.has(String(a.p)))return;const o=S.raw[a.p],tx=(o&&o.st&&o.st.use)?o.st.t:(o&&o.ft&&$('trm').checked)?o.ft:a.t,i=(S.files&&S.files.length>1&&S.saved!==PN)?fi(a.p):0;(G[i]=G[i]||[]).push(tx)});
- const AP=[],CK=[],GP=[],FR=[],A1=[],A2=[],A3=[];AL.forEach(a=>{const o=S.raw[a.p],i=(S.files&&S.files.length>1&&S.saved!==PN)?fi(a.p):0;if(isFinite(+a.p))(GP[i]=GP[i]||[]).push(+a.p);if(isFinite(+a.p)){const tx=a.t||'',fr=m=>tx.length>200&&m?Math.max(0,m.index/tx.length):0,ms=[tx.match(/سبق\s+تسجيل/),tx.match(/القضايا\s+[أاإ]?رقام/),tx.match(/ولما\s+كان\s+الثابت/),tx.match(/ه[دذ][يىئ]ا?\s*بما\s+تقد[مه]/)].filter(Boolean),m3=tx.match(/لهذه\s+الأسباب|حكمت\s+المحكمة/);if(ms.length){/* أول صفحة فيها بداية التطبيق (قائمة القضايا) — لا الصفحة التي تليها */if(!A1[i]||+a.p<A1[i].p)A1[i]={p:+a.p,f:Math.min(...ms.map(fr))}}else if(m3&&!A3[i])A3[i]={p:+a.p,f:fr(m3)}}if(o&&o.st&&!o.stOff&&o.st.dB&&o.st.dB.length)(CK[i]=CK[i]||[]).push(o.st.dB.join('، '))});
- GP.forEach((g,i)=>{const c=A1[i]||A2[i]||A3[i];if(c){AP[i]=c.p;FR[i]=c.f}else if(g&&g.length){AP[i]=g[g.length-1];FR[i]=0}});
+ const AP=[],CK=[],GP=[],FR=[],A1=[],A2=[],A3=[];AL.forEach(a=>{const o=S.raw[a.p],i=(S.files&&S.files.length>1&&S.saved!==PN)?fi(a.p):0;if(isFinite(+a.p))(GP[i]=GP[i]||[]).push(+a.p);if(isFinite(+a.p)){const tx=a.t||'',fr=m=>tx.length>200&&m?Math.max(0,m.index/tx.length):0,ms=[tx.match(/سبق\s+تسجيل/),tx.match(/القضايا\s+[أاإ]?رقام/),tx.match(/ولما\s+كان\s+الثابت/),tx.match(/ه[دذ][يىئ]ا?\s*بما\s+تقد[مه]/),tx.match(/(?:و|ف)?(?:كان|إذ\s+كان|اذ\s+كان)\s+ال?ثابت\s+(?:من|بالأوراق|بالاوراق)/)].filter(Boolean),m3=tx.match(/لهذه\s+الأسباب|حكمت\s+المحكمة/);if(ms.length){/* أول صفحة فيها بداية التطبيق (قائمة القضايا) — لا الصفحة التي تليها */if(!A1[i]||+a.p<A1[i].p)A1[i]={p:+a.p,f:Math.min(...ms.map(fr))}}else if(m3&&!A3[i])A3[i]={p:+a.p,f:fr(m3)}}if(o&&o.st&&!o.stOff&&o.st.dB&&o.st.dB.length)(CK[i]=CK[i]||[]).push(o.st.dB.join('، '))});
+ const LN={};AL.forEach(a=>{if(isFinite(+a.p))LN[+a.p]=String(a.t||'').replace(/\s+/g,'').length});const NA=[];
+ /* مالقيناش بداية التطبيق: آخر صفحة فيها كلام فعلاً (مش صفحة كام سكانر الفاضية في الآخر)، ونعرض كل الصفحات */
+ GP.forEach((g,i)=>{const c=A1[i]||A2[i]||A3[i];if(c){AP[i]=c.p;FR[i]=c.f}else if(g&&g.length){const full=g.filter(p=>(LN[p]||0)>250);AP[i]=full.length?full[full.length-1]:g[g.length-1];FR[i]=0;NA[i]=1}});window._NOAP=NA;
  CK.forEach((c,i)=>{if(c&&G[i])G[i].push('@@@CHK@@@ '+c.join(' ؛ '))});
  const idx=G.map((g,i)=>g?i:-1).filter(i=>i>=0);
  return{G,AP,GP,FR,idx,t:G.filter(Boolean).map(g=>g.join('\n\n')).join('\n@@@JUDGMENT@@@\n'),fi}}
@@ -4484,5 +4486,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٣</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٤</div></body>
 </html>
