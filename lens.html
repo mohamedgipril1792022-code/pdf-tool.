@@ -263,7 +263,7 @@ async function loadMany(fs){
       $('status').textContent='هذا الحكم مقروء من قبل — رجعت النتائج المحفوظة فورًا، من غير قراءة ولا استهلاك جوجل.'}}catch(e){}}
   if(bad.length)$('fname').textContent+=' — تعذّر فتح: '+bad.join('، ');
   /* قراءة تلقائية لكل صفحات الملفات الجديدة بمجرد الرفع (كل أنواع لينس) — الأحكام في التسجيل تبدأ بشاشة المراجعة */
-  if(S.cached){upd();save();return}
+  if(S.cached){upd();save();if(S.forceRv&&KIND==='j'){const ps=[...S.sel].sort((a,b)=>a-b);setTimeout(()=>{try{liveStart(ps);liveTick();liveDone()}catch(e){}},300)}return}
   {const t0=base.reduce((n,f)=>n+f.n,0),np=[];for(let p=t0+1;p<=S.doc.numPages;p++){S.sel.add(p);np.push(p)}upd();
    if(!$('autoRd').checked){$('autoRd').checked=true;try{localStorage.setItem(NS+'autoRd','1')}catch(e){}}
    if(KIND==='j'&&!t0)setTimeout(()=>runRead(np,true),400);else autoSched()}
@@ -845,10 +845,28 @@ function liveTick(){if(!LV.on)return;let D=null;
   try{if(!/حكمت\s*المحكم|باسم\s*الشعب|اصدرت\s*الحكم|فلهذه\s*الاسباب/.test(GNZ((g||[]).join(' '))))(j.warns=j.warns||[]).push('تبدو هذه الورقة ليست حكمًا — العرائض والتقارير تُقرأ من «عرائض وتقارير» أعلى لينس')}catch(e){}
   if(!RV.o&&!LV.closed)rvOpen(LV.files.length,v=>liveEnd(v),true);if(RV.o)rvPut(k,rvItem(j,i,D.AP,D.GP,D.FR))}}
 function liveDone(){if(!LV.on)return;liveTick();RV.readDone=true;rvBar()}
-async function liveEnd(v){LV.on=false;if(v===false){LV.closed=true;return}
+async function liveEnd(v){const r=await liveEnd0(v);try{if(LR.res){const f=LR.res;LR.res=null;f(v===false?{ok:false,cancel:true}:{ok:!!r})}}catch(e){}return r}
+async function liveEnd0(v){LV.on=false;if(v===false){LV.closed=true;return}
  const D=jdata();let js=[];try{js=window.parent.parseJudg(D.t)}catch(e){}
  if(js.length!==D.idx.length){alert('تعذّر ربط المراجعة بالأحكام بالترتيب — سيُنقل النص بدون التعديلات، راجعها في مذكرات الرأي.');return sendOp(D)}
  const ov=D.idx.map(i=>v[LV.kOf[i]]||null);return sendOp(D,ov)}
+/* ===== تشغيل مخفي من صفحة مذكرات الرأي في التسجيل: ملف حكم واحد ← قراءة ← شاشة المراجعة ← نقل للمذكرة =====
+   window.lensRun(file,{tick}) بيرجع {ok} بعد اعتماد المراجعة، أو {cancel} لو اتقفلت، أو {ok:false,msg} لو القراءة فشلت */
+const LR={res:null,iv:0};
+window.lensRun=async function(file,opt){opt=opt||{};
+  if(LR.res){try{LR.res({ok:false,msg:'اتلغى'})}catch(e){}LR.res=null}
+  clearInterval(LR.iv);
+  if(S.busy){S.stop=true;for(let i=0;i<100&&S.busy;i++)await new Promise(r=>setTimeout(r,100))}
+  try{if(RV.o){RV.end=null;rvClose(false)}}catch(e){}
+  LV.on=false;LV.closed=false;S.again=false;S.doc=null;S.files=[];S.saved=null;S.phone=[];S.forceRv=true;
+  try{$('autoRd').checked=true}catch(e){}
+  const p=new Promise(res=>{LR.res=res});const t0=Date.now();let idle=0;
+  LR.iv=setInterval(()=>{try{opt.tick&&opt.tick($('status').textContent||$('fname').textContent||'')}catch(e){}
+    if(!LR.res){clearInterval(LR.iv);return}
+    const quiet=!S.busy&&!RV.o&&Date.now()-t0>6000;idle=quiet?idle+1:0;
+    if(idle>=4){const f=LR.res;LR.res=null;clearInterval(LR.iv);f({ok:false,msg:($('status').textContent||$('fname').textContent||'ماظهرتش شاشة المراجعة').trim()})}},700);
+  try{await loadMany([file])}catch(e){const f=LR.res;LR.res=null;clearInterval(LR.iv);if(f)f({ok:false,msg:e.message})}
+  return p.finally(()=>clearInterval(LR.iv))};
 async function thumb(p,w,f){try{const pg=await S.doc.getPage(p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:(w||1000)/v0.width}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;let src=c;if(f>0.02&&f<.95){const y0=Math.round(c.height*f),d=document.createElement('canvas');d.width=c.width;d.height=c.height-y0;d.getContext('2d').drawImage(c,0,y0,c.width,c.height-y0,0,0,c.width,c.height-y0);src=d}const u=src.toDataURL('image/jpeg',.7);c.width=c.height=0;if(src!==c)src.width=src.height=0;return u}catch(e){return null}}
 /* قراءة مدمجة: صفحتان متجاورتان في الحكم الواحد تُقرآن كصورة واحدة حتى لا تتقطع قائمة القضايا */
 async function stitchOne(p){
@@ -4368,5 +4386,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٤</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٥</div></body>
 </html>
