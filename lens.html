@@ -892,7 +892,13 @@ async function liveEnd0(v){LV.on=false;if(v===false){LV.closed=true;return}
 /* ===== تشغيل مخفي من صفحة مذكرات الرأي في التسجيل: ملف حكم واحد ← قراءة ← شاشة المراجعة ← نقل للمذكرة =====
    window.lensRun(file,{tick}) بيرجع {ok} بعد اعتماد المراجعة، أو {cancel} لو اتقفلت، أو {ok:false,msg} لو القراءة فشلت */
 const LR={res:null,iv:0};
-window.lensRun=async function(file,opt){opt=opt||{};
+/* ملفات الحكم: PDF واحد، أو صور (صور موبايل / اسكانر) تتجمع في PDF واحد بالترتيب */
+async function toPdfFile(fs){fs=[].concat(fs).filter(Boolean);const pdf=fs.find(f=>/\.pdf$/i.test(f.name||'')||f.type==='application/pdf');if(pdf)return pdf;
+  const L=[];for(const f of fs){let bm;try{bm=await createImageBitmap(f)}catch(e){continue}const k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));L.push({w:c.width,h:c.height,buf:await b.arrayBuffer()});c.width=c.height=0}
+  if(!L.length)throw Error('الملف مش PDF ولا صورة تتقري (المدعوم: PDF أو صور JPG/PNG/WEBP)');
+  const nm=String((fs[0]&&fs[0].name)||'حكم').replace(/\.[^.]+$/,'')+'.pdf';return new File([pdfFromJpegs(L)],nm,{type:'application/pdf'})}
+window.lensRun=async function(file,opt){opt=opt||{};try{file=await toPdfFile(file)}catch(e){return{ok:false,msg:e.message}}
   if(LR.res){try{LR.res({ok:false,msg:'اتلغى'})}catch(e){}LR.res=null}
   clearInterval(LR.iv);
   if(S.busy){S.stop=true;for(let i=0;i<100&&S.busy;i++)await new Promise(r=>setTimeout(r,100))}
@@ -4425,5 +4431,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٧</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٧٨</div></body>
 </html>
