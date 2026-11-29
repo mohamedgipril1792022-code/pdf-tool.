@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var CODE=3, URLV='version.json';
+var CODE=4, URLV='version.json';
 var bar=null,busy=false,last=0;
 function css(el,o){for(var k in o)el.style[k]=o[k]}
 function show(remote){
