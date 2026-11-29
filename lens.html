@@ -775,14 +775,38 @@ function rvJfBox(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return null;let t
   w.innerHTML='<b>✏️ الوقائع اللي هتتنقل لمذكرة الرأي (من الحكم — هتحل محل وقائع مذكرة الدفاع)</b><textarea data-jf rows="6" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #1a73e8;border-radius:8px;background:var(--bg,#fff);color:inherit"></textarea><small style="opacity:.7">سيبه فاضي لو عايز وقائع مذكرة الدفاع زي ما هي.</small>';
   box.prepend(w);ta=w.querySelector('[data-jf]');ta.oninput=()=>{s.jf=ta.value};return ta}
 async function rvGFacts(gb){const it=RV.items[RV.cur];if(!it)return;if(!gKey()||navigator.onLine===false){alert('قارئ جوجل محتاج مفتاح Google متسجّل في إعدادات القراءة واتصال بالإنترنت');return}
-  const fp=it.fp||[];if(!fp.length)return;const t0=gb.textContent;gb.disabled=true;gb.textContent='⏳ جوجل بيقرا أول صفحتين في الحكم…';
-  try{let txt='';for(const p of fp.slice(0,2)){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n'}
+  const fp=it.fp||[];if(!fp.length)return;const t0=gb.textContent;gb.disabled=true;gb.textContent='⏳ جوجل بيقرا أول صفحة في الحكم…';
+  try{let txt='';for(const p of fp.slice(0,1)){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n'}
     try{txt=cfx(txt)}catch(e){}
     let F=[];try{F=(window.parent.judgFacts?window.parent.judgFacts(txt).facts:[])||[]}catch(e){}
     if(!RV.o||RV.items[RV.cur]!==it)return;const ta=rvJfBox();if(!ta)return;
     if(F.length){ta.value=F.join('\n\n');it.st.jf=ta.value;gb.textContent='✓ اتقرت الوقائع بجوجل — راجعها'}
     else{gb.textContent='مالقيتش «أقام المدعي…» في قراءة جوجل — النص كله تحت';const t2=document.createElement('textarea');t2.readOnly=true;t2.rows=6;t2.value=txt.trim();t2.style.cssText=ta.style.cssText;ta.after(t2)}}
   catch(e){gb.textContent='تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,100)}finally{gb.disabled=false}}
+/* تحديد الوقائع بالسحب على صورة الصفحة الأولى جوه مربع الوقائع → جوجل → المربع */
+async function rvFSel(box,ta,it,sb){let w=box.querySelector('[data-fsel]');if(w){w.remove();sb.textContent='✂ حدّد الوقائع من الصفحة الأولى';return}
+  if(!gKey()||navigator.onLine===false){alert('قارئ جوجل محتاج مفتاح Google متسجّل في إعدادات القراءة واتصال بالإنترنت');return}
+  const p=(it.fp||[])[0];if(!p)return;sb.textContent='✖ إخفاء الصفحة';
+  w=document.createElement('div');w.dataset.fsel='1';w.style.cssText='position:relative;margin-top:6px;touch-action:none;cursor:crosshair;user-select:none';
+  w.innerHTML='<small style="display:block;opacity:.8;margin-bottom:4px">اسحب على فقرات الوقائع في الصفحة — جوجل هيقراها ويحطها في المربع فوق</small><small data-fm style="display:block;color:#1a73e8"></small>';box.appendChild(w);
+  const ck=p+'|a';if(!(ck in RV.cache))RV.cache[ck]=await thumb(p,1700,0);if(!RV.o||RV.items[RV.cur]!==it)return;
+  const im=document.createElement('img');im.src=RV.cache[ck];im.draggable=false;im.style.cssText='width:100%;display:block;border:1px solid #ccc';w.appendChild(im);
+  let st=null,rc=null;const msg=t=>{const e=w.querySelector('[data-fm]');if(e)e.textContent=t};
+  w.onpointerdown=ev=>{if(ev.target!==im)return;ev.preventDefault();ev.stopPropagation();try{w.setPointerCapture(ev.pointerId)}catch(e){}st={x:ev.clientX,y:ev.clientY};if(rc)rc.remove();rc=document.createElement('div');rc.style.cssText='position:absolute;border:2px solid #1a73e8;background:rgba(26,115,232,.18);pointer-events:none';w.appendChild(rc);w.onpointermove(ev)};
+  w.onpointermove=ev=>{if(!st||!rc)return;const b=w.getBoundingClientRect();const x0=Math.min(st.x,ev.clientX),y0=Math.min(st.y,ev.clientY);rc.style.left=(x0-b.left)+'px';rc.style.top=(y0-b.top)+'px';rc.style.width=Math.abs(ev.clientX-st.x)+'px';rc.style.height=Math.abs(ev.clientY-st.y)+'px'};
+  w.onpointerup=async ev=>{if(!st)return;const r=im.getBoundingClientRect(),cl=v=>Math.max(0,Math.min(1,v));const R={x0:cl((Math.min(st.x,ev.clientX)-r.left)/r.width),x1:cl((Math.max(st.x,ev.clientX)-r.left)/r.width),y0:cl((Math.min(st.y,ev.clientY)-r.top)/r.height),y1:cl((Math.max(st.y,ev.clientY)-r.top)/r.height)};st=null;
+    if(R.x1-R.x0<.03||R.y1-R.y0<.01){if(rc){rc.remove();rc=null}return}
+    msg('⏳ جوجل بيقرا الجزء المحدد…');
+    try{const pg=await S.doc.getPage(p),c=await pageCanvas(pg,3000),pad=.006,sx=Math.max(0,Math.floor((R.x0-pad)*c.width)),sy=Math.max(0,Math.floor((R.y0-pad)*c.height)),sw=Math.min(c.width-sx,Math.ceil((R.x1-R.x0+2*pad)*c.width)),sh=Math.min(c.height-sy,Math.ceil((R.y1-R.y0+2*pad)*c.height));
+      const d=document.createElement('canvas');d.width=sw;d.height=sh;const x=d.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sw,sh);x.drawImage(c,sx,sy,sw,sh,0,0,sw,sh);c.width=c.height=0;
+      const resp=await gCall(d.toDataURL('image/jpeg',.92).split(',')[1]);let t=((resp.fullTextAnnotation&&resp.fullTextAnnotation.text)||'').trim();try{t=cfx(t)}catch(e){}
+      if(!t){msg('جوجل مارجعش كلام — حدّد مساحة أكبر');return}
+      // نرتّب السطور فقرات: سطر بيخلص بنقطة = آخر الفقرة
+      const ps=[];let cur='';t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{cur=cur?cur+' '+l:l;if(/[.:؛]$/.test(l)){ps.push(cur);cur=''}});if(cur)ps.push(cur);
+      let out=ps.join('\n\n').replace(/^\s*(?:ال)?وقائع\s*[:\-]?\s*/,'');
+      if(!/^[أا]قام/.test(out)&&/^(?:\S+\s+)?(?:ال)?مدع/.test(out))out=out.replace(/^(?:\S+\s+)?(?=(?:ال)?مدع)/,'أقام ');
+      ta.value=out;it.st.jf=out;ta.dispatchEvent(new Event('input'));msg('✓ اتحطت في المربع — راجعها، ولو عايز تحدد تاني اسحب من جديد')}
+    catch(e){msg('تعذّرت القراءة بجوجل: '+String(e&&e.message||e).slice(0,120))}}}
 function rvGClear(){const o=RV.o;if(!o)return;o.querySelectorAll('[data-grect]').forEach(e=>e.remove());const p=o.querySelector('[data-gres]');if(p)p.remove()}
 function rvGOff(box,btn){box.dataset.gsel='';box.style.touchAction='';box.style.cursor='';if(box._g){box.removeEventListener('pointerdown',box._g.dn);box.removeEventListener('pointermove',box._g.mv);box.removeEventListener('pointerup',box._g.up);box._g=null}
   if(btn){btn.style.background='';btn.style.color='';btn.textContent='✂ جوجل لجزء'}}
@@ -842,6 +866,7 @@ async function rvShow(){
       gb.onclick=()=>rvGFacts(gb);
       /* لو مفيش مذكرة دفاع والمفتاح متسجّل: جوجل يقرا الوقائع لوحده أول مرة (القارئ المحلي بيبوّظ أول الفقرة كتير) */
       try{if(gReady()&&!it.gfAuto&&s.jf===(s.jf0||'')){it.gfAuto=1;rvGFacts(gb)}}catch(e){}
+      {const sb=document.createElement('button');sb.type='button';sb.textContent='✂ حدّد الوقائع من الصفحة الأولى';sb.style.cssText=gb.style.cssText+';margin-inline-start:6px';gb.after(sb);sb.onclick=()=>rvFSel(box,ta,it,sb)}
       return}
     const pageStyle='margin-top:6px;padding:14px 18px;background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;box-shadow:0 1px 4px #0002;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.9';
     if(d.paras&&d.paras.length){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')+'<div style="'+pageStyle+'">'+d.paras.map(x=>'<div style="text-align:'+(x.c?'center':'justify')+(x.b?';font-weight:700':'')+'">'+rvEsc(x.t)+'</div>').join('')+'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';rvGFBtn(box);return}
@@ -4459,5 +4484,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨١</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٢</div></body>
 </html>
