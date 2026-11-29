@@ -738,7 +738,7 @@ const rvEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(
 const ARn=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function csNum(t){return String(t||'').split('\n').map(x=>x.replace(/^\s*[\d٠-٩]+\s*[-–.)]\s*/,'').trim()).filter(Boolean).map((x,i)=>ARn(i+1)+'- '+x).join('\n')}
 function rvItem(j,i,AP,GP,FR){let fp=[];try{if(S.files&&S.files.length&&S.saved!==PN){let a=0;for(let x=0;x<i;x++)a+=S.files[x].n;for(let q=a+1;q<=a+S.files[i].n;q++)fp.push(q)}else if(S.doc)for(let q=1;q<=S.doc.numPages;q++)fp.push(q)}catch(e){}if(!fp.length)fp=(GP[i]||[]).slice();return{j,i,fp,pg:AP[i],gp:GP[i]||[],fr:FR[i]||0,noap:!!(window._NOAP&&window._NOAP[i]),st:{c0:csNum((j.cases||[]).join('\n')),cases:csNum((j.cases||[]).join('\n')),app:j.ty==='n'?(j.app||''):'',fv:j.fv||'',ag:j.ag||'',jf:(j.jfacts||[]).join('\n\n'),jf0:(j.jfacts||[]).join('\n\n')}}}
-function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*[\d٠-٩]+\s*[-–.)]\s*/,'').replace(/^(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()!==(s.jf0||'').trim())?s.jf:null}})}
+function rvOut(){return RV.items.map(it=>{if(!it)return null;const s=it.st;return{cases:s.cases.split('\n').map(x=>x.replace(/^\s*[\d٠-٩]+\s*[-–.)]\s*/,'').replace(/^(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(x=>x&&(s.cases===s.c0||!/^\[قضية غير مقروءة[^\]]*\]$/.test(x))),app:s.app.trim(),fv:s.fv.trim(),ag:s.ag.trim(),jf:(s.jf!=null&&s.jf.trim()&&(it.noDef||s.jf.trim()!==(s.jf0||'').trim()))?s.jf:null}})}
 function rvSave(){const o=RV.o,it=RV.items[RV.cur];if(!o||!it)return;const q=o.querySelector('[data-cs]');if(!q)return;const s=it.st;s.cases=q.value;const a=o.querySelector('[data-app]');if(a)s.app=a.value;const f=o.querySelector('[data-fv]');if(f)s.fv=f.value;const g=o.querySelector('[data-ag]');if(g)s.ag=g.value;const jf=o.querySelector('[data-jf]');if(jf)s.jf=jf.value}
 function rvKd(e){if(!RV.o)return;if(e.key==='Escape'){e.preventDefault();rvClose(false)}}
 function rvOpen(K,end,live){if(RV.o)RV.o.remove();RV.items=[];RV.K=K;RV.cur=0;RV.cache={};RV.full={};RV.end=end;RV.live=!!live;RV.readDone=!live;
@@ -880,7 +880,7 @@ async function rvShow(){
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
     if(!RV.o||RV.items[RV.cur]!==it||!box)return;
-    if(!d){const s=it.st;
+    if(!d){const s=it.st;it.noDef=1;
       box.innerHTML='<b>📄 لا توجد مذكرة دفاع — الوقائع اللي هتتنقل لمذكرة الرأي (من أول صفحة في الحكم)</b><div style="color:#b9770e;font-size:13px;margin:2px 0 4px">⚠ لم أجد مذكرة دفاع للدعوى '+rvEsc(j.no)+' لسنة '+rvEsc(j.yr)+' — راجع الوقائع وعدّلها لو لزم (كل فقرة في سطر)</div>'
        +(s.jf?'':'<div style="color:#c0392b;font-size:13px">لم أجد فقرة «أقام المدعي…» في الحكم — اكتب الوقائع هنا</div>')
        +'<textarea data-jf rows="'+Math.min(14,Math.max(5,Math.ceil((s.jf||'').length/90)+2))+'" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:15px;line-height:1.8;direction:rtl;border:1px solid #999;border-radius:8px;background:var(--bg,#fff);color:inherit">'+rvEsc(s.jf||'')+'</textarea>';
@@ -4511,5 +4511,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٧</div></body>
 </html>
