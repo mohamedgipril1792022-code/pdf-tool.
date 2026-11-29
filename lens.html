@@ -861,18 +861,21 @@ async function rvShow(){
     const cnt=()=>{const L=q.value.split('\n').filter(x=>x.trim()).length;n.textContent='عدد القضايا: '+ARn(L)+' — كل قضية في سطر واحد (لو لفّت على سطرين في الشاشة بتفضل قضية واحدة طالما مادوستش Enter)'};
     q.addEventListener('input',cnt);q.addEventListener('blur',()=>{const v=csNum(q.value);if(v!==q.value){q.value=v;it.st.cases=v}cnt()});cnt()}}
   /* القضايا أو التصرف فاضيين (القارئ المحلي ماقراش كويس): جوجل يقرا صفحات الحكم ويطلّعهم لوحده */
-  try{const s=it.st,needC=!s.cases.trim(),needA=j.ty==='r'?(!s.fv.trim()&&!s.ag.trim()):!s.app.trim();
+  /* جوجل بيراجع قراءة القضايا والتصرف دايمًا (لو المفتاح متسجّل) — نتيجته بتحل محل القراءة المحلية طالما إنت ماعدّلتش المربع */
+  try{const s=it.st;if(s.a0==null){s.a0=s.app;s.f0=s.fv;s.g0=s.ag}
+   const needC=s.cases===s.c0,needA=j.ty==='r'?(s.fv===s.f0&&s.ag===s.g0):s.app===s.a0;
    if((needC||needA)&&gReady()&&!it.gAll&&window.parent.parseJudg){it.gAll=1;const fp=(it.fp||[]).slice(0,5);
-    const nt=document.createElement('div');nt.style.cssText='color:#1a73e8;font-size:13px';nt.textContent='⏳ جوجل بيقرا صفحات الحكم عشان يطلّع '+(needC?'القضايا':'')+(needC&&needA?' و':'')+(needA?'التصرف':'')+'…';
+    const nt=document.createElement('div');nt.style.cssText='color:#1a73e8;font-size:13px';nt.textContent='⏳ جوجل بيراجع قراءة القضايا والتصرف…';
     const fl=o.querySelector('[data-cs]');if(fl&&fl.previousElementSibling)fl.previousElementSibling.before(nt);
     (async()=>{try{let txt='';for(const p of fp){const pg=await S.doc.getPage(p),c=await pageCanvas(pg,2600);const r=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);c.width=c.height=0;txt+=((r.fullTextAnnotation&&r.fullTextAnnotation.text)||'')+'\n\n'}
       try{txt=cfx(txt)}catch(e){}
       const js=window.parent.parseJudg(txt)||[],j2=js[0];if(!j2){nt.textContent='جوجل قرا الحكم بس مالقاش رقم الدعوى — استعمل «✂ جوجل لجزء»';return}
-      const got=[];if(needC&&(j2.cases||[]).length){s.cases=csNum(j2.cases.join('\n'));got.push('القضايا')}
-      if(needA){if(j.ty==='r'){if(j2.fv)s.fv=j2.fv;if(j2.ag)s.ag=j2.ag;if(j2.fv||j2.ag)got.push('التصرف')}else if(j2.app){s.app=j2.app;got.push('التصرف')}}
+      const got=[];const stillC=s.cases===s.c0,stillA=j.ty==='r'?(s.fv===s.f0&&s.ag===s.g0):s.app===s.a0;
+      if(needC&&stillC&&(j2.cases||[]).length){const v=csNum(j2.cases.join('\n'));if(v!==s.cases){s.cases=v;s.c0=v;got.push('القضايا')}}
+      if(needA&&stillA){if(j.ty==='r'){if(j2.fv&&j2.fv!==s.fv){s.fv=j2.fv;s.f0=j2.fv;got.push('لصالح الدولة')}if(j2.ag&&j2.ag!==s.ag){s.ag=j2.ag;s.g0=j2.ag;got.push('ضد الدولة')}}else if(j2.app&&j2.app!==s.app){s.app=j2.app;s.a0=j2.app;got.push('التصرف')}}
       if(!RV.o||RV.items[RV.cur]!==it)return;
       const q=RV.o.querySelector('[data-cs]');if(q&&needC)q.value=s.cases;const a=RV.o.querySelector('[data-app]');if(a&&needA)a.value=s.app;const f=RV.o.querySelector('[data-fv]');if(f&&needA)f.value=s.fv;const g=RV.o.querySelector('[data-ag]');if(g&&needA)g.value=s.ag;
-      nt.textContent=got.length?'✓ جوجل قرا الحكم وطلّع '+got.join(' و')+' — راجعهم':'جوجل قرا الحكم بس مالقاش القضايا/التصرف — استعمل «✂ جوجل لجزء»'}
+      nt.textContent=got.length?'✓ جوجل راجع القراءة وصلّح '+got.join(' و')+' — راجعهم':((s.cases.trim()&&(s.app.trim()||s.fv.trim()||s.ag.trim()))?'✓ جوجل راجع القراءة — مطابقة':'جوجل قرا الحكم بس مالقاش القضايا/التصرف — استعمل «✂ جوجل لجزء»')}
      catch(e){nt.textContent='تعذّرت قراءة جوجل: '+String(e&&e.message||e).slice(0,100)}})()}}catch(e){}
   // مذكرة الدفاع
   (async()=>{const box=o.querySelector('[data-def]');let d=null;try{d=window.parent.defPreview?await window.parent.defPreview(j.no,j.yr,j.pl):null}catch(e){}
@@ -4508,5 +4511,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٥</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٦</div></body>
 </html>
