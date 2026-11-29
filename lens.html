@@ -840,6 +840,8 @@ async function rvShow(){
       const ta=box.querySelector('[data-jf]');ta.oninput=()=>{s.jf=ta.value};
       const gb=document.createElement('button');gb.type='button';gb.textContent='🔎 اقرأ الوقائع من الحكم بجوجل';gb.style.cssText='margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #1a73e8;background:var(--bg,#fff);color:inherit;cursor:pointer;font:inherit;font-size:14px';box.appendChild(gb);
       gb.onclick=()=>rvGFacts(gb);
+      /* لو مفيش مذكرة دفاع والمفتاح متسجّل: جوجل يقرا الوقائع لوحده أول مرة (القارئ المحلي بيبوّظ أول الفقرة كتير) */
+      try{if(gReady()&&!it.gfAuto&&s.jf===(s.jf0||'')){it.gfAuto=1;rvGFacts(gb)}}catch(e){}
       return}
     const pageStyle='margin-top:6px;padding:14px 18px;background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;box-shadow:0 1px 4px #0002;font-family:\'Times New Roman\',serif;font-size:15px;line-height:1.9';
     if(d.paras&&d.paras.length){box.innerHTML='<b>مذكرة الدفاع — الصفحة الأولى</b>'+(d.warn?'<div style="color:#b9770e">⚠ '+rvEsc(d.warn)+'</div>':'')+'<div style="'+pageStyle+'">'+d.paras.map(x=>'<div style="text-align:'+(x.c?'center':'justify')+(x.b?';font-weight:700':'')+'">'+rvEsc(x.t)+'</div>').join('')+'</div><small style="opacity:.7">'+rvEsc(d.name||'')+'</small>';rvGFBtn(box);return}
@@ -4457,5 +4459,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٠</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨١</div></body>
 </html>
