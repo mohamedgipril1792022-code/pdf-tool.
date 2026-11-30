@@ -857,6 +857,12 @@ async function rvShow(){
   o.querySelector('[data-zo]').onclick=()=>rvZoom(-20);o.querySelector('[data-zi]').onclick=()=>rvZoom(20);o.querySelector('[data-zr]').onclick=()=>rvZoom(0);rvBar();o.querySelector('[data-gsel]').onclick=e=>rvGSel(e.currentTarget);
   o.onpointerdown=e=>{const t=e.target;if(!t.closest||t.closest('[data-gres],button,textarea,input,select,a,label,summary'))return;const ib=o.querySelector('[data-img]');if(ib&&ib.dataset.gsel==='1'&&t.closest('img[data-pimg]'))return;if(ib&&ib.dataset.gsel==='1')rvGOff(ib,o.querySelector('[data-gsel]'));rvGClear()};
   const first=o.querySelector('[data-app],[data-fv]')||o.querySelector('[data-cs]');if(first)setTimeout(()=>first.focus({preventScroll:true}),50);
+  /* آخر جملة في مذكرة الرأي قبل المكان اللي النص ده هيتلصق فيه — مطفية فوق المربع، عشان تكتب/تراجع وإنت عارف الجملة هتكمّل إزاي */
+  try{const C=window.parent&&window.parent!==window&&window.parent.opCtx;if(C){const ty=r?'r':'n';
+   const put=(sel,txt)=>{const q=o.querySelector(sel);if(!q||!txt)return;let d=q.previousElementSibling&&q.previousElementSibling.dataset&&q.previousElementSibling.dataset.ctx!=null?q.previousElementSibling:null;
+    if(!d){d=document.createElement('div');d.dataset.ctx='';d.style.cssText='opacity:.45;font-size:13px;line-height:1.7;margin:2px 0 2px;padding:3px 8px;border-right:3px solid currentColor;font-style:italic;white-space:normal';d.title='آخر جملة قبل النص ده في مذكرة الرأي';q.before(d)}
+    d.textContent='…'+txt};
+   Promise.resolve(C(ty)).then(x=>{if(!x||RV.o!==o)return;put('[data-cs]',x.cs);put('[data-app]',x.app);put('[data-fv]',x.fv);put('[data-ag]',x.ag)}).catch(()=>{})}}catch(e){}
   {const q=o.querySelector('[data-cs]');if(q){const n=document.createElement('small');n.style.cssText='display:block;opacity:.8;margin-top:2px';q.after(n);
     const cnt=()=>{const L=q.value.split('\n').filter(x=>x.trim()).length;n.textContent='عدد القضايا: '+ARn(L)+' — كل قضية في سطر واحد (لو لفّت على سطرين في الشاشة بتفضل قضية واحدة طالما مادوستش Enter)'};
     q.addEventListener('input',cnt);q.addEventListener('blur',()=>{const v=csNum(q.value);if(v!==q.value){q.value=v;it.st.cases=v}cnt()});cnt()}}
@@ -4524,5 +4530,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٨</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٩</div></body>
 </html>
