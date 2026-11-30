@@ -41,7 +41,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 <div class="tabs" role="tablist">
 <button id="t1" class="on" onclick="tab(1)">🔎 بحث</button>
 <button id="t2" onclick="tab(2)">➕ إضافة حكم</button>
-<button id="t4" onclick="tab(4)">🕓 للمراجعة <span id="revN"></span></button>
+<button id="t4" style="display:none" onclick="tab(4)">🕓 للمراجعة <span id="revN"></span></button>
 <button id="t3" onclick="tab(3)">💾 نسخ احتياطي</button>
 </div>
 
@@ -89,6 +89,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 <div class="row"><button class="bad" onclick="delEmj()">🗑 حذف الأحكام المستوردة من الموسوعة</button></div>
 <p class="hint">الاستيراد بيضيف الجديد بس. لو في أحكام متطابقة (نفس المحكمة والرقم والسنة) بتظهر معاينة وإنت اللي بتختار تستبدل أنهي.</p>
 </div>
+<div class="panel" id="unl"><div class="row" style="margin-top:0"><button onclick="unlockFeed()">🔑 تفعيل التحديث التلقائي</button></div><p class="hint">للي معاه كود التفعيل بس. بعد ما تدخله مرة واحدة على الجهاز، بيظهر تبويب «للمراجعة» وأي أحكام جديدة بتيجي لوحدها.</p></div>
 <div class="panel" id="prev" style="display:none"></div>
 </section>
 
@@ -287,12 +288,17 @@ function renderRev(){const P=ALL.filter(d=>d.st==='pending');$('revN').textConte
 async function revOk(id){const d=ALL.find(x=>x.id===id);if(!d)return;delete d.st;d.upd=new Date().toISOString();await put(d);await refresh();toast('اتعتمد')}
 async function revNo(id){const d=ALL.find(x=>x.id===id);if(!d)return;const r=rejList();r.push(d.id);if(d.n)r.push(key(d));localStorage.setItem('ahk-rej',JSON.stringify(r));await del(id);await refresh();toast('اتحذف ومش هيرجع')}
 async function revAll(){const P=ALL.filter(d=>d.st==='pending');if(!P.length||!confirm('تعتمد '+P.length+' حكم؟'))return;for(const d of P){delete d.st;await put(d)}await refresh();toast('اتعتمد '+P.length)}
-async function syncFeed(manual){try{const r=await fetch('ahkami-feed.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;
+const b64b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function feedKey(code,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function readFeed(code){const r=await fetch('ahkami-feed.enc.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('nofile');const j=await r.json();const k=await feedKey(code,b64b(j.salt));let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64b(j.iv)},k,b64b(j.data))}catch(e){throw new Error('badcode')}return JSON.parse(new TextDecoder().decode(pt))}
+function showRevTab(){const on=!!localStorage.getItem('ahk-pass');$('t4').style.display=on?'':'none';$('unl').style.display=on?'none':''}
+async function unlockFeed(){const c=(prompt('اكتب كود التفعيل')||'').trim();if(!c)return;try{await readFeed(c);localStorage.setItem('ahk-pass',c);showRevTab();toast('اتفعّل');await syncFeed(true)}catch(e){toast(e.message==='nofile'?'لسه مفيش ملف تحديث، جرب بعدين':'الكود غلط')}}
+async function syncFeed(manual){const code=localStorage.getItem('ahk-pass');if(!code)return;try{const j=await readFeed(code);const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;
   const rej=new Set(rejList());let add=0;
   for(const x of arr){if(!x||typeof x.text!=='string'||x.text.length<30)continue;const o={id:String(x.id),n:digits(x.n||''),y:digits(x.y||''),d:x.d||'',c:x.c||'',t:x.t||'',text:x.text,added:new Date().toISOString(),upd:new Date().toISOString(),st:'pending'};
     if(rej.has(o.id)||(o.n&&rej.has(key(o))))continue;if(ALL.some(z=>z.id===o.id||(o.n&&z.n&&key(z)===key(o))))continue;await put(o);ALL.push(o);add++}
-  if(add){await refresh();if(manual||true)toast('وصل '+add+' حكم جديد للمراجعة')}else if(manual)toast('مفيش جديد')}catch(e){if(manual)toast('تعذر جلب الجديد')}}
-(async()=>{try{DB=await openDB();await refresh();doSearch();syncFeed(false);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
+  if(add){await refresh();toast('وصل '+add+' حكم جديد للمراجعة')}else if(manual)toast('مفيش جديد')}catch(e){if(manual)toast(e.message==='badcode'?'الكود اتغيّر، فعّله تاني':'تعذر جلب الجديد');if(e.message==='badcode'){localStorage.removeItem('ahk-pass');showRevTab()}}}
+(async()=>{try{DB=await openDB();showRevTab();await refresh();doSearch();syncFeed(false);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
 </script>
 </body>
 </html>
