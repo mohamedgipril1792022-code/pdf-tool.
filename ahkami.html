@@ -41,6 +41,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 <div class="tabs" role="tablist">
 <button id="t1" class="on" onclick="tab(1)">🔎 بحث</button>
 <button id="t2" onclick="tab(2)">➕ إضافة حكم</button>
+<button id="t4" onclick="tab(4)">🕓 للمراجعة <span id="revN"></span></button>
 <button id="t3" onclick="tab(3)">💾 نسخ احتياطي</button>
 </div>
 
@@ -76,6 +77,11 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 </div>
 </section>
 
+<section id="p4" style="display:none">
+<div class="panel"><div class="hint" style="margin-top:0">أحكام جديدة اتضافت تلقائي. ✓ يعني اعتمدها (تدخل أحكامك وتظهر في البحث)، ✗ يعني احذفها ومترجعش.</div><div class="row"><button class="pri" onclick="syncFeed(true)">🔄 هات الجديد دلوقتي</button><button onclick="revAll()">✓ اعتماد الكل</button></div></div>
+<div id="rev"></div>
+</section>
+
 <section id="p3" style="display:none">
 <div class="panel">
 <p style="margin-top:0">كل الأحكام محفوظة على جهازك بس (داخل المتصفح). لو مسحت بيانات المتصفح بتضيع، فاعمل نسخة احتياطية.</p>
@@ -96,7 +102,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 'use strict';
 const $=id=>document.getElementById(id);
 /* ---------- تخزين محلي (IndexedDB) ---------- */
-let DB=null,DOCS=[],CUR=null,EDIT=null;
+let DB=null,DOCS=[],ALL=[],CUR=null,EDIT=null;
 function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('ahkami',1);r.onupgradeneeded=()=>r.result.createObjectStore('j',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function tx(m){return DB.transaction('j',m).objectStore('j')}
 function all(){return new Promise((ok,no)=>{const r=tx('readonly').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -199,7 +205,7 @@ let IDX=[];
 function build(){IDX=DOCS.map(d=>{const tk=stoks(d.text+' '+(d.t||'')),tf=new Map();tk.forEach(w=>tf.set(w,(tf.get(w)||0)+1));return{d,tf,len:tk.length||1,nt:norm(d.text+' '+(d.t||''))}});
   const cs=[...new Set(DOCS.map(d=>d.c).filter(Boolean))].sort(),cur=$('fc').value;$('fc').innerHTML='<option value="">الكل</option>'+cs.map(c=>'<option>'+esc(c)+'</option>').join('');$('fc').value=cs.includes(cur)?cur:'';
   $('cnt').textContent=DOCS.length+' حكم'}
-async function refresh(){DOCS=await all();build()}
+async function refresh(){ALL=await all();DOCS=ALL.filter(d=>d.st!=='pending');build();try{renderRev()}catch(e){}}
 function dkey(d){return d.d||''}
 function doSearch(){
   const qraw=$('q').value.trim(),c=$('fc').value,so=$('fs').value;let list=[];
@@ -244,7 +250,7 @@ async function delEmj(){const L=DOCS.filter(d=>String(d.id).startsWith('emj'));i
 function editCur(){if(!CUR)return;closeView();tab(2);$('txt').value=CUR.text;$('mn').value=CUR.n||'';$('my').value=CUR.y||'';$('md').value=CUR.d||'';$('mc').value=CUR.c||'';$('mt').value=CUR.t||'';EDIT=CUR.id;$('mh').textContent='وضع التعديل: الحفظ هيحدّث الحكم نفسه.'}
 function copyCur(){navigator.clipboard.writeText(CUR.text).then(()=>toast('اتنسخ'),()=>toast('تعذر النسخ'))}
 /* ---------- تبويبات / نسخ احتياطي ---------- */
-function tab(n){[1,2,3].forEach(i=>{$('p'+i).style.display=i===n?'block':'none';$('t'+i).classList.toggle('on',i===n)});$('view').style.display='none';document.querySelector('.tabs').style.display='flex';if(n===2&&!EDIT&&$('txt').value==='')$('txt').focus()}
+function tab(n){[1,2,3,4].forEach(i=>{$('p'+i).style.display=i===n?'block':'none';$('t'+i).classList.toggle('on',i===n)});$('view').style.display='none';document.querySelector('.tabs').style.display='flex';if(n===2&&!EDIT&&$('txt').value==='')$('txt').focus()}
 function exp(){const b=new Blob([JSON.stringify({app:'ahkami',v:1,at:new Date().toISOString(),docs:DOCS},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ahkami-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('اتصدّر '+DOCS.length+' حكم')}
 let PEND=null;
 function lbl(d){return (d.c?d.c+' — ':'')+'الطعن '+(d.n||'؟')+(d.y?' لسنة '+d.y+' ق':'')}
@@ -273,7 +279,20 @@ async function applyImp(rep){if(!PEND)return;let add=0,up=0;
     for(const i of sel){const{o,dup}=PEND.conf[i];o.id=dup.id;o.added=dup.added;await put(o);up++}}
   const skipped=PEND.conf.length-up;PEND=null;$('prev').style.display='none';$('prev').innerHTML='';await refresh();doSearch();
   toast('اتضاف '+add+' جديد'+(up?'، واستُبدل '+up:'')+'، وفضل '+skipped+' زي ما هو عندك')}
-(async()=>{try{DB=await openDB();await refresh();doSearch();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
+/* ---------- مراجعة الأحكام الجديدة (feed) ---------- */
+function rejList(){try{return JSON.parse(localStorage.getItem('ahk-rej')||'[]')}catch(e){return[]}}
+function subj(d){return String(d.t||'').replace(/^موسوعة[^-]*-\s*/,'').trim()||'بدون موضوع'}
+function renderRev(){const P=ALL.filter(d=>d.st==='pending');$('revN').textContent=P.length?'('+P.length+')':'';
+  $('rev').innerHTML=P.length?P.map(d=>'<div class="panel" style="display:flex;align-items:center;gap:10px"><button class="pri" style="min-width:46px;font-size:20px" onclick="revOk(\''+d.id+'\')">✓</button><div style="flex:1;text-align:center"><div style="font-size:18px;font-weight:700">'+esc(subj(d))+'</div><div class="hint">'+esc(lbl(d))+(d.d?' — '+esc(d.d):'')+'</div><details><summary class="hint">اقرا الحكم</summary><div style="text-align:right;white-space:pre-wrap;max-height:240px;overflow:auto">'+esc((d.text||'').slice(0,4000))+'</div></details></div><button class="bad" style="min-width:46px;font-size:20px" onclick="revNo(\''+d.id+'\')">✗</button></div>').join(''):'<div class="panel">مفيش أحكام للمراجعة دلوقتي.</div>'}
+async function revOk(id){const d=ALL.find(x=>x.id===id);if(!d)return;delete d.st;d.upd=new Date().toISOString();await put(d);await refresh();toast('اتعتمد')}
+async function revNo(id){const d=ALL.find(x=>x.id===id);if(!d)return;const r=rejList();r.push(d.id);if(d.n)r.push(key(d));localStorage.setItem('ahk-rej',JSON.stringify(r));await del(id);await refresh();toast('اتحذف ومش هيرجع')}
+async function revAll(){const P=ALL.filter(d=>d.st==='pending');if(!P.length||!confirm('تعتمد '+P.length+' حكم؟'))return;for(const d of P){delete d.st;await put(d)}await refresh();toast('اتعتمد '+P.length)}
+async function syncFeed(manual){try{const r=await fetch('ahkami-feed.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;
+  const rej=new Set(rejList());let add=0;
+  for(const x of arr){if(!x||typeof x.text!=='string'||x.text.length<30)continue;const o={id:String(x.id),n:digits(x.n||''),y:digits(x.y||''),d:x.d||'',c:x.c||'',t:x.t||'',text:x.text,added:new Date().toISOString(),upd:new Date().toISOString(),st:'pending'};
+    if(rej.has(o.id)||(o.n&&rej.has(key(o))))continue;if(ALL.some(z=>z.id===o.id||(o.n&&z.n&&key(z)===key(o))))continue;await put(o);ALL.push(o);add++}
+  if(add){await refresh();if(manual||true)toast('وصل '+add+' حكم جديد للمراجعة')}else if(manual)toast('مفيش جديد')}catch(e){if(manual)toast('تعذر جلب الجديد')}}
+(async()=>{try{DB=await openDB();await refresh();doSearch();syncFeed(false);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){$('res').innerHTML='<div class="panel">تعذر فتح التخزين المحلي في المتصفح ده: '+esc(e.message||e)+'</div>'}})();
 </script>
 </body>
 </html>
