@@ -80,6 +80,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 <div class="panel">
 <p style="margin-top:0">كل الأحكام محفوظة على جهازك بس (داخل المتصفح). لو مسحت بيانات المتصفح بتضيع، فاعمل نسخة احتياطية.</p>
 <div class="row"><button class="pri" onclick="exp()">⬇️ تصدير الكل (JSON)</button><button onclick="document.getElementById('imp').click()">⬆️ استيراد</button><input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
+<div class="row"><button class="bad" onclick="delEmj()">🗑 حذف الأحكام المستوردة من الموسوعة</button></div>
 <p class="hint">الاستيراد بيضيف الجديد بس. لو في أحكام متطابقة (نفس المحكمة والرقم والسنة) بتظهر معاينة وإنت اللي بتختار تستبدل أنهي.</p>
 </div>
 <div class="panel" id="prev" style="display:none"></div>
@@ -239,6 +240,7 @@ function openJ(id,q){CUR=DOCS.find(x=>x.id===id);if(!CUR)return;q=decodeURICompo
   $('full').innerHTML=html;$('view').style.display='block';['p1','p2','p3'].forEach(i=>$(i).style.display='none');document.querySelector('.tabs').style.display='none';scrollTo(0,0)}
 function closeView(){$('view').style.display='none';document.querySelector('.tabs').style.display='flex';tab(1)}
 async function delCur(){if(!CUR||!confirm('تحذف الحكم ده نهائياً من جهازك؟'))return;await del(CUR.id);await refresh();closeView();doSearch();toast('اتحذف')}
+async function delEmj(){const L=DOCS.filter(d=>String(d.id).startsWith('emj'));if(!L.length){toast('مفيش أحكام مستوردة من الموسوعة');return}if(!confirm('هتتحذف '+L.length+' حكم مستورد من الموسوعة نهائياً من جهازك (الأحكام اللي ضفتها بإيدك مش هتتأثر). تكمل؟'))return;for(const d of L)await del(d.id);await refresh();doSearch();toast('اتحذف '+L.length+' حكم')}
 function editCur(){if(!CUR)return;closeView();tab(2);$('txt').value=CUR.text;$('mn').value=CUR.n||'';$('my').value=CUR.y||'';$('md').value=CUR.d||'';$('mc').value=CUR.c||'';$('mt').value=CUR.t||'';EDIT=CUR.id;$('mh').textContent='وضع التعديل: الحفظ هيحدّث الحكم نفسه.'}
 function copyCur(){navigator.clipboard.writeText(CUR.text).then(()=>toast('اتنسخ'),()=>toast('تعذر النسخ'))}
 /* ---------- تبويبات / نسخ احتياطي ---------- */
