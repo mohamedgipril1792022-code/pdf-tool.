@@ -195,7 +195,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٨٧</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٨٨</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -3143,7 +3143,11 @@ html,body{overflow-x:clip}
 #stabs button.on,#ctabs button.on{background:var(--acc);color:#fff}
 #stabs button i,#ctabs button i{font-style:normal;opacity:.8;font-weight:600;margin-inline-start:5px;font-size:.85em}
 @media screen{.sheet2.xh,.sheet2 .xh{display:none!important}}
+body.mhonly #scaler tr.nomh{display:none!important}
+#mhOnlyL{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin:4px 2px;padding:6px 12px;border:1.5px solid var(--acc);border-radius:999px;color:var(--acc);cursor:pointer;user-select:none}
+#mhOnlyL input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 </style>
+<label id="mhOnlyL" class="noprint" hidden><input type="checkbox" id="mhOnly"> المحال فقط <span id="mhCnt" style="font-weight:600;opacity:.8"></span></label>
 <div id="view"><div id="scaler"></div></div>
 </div>
 <script>
@@ -4175,18 +4179,25 @@ const MHX={map:null,
   this.apply()},
  apply(){
   const sc=document.getElementById('scaler');if(!sc)return;
-  sc.querySelectorAll('.mhn').forEach(e=>e.remove());if(!this.map)return;
+  sc.querySelectorAll('.mhn').forEach(e=>e.remove());sc.querySelectorAll('tr.nomh').forEach(e=>e.classList.remove('nomh'));
+  {const L=document.getElementById('mhOnlyL');if(L)L.hidden=!this.map}
+  if(!this.map){document.body.classList.remove('mhonly');return}
+  let nm=0;
   /* أي دعوى في الرول (أي قسم، أي ملاحظة) لو موجودة في المحال يظهر رقمها القديم */
   sc.querySelectorAll('td.ed[data-f="no"]').forEach(tdn=>{
    const row=rowOf(tdn);if(!row)return;
-   const x=this.map.get(String(toEn(row.no)).replace(/\D/g,'')+'/'+String(toEn(row.yr)).replace(/\D/g,''));if(!x)return;
+   const x=this.map.get(String(toEn(row.no)).replace(/\D/g,'')+'/'+String(toEn(row.yr)).replace(/\D/g,''));if(!x){if(tdn.parentNode)tdn.parentNode.classList.add('nomh');return}nm++;
    const tr=tdn.parentNode,td=(tr&&tr.querySelector('td.ed[data-f="prev"]'))||tdn;
    const d=document.createElement('div');d.className='mhn';
    /* كل جزء في سطر لوحده — ورقم الدعوى المحالة سطر كامل مايتقسمش */
    const ln=(t,st)=>{const e=document.createElement('div');e.textContent=t;if(st)e.style.cssText=st;d.appendChild(e)};
    ln('محالة من '+x.src);ln('رقم '+toAr(x.on)+' لسنة '+toAr(x.oy),'white-space:nowrap;font-weight:700');ln('ورود '+toAr(x.d),'white-space:nowrap');
-   td.appendChild(d)})}
+   td.appendChild(d)});
+  {const c=document.getElementById('mhCnt');if(c)c.textContent='('+toAr(nm)+')'}}
 };
+/* فلتر «المحال فقط»: بيخفي دعاوى الرول اللي مش في المحال (في العرض والطباعة) */
+{const cb=document.getElementById('mhOnly');if(cb){try{cb.checked=localStorage.getItem('mhOnly')==='1'}catch(e){}document.body.classList.toggle('mhonly',cb.checked);
+ cb.onchange=()=>{document.body.classList.toggle('mhonly',cb.checked);try{localStorage.setItem('mhOnly',cb.checked?'1':'0')}catch(e){}}}}
 {const sc=document.getElementById('scaler');if(sc)new MutationObserver(()=>{clearTimeout(MHX._t);MHX._t=setTimeout(()=>MHX.apply(),30)}).observe(sc,{childList:true})}
 MHX.load();
 window.addEventListener('message',e=>{if(e.data==='xm-refresh')MHX.load()});
