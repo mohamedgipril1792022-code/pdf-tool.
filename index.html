@@ -195,7 +195,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٩٣</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٩٤</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -4083,22 +4083,23 @@ function sheetHtml(by){
  return t+'</section>';
 }
 function xlsxPart(by){
+ const MHc=Object.values(by).some(a=>(a||[]).some(x=>x&&x.__mh!=null)),HDx=MHc?HD.concat(['رقم المحال']):HD,LC=MHc?'I':'H',CS=MHc?[2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8];
  const rows=[];let r=1;const merges=[];const heights={1:32};
  let sd='';
  const cell=(c,t,s)=>t===null||t===''?`<c r="${colL(c)}${r}" s="${s}"/>`:typeof t==='number'?`<c r="${colL(c)}${r}" s="${s}"><v>${t}</v></c>`:`<c r="${colL(c)}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(t)}</t></is></c>`;
  const row=(cs,ht)=>{sd+=`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:''}>${cs}</row>`;r++};
- row(cell(1,titleTxt(),1)+[2,3,4,5,6,7,8].map(c=>cell(c,null,1)).join(''),32);merges.push('A1:H1');
+ row(cell(1,titleTxt(),1)+CS.map(c=>cell(c,null,1)).join(''),32);merges.push('A1:'+LC+'1');
  Object.keys(by).forEach((k,i)=>{
-  merges.push(`A${r}:H${r}`);
-  row(cell(1,secTitle(k),2)+[2,3,4,5,6,7,8].map(c=>cell(c,null,2)).join(''));
-  row(HD.map((h,j)=>cell(j+1,h,3)).join(''));
+  merges.push(`A${r}:${LC}${r}`);
+  row(cell(1,secTitle(k),2)+CS.map(c=>cell(c,null,2)).join(''));
+  row(HDx.map((h,j)=>cell(j+1,h,3)).join(''));
   for(const [i,x] of (by[k]||[]).entries()){
    const dd=(c,v)=>isDate(v)?cell(c,serial(v),5):cell(c,v,4);
-   row(cell(1,SER(x,i),4)+cell(2,x.m,4)+(/^\d+$/.test(x.no)?cell(3,+x.no,4):cell(3,x.no,4))+(/^\d+$/.test(x.yr)?cell(4,+x.yr,4):cell(4,x.yr,4))+cell(5,x.pl,4)+cell(6,x.df,4)+dd(7,x.prev)+cell(8,x.dec,4));
+   row(cell(1,SER(x,i),4)+cell(2,x.m,4)+(/^\d+$/.test(x.no)?cell(3,+x.no,4):cell(3,x.no,4))+(/^\d+$/.test(x.yr)?cell(4,+x.yr,4):cell(4,x.yr,4))+cell(5,x.pl,4)+cell(6,x.df,4)+dd(7,x.prev)+cell(8,x.dec,4)+(MHc?cell(9,x.__mh||'',4):''));
   }
   if(i<Object.keys(by).length-1)for(let g=0;g<3;g++){sd+=`<row r="${r}"/>`;r++}
  });
- const cols=[8,7,14,12,30,24,18,18].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+ const cols=[8,7,14,12,30,24,18,18].concat(MHc?[40]:[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${sd}</sheetData><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
  const bd='<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>';
  const al='<alignment horizontal="center" vertical="center"/>';
@@ -4107,7 +4108,8 @@ function xlsxPart(by){
 }
 function docxBody(by){
  const mm=v=>Math.round(v*56.7);
- const W=[8,8,18,13,42,36,22,20].map(mm);
+ const MHc=Object.values(by).some(a=>(a||[]).some(x=>x&&x.__mh!=null)),HDx=MHc?HD.concat(['رقم المحال']):HD;
+ const W=(MHc?[8,8,16,12,34,28,18,16,40]:[8,8,18,13,42,36,22,20]).map(mm);
  const grid='<w:tblGrid>'+W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')+'</w:tblGrid>';
  const run=(t,sz)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:b/><w:bCs/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
  const para=(t,sz)=>`<w:p><w:pPr><w:bidi/><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${run(t,sz)}</w:p>`;
@@ -4117,9 +4119,9 @@ function docxBody(by){
  let body=`<w:p><w:pPr><w:bidi/><w:spacing w:before="0" w:after="120"/><w:jc w:val="center"/></w:pPr>${run(titleTxt(),32)}</w:p>`;
  Object.keys(by).forEach((k,i)=>{
   let t='<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:jc w:val="center"/><w:bidiVisual/><w:tblLayout w:type="fixed"/></w:tblPr>'+grid;
-  t+=tr(420,tc(W.reduce((a,b)=>a+b,0),secTitle(k),28,'FFE699',8));
-  t+=tr(380,HD.map((h,j)=>tc(W[j],h,18,'9DC3E6')).join(''),true);
-  for(const [i,x] of (by[k]||[]).entries())t+=tr(380,[String(SER(x,i)),String(x.m),x.no,x.yr,x.pl,x.df,x.prev,x.dec].map((v,j)=>tc(W[j],v,18)).join(''));
+  t+=tr(420,tc(W.reduce((a,b)=>a+b,0),secTitle(k),28,'FFE699',W.length));
+  t+=tr(380,HDx.map((h,j)=>tc(W[j],h,18,'9DC3E6')).join(''),true);
+  for(const [i,x] of (by[k]||[]).entries())t+=tr(380,[String(SER(x,i)),String(x.m),x.no,x.yr,x.pl,x.df,x.prev,x.dec].concat(MHc?[x.__mh||'']:[]).map((v,j)=>tc(W[j],v,18)).join(''));
   body+=t+'</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>'+'<w:p/>';
  });
  return body;
@@ -4164,7 +4166,8 @@ const fname=ext=>{const ds=((window.__result&&window.__result.sessions)||[]).map
 /* «المحال فقط» متعلّم عليها ← Excel و Word بيطلعوا دعاوى المحال بس */
 function expSes(){const S=window.__result.sessions;let M=null;try{M=document.body.classList.contains('mhonly')&&window.MHX&&window.MHX.map}catch(e){}if(!M)return S;
  const k=r=>String(toEn(r.no)).replace(/\D/g,'')+'/'+String(toEn(r.yr)).replace(/\D/g,'');
- const o=S.map(x=>{const by={};for(const q in (x.by||{})){const a=(x.by[q]||[]).filter(r=>M.has(k(r)));if(a.length)by[q]=a}return Object.assign({},x,{by})}).filter(x=>Object.keys(x.by).length);
+ const mt=r=>{const x=M.get(k(r));return x?'محالة من '+x.src+' — رقم '+toAr(x.on)+' لسنة '+toAr(x.oy)+(x.d?' — ورود '+toAr(x.d):''):''};
+ const o=S.map(x=>{const by={};for(const q in (x.by||{})){const a=(x.by[q]||[]).filter(r=>M.has(k(r))).map(r=>Object.assign(Object.create(Object.getPrototypeOf(r)),r,{__mh:mt(r)}));if(a.length)by[q]=a}return Object.assign({},x,{by,__mh:1})}).filter(x=>Object.keys(x.by).length);
  if(!o.length)throw new Error('مافيش دعاوى محال في الرول ده');return o}
 const fnX=e=>{const n=fname(e);try{if(document.body.classList.contains('mhonly')&&window.MHX&&window.MHX.map)return n.replace(/(\.[a-z]+)$/i,'_محال$1')}catch(_){}return n};
 $('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(expSes()),fnX('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
@@ -4218,15 +4221,21 @@ const MHX={map:null,
   this.apply()},
  apply(){
   const sc=document.getElementById('scaler');if(!sc)return;
-  sc.querySelectorAll('.mhn').forEach(e=>e.remove());sc.querySelectorAll('tr.nomh').forEach(e=>e.classList.remove('nomh'));
+  sc.querySelectorAll('.mhn,.mhc,col.mhcol').forEach(e=>e.remove());sc.querySelectorAll('tr.nomh').forEach(e=>e.classList.remove('nomh'));
+  sc.querySelectorAll('td.sec[data-cs0]').forEach(e=>{e.colSpan=+e.dataset.cs0;delete e.dataset.cs0});
   {const L=document.getElementById('mhOnlyL');if(L)L.hidden=!this.map}
   if(!this.map){document.body.classList.remove('mhonly');return}
   let nm=0;
+  /* «المحال فقط»: بيانات المحال في عمود لوحده «رقم المحال» (مكان الجلسة القادمة) والجلسة السابقة تفضل زي ما هي */
+  const col=document.body.classList.contains('mhonly');
+  if(col)sc.querySelectorAll('table.s2').forEach(t=>{const ac=t.querySelector('col.actc');if(ac){const c=document.createElement('col');c.className='mhcol';c.style.width='15%';ac.before(c)}
+   const s0=t.querySelector('td.sec');if(s0){s0.dataset.cs0=s0.colSpan;s0.colSpan=s0.colSpan+1}
+   t.querySelectorAll('tr').forEach(tr=>{const a=tr.querySelector(':scope>.actc');if(!a)return;const c=document.createElement(a.tagName==='TH'?'th':'td');c.className='mhc';if(c.tagName==='TH')c.textContent='رقم المحال';a.before(c)})});
   /* أي دعوى في الرول (أي قسم، أي ملاحظة) لو موجودة في المحال يظهر رقمها القديم */
   sc.querySelectorAll('td.ed[data-f="no"]').forEach(tdn=>{
    const row=rowOf(tdn);if(!row)return;
    const x=this.map.get(String(toEn(row.no)).replace(/\D/g,'')+'/'+String(toEn(row.yr)).replace(/\D/g,''));if(!x){if(tdn.parentNode)tdn.parentNode.classList.add('nomh');return}nm++;
-   const tr=tdn.parentNode,td=(tr&&tr.querySelector('td.ed[data-f="prev"]'))||tdn;
+   const tr=tdn.parentNode,td=(col&&tr&&tr.querySelector(':scope>td.mhc'))||(tr&&tr.querySelector('td.ed[data-f="prev"]'))||tdn;
    const d=document.createElement('div');d.className='mhn';
    /* كل جزء في سطر لوحده — ورقم الدعوى المحالة سطر كامل مايتقسمش */
    const ln=(t,st)=>{const e=document.createElement('div');e.textContent=t;if(st)e.style.cssText=st;d.appendChild(e)};
@@ -4236,7 +4245,7 @@ const MHX={map:null,
 };
 /* فلتر «المحال فقط»: بيخفي دعاوى الرول اللي مش في المحال (في العرض والطباعة) */
 {const cb=document.getElementById('mhOnly');if(cb){try{cb.checked=localStorage.getItem('mhOnly')==='1'}catch(e){}document.body.classList.toggle('mhonly',cb.checked);
- cb.onchange=()=>{document.body.classList.toggle('mhonly',cb.checked);try{localStorage.setItem('mhOnly',cb.checked?'1':'0')}catch(e){}}}}
+ cb.onchange=()=>{document.body.classList.toggle('mhonly',cb.checked);try{localStorage.setItem('mhOnly',cb.checked?'1':'0')}catch(e){}MHX.apply()}}}
 {const sc=document.getElementById('scaler');if(sc)new MutationObserver(()=>{clearTimeout(MHX._t);MHX._t=setTimeout(()=>MHX.apply(),30)}).observe(sc,{childList:true})}
 window.MHX=MHX;MHX.load();
 window.addEventListener('message',e=>{if(e.data==='xm-refresh')MHX.load()});
