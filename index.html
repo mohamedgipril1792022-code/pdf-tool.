@@ -195,7 +195,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٣ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٩٩</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٣ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٠٠</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -431,7 +431,7 @@ function sch(){if(!q){q=1;setTimeout(upd,60)}}
 d.addEventListener('input',sch);d.addEventListener('change',sch);d.addEventListener('click',sch);upd();setTimeout(upd,400)})();<@@/script>
   <div class="actions">
    <button id="go" type="button">اعمل الصفحة</button>
-   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button></div>
+   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button><button id="pdfb" type="button" class="sec">📄 PDF</button></div>
   </div>
   <p id="msg" class="hint"></p>
 <style>#cs{display:flex;flex-direction:column;gap:6px}#csr{overflow-x:auto}#csr table{border-collapse:collapse;width:100%;font-size:.88rem}#csr th,#csr td{border:1px solid var(--line);padding:4px 6px;text-align:center}#csr th{background:var(--head)}
@@ -1018,6 +1018,7 @@ function exportDocxMulti(res){
 const fname=ext=>{const ds=((window.__result&&window.__result.sessions)||[]).map(s=>dFile(s.date||'')).filter(Boolean);
  return 'مفوضين_'+(ds.length>1?'جلسات_'+ds.join('_و_'):'جلسة_'+(ds[0]||'مفلترة'))+'.'+ext};
 $('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(window.__result.sessions),fname('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
+ $('pdfb').addEventListener('click',()=>{if(!window.__result)return;const t0=document.title,done=()=>{document.title=t0;window.removeEventListener('afterprint',done)};document.title=fname('pdf').replace(/\.pdf$/,'');window.addEventListener('afterprint',done);window.print()});
 $('wd').addEventListener('click',()=>{try{save(exportDocxMulti(window.__result.sessions),fname('docx'))}catch(e){console.error(e);say('تعذر عمل ملف Word: '+e.message,'err')}});
 
 // ===== البحث العام: حفظ الرول في المخزن المشترك =====
@@ -1269,7 +1270,7 @@ d.addEventListener('input',sch);d.addEventListener('change',sch);d.addEventListe
   <div class="row"><input id="sdate" type="hidden"></div>
   <div class="actions">
    <button id="go" type="button">اعمل الصفحة</button>
-   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button></div>
+   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button><button id="pdfb" type="button" class="sec">📄 PDF</button></div>
   </div>
   <p id="msg" class="hint"></p>
 <style>#cs{display:flex;flex-direction:column;gap:6px}#csr{overflow-x:auto}#csr table{border-collapse:collapse;width:100%;font-size:.88rem}#csr th,#csr td{border:1px solid var(--line);padding:4px 6px;text-align:center}#csr th{background:var(--head)}
@@ -1906,6 +1907,7 @@ function exportDocxMulti(res){
 const fname=ext=>{const ds=((window.__result&&window.__result.sessions)||[]).map(s=>dFile(s.date||'')).filter(Boolean);
  return 'مرافعة_'+(ds.length>1?'جلسات_'+ds.join('_و_'):'جلسة_'+(ds[0]||'مفلترة'))+'.'+ext};
 $('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(window.__result.sessions),fname('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
+ $('pdfb').addEventListener('click',()=>{if(!window.__result)return;const t0=document.title,done=()=>{document.title=t0;window.removeEventListener('afterprint',done)};document.title=fname('pdf').replace(/\.pdf$/,'');window.addEventListener('afterprint',done);window.print()});
 $('wd').addEventListener('click',()=>{try{save(exportDocxMulti(window.__result.sessions),fname('docx'))}catch(e){console.error(e);say('تعذر عمل ملف Word: '+e.message,'err')}});
 
 // ===== البحث العام: حفظ الرول في المخزن المشترك =====
@@ -2189,7 +2191,7 @@ d.addEventListener('input',sch);d.addEventListener('change',sch);d.addEventListe
    </div></details>
   <div class="actions">
    <button id="go" type="button">اعمل الصفحة</button>
-   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button></div>
+   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><button id="prt" type="button" class="sec">🖨 طباعة</button><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button><button id="pdfb" type="button" class="sec">📄 PDF</button></div>
   </div>
   <p id="msg" class="hint"></p>
 <style>#cs{display:flex;flex-direction:column;gap:6px}#csr{overflow-x:auto}#csr table{border-collapse:collapse;width:100%;font-size:.88rem}#csr th,#csr td{border:1px solid var(--line);padding:4px 6px;text-align:center}#csr th{background:var(--head)}
@@ -2864,6 +2866,7 @@ function exportDocxMulti(res){
 const fname=ext=>{const ds=((window.__result&&window.__result.sessions)||[]).map(s=>dFile(s.date||'')).filter(Boolean);
  return 'احكام_'+(ds.length>1?'جلسات_'+ds.join('_و_'):'جلسة_'+(ds[0]||'مفلترة'))+'.'+ext};
 $('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(window.__result.sessions),fname('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
+ $('pdfb').addEventListener('click',()=>{if(!window.__result)return;const t0=document.title,done=()=>{document.title=t0;window.removeEventListener('afterprint',done)};document.title=fname('pdf').replace(/\.pdf$/,'');window.addEventListener('afterprint',done);window.print()});
 $('wd').addEventListener('click',()=>{try{save(exportDocxMulti(window.__result.sessions),fname('docx'))}catch(e){console.error(e);say('تعذر عمل ملف Word: '+e.message,'err')}});
 
 // ===== البحث العام: حفظ الرول في المخزن المشترك =====
@@ -4526,8 +4529,8 @@ d.addEventListener('input',sch);d.addEventListener('change',sch);d.addEventListe
     <div id="clsSum"></div>
    </div></details>
   <div class="actions">
-   <button id="go" type="button">تطبيق</button>
-   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><style>#prtw [hidden]{display:none!important}</style><div id="prtw" style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch"><button id="prt" type="button" class="sec">🖨 طباعة ▾</button><div id="prtm" hidden style="display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><button type="button" class="sec" data-p="all">طباعة الكل</button><button type="button" id="sesT" class="sec">طباعة الجلسات ◂</button><div id="sesbar" class="actions" hidden></div></div></div><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button></div>
+   <button id="go" type="button" hidden style="display:none">تطبيق</button>
+   <div id="exp" class="actions" hidden><button id="big" type="button" class="sec">⤢ توسيع</button><style>#prtw [hidden]{display:none!important}</style><div id="prtw" style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch"><button id="prt" type="button" class="sec">🖨 طباعة ▾</button><div id="prtm" hidden style="display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)"><button type="button" class="sec" data-p="all">طباعة الكل</button><button type="button" id="sesT" class="sec">طباعة الجلسات ◂</button><div id="sesbar" class="actions" hidden></div></div></div><button id="xl" type="button" class="sec">📊 Excel</button><button id="wd" type="button" class="sec">📝 Word</button><button id="pdfb" type="button" class="sec">📄 PDF</button></div>
   </div>
   
   <p id="msg" class="hint"></p>
@@ -4543,6 +4546,7 @@ html,body{overflow-x:clip}
 #stabs button.on,#ctabs button.on{background:var(--acc);color:#fff}
 #stabs button i,#ctabs button i{font-style:normal;opacity:.8;font-weight:600;margin-inline-start:5px;font-size:.85em}
 @media screen{.sheet2.xh,.sheet2 .xh{display:none!important}}
+@media print{body.pdfsel .sheet2.xh,body.pdfsel .sheet2 .xh{display:none!important}}
 </style>
 <div id="view"><div id="scaler"></div></div>
 </div>
@@ -5476,8 +5480,12 @@ function exportDocxMulti(res){
 }
 const fname=ext=>{const ds=((window.__result&&window.__result.sessions)||[]).map(s=>dFile(s.date||'')).filter(Boolean);
  return 'فلتر_احكام_'+(ds.length>1?'جلسات_'+ds.join('_و_'):'جلسة_'+(ds[0]||'مفلترة'))+'.'+ext};
-$('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(window.__result.sessions),fname('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
-$('wd').addEventListener('click',()=>{try{save(exportDocxMulti(window.__result.sessions),fname('docx'))}catch(e){console.error(e);say('تعذر عمل ملف Word: '+e.message,'err')}});
+ /* ١٩٩: Excel/Word/PDF بيطلّعوا الجلسة المختارة بس */
+ function selSes(){const S=window.__result.sessions;try{const sel=TABSEL.sel||[];if(sel.length){const o=S.filter(x=>sel.indexOf(x.date||'')>-1);if(o.length)return o}}catch(e){}return S}
+ const fnS=e=>{const ds=selSes().map(s=>dFile(s.date||'')).filter(Boolean);return fname(e).replace(/جلس(?:ة|ات)_.*(?=\.[a-z]+$)/,ds.length>1?'جلسات_'+ds.join('_و_'):'جلسة_'+(ds[0]||'مفلترة'))};
+ $('pdfb').addEventListener('click',()=>{if(!window.__result)return;const t0=document.title,done=()=>{document.title=t0;document.body.classList.remove('pdfsel');window.removeEventListener('afterprint',done)};document.title=fnS('pdf').replace(/\.pdf$/,'');clearOne();document.body.classList.add('pdfsel');window.addEventListener('afterprint',done);window.print()});
+$('xl').addEventListener('click',()=>{try{save(exportXlsxMulti(selSes()),fnS('xlsx'))}catch(e){console.error(e);say('تعذر عمل ملف Excel: '+e.message,'err')}});
+$('wd').addEventListener('click',()=>{try{save(exportDocxMulti(selSes()),fnS('docx'))}catch(e){console.error(e);say('تعذر عمل ملف Word: '+e.message,'err')}});
 
 // ===== البحث العام: حفظ الرول في المخزن المشترك =====
 const GSK='xa',GSF=true;let _gsSig={};
