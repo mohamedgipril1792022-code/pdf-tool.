@@ -195,7 +195,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٨٨</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٨ نوفمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ١٨٩</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -3147,6 +3147,39 @@ body.mhonly #scaler tr.nomh{display:none!important}
 #mhOnlyL{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin:4px 2px;padding:6px 12px;border:1.5px solid var(--acc);border-radius:999px;color:var(--acc);cursor:pointer;user-select:none}
 #mhOnlyL input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 </style>
+<style>
+/* ترتيب شاشة رول إكسيل: الملف مطوي، بحث + المحال في سطر، الأزرار مضغوطة، «الإجراء للكل» مطوي */
+#fbox>summary .fn{font-weight:600;font-size:.85rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+#fbox .cfgb,#bulkbox .cfgb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
+#srow{display:flex;gap:8px;align-items:center}#srow #q{flex:1;min-width:0}#srow label[for=q]{display:none}
+#srow #mhOnlyL{margin:0;flex:none}
+.panel{gap:10px!important;padding:12px!important}
+.panel .actions{gap:6px!important}
+#go{min-height:40px}
+#go{padding:6px 14px!important;min-height:38px!important;flex:none}
+.panel .actions:has(#go){flex-wrap:nowrap!important;align-items:center}
+#exp{flex-wrap:nowrap!important;gap:4px!important;margin:0!important;overflow-x:auto}
+#exp button{padding:6px 8px!important;min-height:38px!important;font-size:.85rem;white-space:nowrap;flex:none}
+#stk:empty,#stk:not(:has(:not([hidden]))){display:none}
+#bulkbox #bulk{border:0!important;padding:0!important}
+#revbar{padding:4px 12px!important;font-size:.9rem;margin-bottom:6px!important}
+</style>
+<script>(function(){function go(){var $=function(i){return document.getElementById(i)};var P=document.querySelector('.panel');if(!P||$('fbox'))return;
+ var f=$('files');if(!f)return;var box=f.parentNode;
+ var d=document.createElement('details');d.id='fbox';d.className='cfg noprint';d.innerHTML='<summary><span>📂 ملف الرول</span><span class="fn" id="fsum"></span></summary><div class="cfgb"></div>';
+ box.parentNode.insertBefore(d,box);while(box.firstChild)d.lastChild.appendChild(box.firstChild);box.remove();
+ /* بحث + «المحال فقط» في سطر واحد */
+ var q=$('q');if(q){var r=document.createElement('div');r.id='srow';var qb=q.parentNode;qb.parentNode.insertBefore(r,qb);while(qb.firstChild)r.appendChild(qb.firstChild);qb.remove();var m=$('mhOnlyL');if(m)r.appendChild(m)}
+ var bg=$('big');if(bg){bg.textContent='⤢';bg.title='توسيع';bg.setAttribute('aria-label','توسيع')}
+ /* «الإجراء للكل» مطوي */
+ var b=$('bulk');if(b){var bd=document.createElement('details');bd.id='bulkbox';bd.className='cfg noprint';bd.innerHTML='<summary><span>⚡ إجراء للكل</span></summary><div class="cfgb"></div>';b.parentNode.insertBefore(bd,b);bd.lastChild.appendChild(b);
+  var sb=function(){bd.hidden=b.hidden};sb();new MutationObserver(sb).observe(b,{attributes:true,attributeFilter:['hidden']})}
+ /* ملخص الملف */
+ var L=$('flist');var up=function(){var n=L?L.children.length:0,t=L&&L.children[0]?(L.children[0].textContent||'').replace(/[×✕]/g,'').replace(/\s+/g,' ').trim():'';var c=(($('msg')||{}).textContent||'').match(/[\d٠-٩]+\s*دعوى/);
+  $('fsum').textContent=n?(n>1?n+' ملفات':t.replace(/\.xlsx?m?$/i,'').slice(0,28))+(c?' · '+c[0]:''):'— ارفع ملف الرول';if(!n)d.open=true};
+ up();if(L)new MutationObserver(function(){up();if(L.children.length)d.open=false}).observe(L,{childList:true});var ms=$('msg');if(ms)new MutationObserver(up).observe(ms,{childList:true,characterData:true,subtree:true});
+ if(L&&L.children.length)d.open=false}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();<@@/script>
 <label id="mhOnlyL" class="noprint" hidden><input type="checkbox" id="mhOnly"> المحال فقط <span id="mhCnt" style="font-weight:600;opacity:.8"></span></label>
 <div id="view"><div id="scaler"></div></div>
 </div>
