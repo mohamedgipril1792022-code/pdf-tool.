@@ -195,7 +195,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٣ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٠١</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٧ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٠٢</b><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -6658,7 +6658,7 @@ const AR='٠١٢٣٤٥٦٧٨٩';
 const toAr=s=>String(s==null?'':s).replace(/\d/g,d=>AR[d]);
 const toEn=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const IK='nk1:items',HK='nk1:head',AK='nk1:arch',PER=20;
+const IK='nk1:items',HK='nk1:head',AK='nk1:arch',DK='nk1:del',PER=20;
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 let items=[],ARCH=[],VIEW=-1;
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
@@ -6710,9 +6710,9 @@ function fit(){
 window.addEventListener('resize',fit);
 window.addEventListener('beforeprint',()=>{$('scaler').style.marginRight='0';$('scaler').style.transform='none';$('view').style.height='auto'});
 window.addEventListener('afterprint',fit);
-$('scaler').addEventListener('input',e=>{const i=e.target.closest('input.reg');if(!i||VIEW>=0)return;const it=items.find(z=>z.id===i.dataset.id);if(it){it.reg=toEn(i.value);save()}});
+$('scaler').addEventListener('input',e=>{const i=e.target.closest('input.reg');if(!i||VIEW>=0)return;const a=jget(IK,[]),it=Array.isArray(a)&&a.find(z=>z.id===i.dataset.id);if(it){it.reg=toEn(i.value);jset(IK,a);items=a}});
 $('scaler').addEventListener('change',e=>{const i=e.target.closest('input.reg');if(i&&VIEW<0)i.value=toAr(toEn(i.value))});
-$('scaler').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b||VIEW>=0)return;items=items.filter(z=>z.id!==b.dataset.del);save();draw()});
+$('scaler').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b||VIEW>=0)return;load();items=items.filter(z=>z.id!==b.dataset.del);save();const dl=jget(DK,[]);if(!dl.includes(b.dataset.del)){dl.push(b.dataset.del);jset(DK,dl)}draw()});
 $('prt').addEventListener('click',()=>{if(!curSet().items.length){say('الكشف فاضي.','');return}window.print()});
 // ===== الأرشيف =====
 const archLabel=a=>((a.head&&a.head.h_mo)?toAr(a.head.h_mo):'كشف')+' — '+toAr(a.items.length)+' مذكرة — اتأرشف '+dsp(a.at);
@@ -6728,7 +6728,7 @@ $('archL').addEventListener('click',e=>{
 });
 $('vbx').addEventListener('click',()=>{VIEW=-1;draw()});
 $('fresh').addEventListener('click',()=>{
- if(!items.length){say('الكشف فاضي أصلًا.','');return}
+ load();if(!items.length){say('الكشف فاضي أصلًا.','');return}
  if(!confirm('هيتحفظ الكشف الحالي ('+items.length+' مذكرة) في الأرشيف وتبدأ كشف جديد فاضي. متأكد؟'))return;
  const t=new Date();
  ARCH.unshift({at:t.getDate()+'/'+(t.getMonth()+1)+'/'+t.getFullYear(),head:Object.assign({},H),items:items.slice()});
@@ -6737,7 +6737,7 @@ $('fresh').addEventListener('click',()=>{
 $('add').addEventListener('click',()=>{
  const no=prompt('رقم الدعوى؟');if(!no)return;const yr=prompt('السنة القضائية؟')||'';
  const pl=prompt('المدعي؟')||'',df=prompt('المدعي عليه؟')||'',dt=prompt('تاريخ الجلسة؟ (مثال 3/11/2026)')||'';
- items.push({id:'m|'+Date.now(),no:toEn(no).trim(),yr:toEn(yr).trim(),pl,df,date:normD(dt),act:'مذكرة',reg:''});save();VIEW=-1;draw();
+ load();items.push({id:'m|'+Date.now(),no:toEn(no).trim(),yr:toEn(yr).trim(),pl,df,date:normD(dt),act:'مذكرة',reg:''});save();VIEW=-1;draw();
 });
 function normD(s){s=toEn(s||'').trim();let m=s.match(/^(\d{4})\s*[\/\-_.]\s*(\d{1,2})\s*[\/\-_.]\s*(\d{1,2})$/);if(m)return (+m[3])+'/'+(+m[2])+'/'+m[1];m=s.match(/^(\d{1,2})\s*[\/\-_.]\s*(\d{1,2})\s*[\/\-_.]\s*(\d{4})$/);return m?(+m[1])+'/'+(+m[2])+'/'+m[3]:s}
 // ===== تصدير Excel / Word =====
@@ -6844,11 +6844,23 @@ function drawStat(){
  $('stb').innerHTML=`<table class="st"><tr><th colspan="2">الإجراءات على الدعاوى (فلتر المرافعة)</th></tr>${ACTS.map(a=>tr(a,cnt[a])).join('')}${tr('إجمالي الدعاوى اللي ليها إجراء',totalA)}<tr><th colspan="2">كشف النسخ</th></tr>${tr('مذكرات في الكشف الحالي',nowN)}${tr('مذكرات في الكشوف المؤرشفة',arN)}<tr><th colspan="2">الأحكام (آخر جلسات اتفتحت في فلتر/تاب الأحكام)</th></tr>${tr('أحكام ضد',ag)}${tr('أحكام صالح',ok)}${tr('أحكام غير معروفة',un)}${tr('عدد الجلسات',ss)}</table>`;
 }
 $('stm').addEventListener('change',drawStat);
-function refresh(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('reg'))return;load();draw()}
+function refresh(){load();heal();const a=document.activeElement;if(a&&a.classList&&a.classList.contains('reg')){PEND=1;return}draw()}
+let PEND=0;document.addEventListener('focusout',e=>{if(PEND&&e.target.classList&&e.target.classList.contains('reg')){PEND=0;setTimeout(draw,0)}});
+// يرجّع أي مذكرة متسجّلة في المرافعة ومش موجودة في الكشف (اتمسحت بالغلط)
+function heal(){try{
+ const A=jget('act_xm',{}),S=jget('skp_xm',{}),del=new Set(jget(DK,[])),have=new Set(items.map(z=>z.id));
+ ARCH.forEach(x=>(x.items||[]).forEach(z=>have.add(z.id)));
+ const lastA=ARCH.reduce((m,x)=>{const d=dm(x.at);return d?Math.max(m,d.y*10000+d.m*100+d.d):m},0);
+ const nm={};try{(jget('xm1:files',[])||[]).forEach(f=>(f.rows||[]).forEach(r=>{nm[[r[1],r[2]].join('|')]={pl:r[3]||'',df:r[4]||''}}))}catch(_){}
+ let n=0;for(const k in A){const v=A[k];if(!(v==='مذكرة'||v==='مذكرة + حافظة')||S[k]||have.has(k)||del.has(k))continue;
+  const [d,no,yr]=k.split('|'),x=dm(d);if(!x||x.y*10000+x.m*100+x.d<lastA)continue;const q=nm[no+'|'+yr]||{};
+  items.push({id:k,no,yr,pl:q.pl||'',df:q.df||'',date:d,act:v});n++}
+ if(n){items.sort((a,b)=>{const x=dm(a.date),y=dm(b.date),ka=x?x.y*1e4+x.m*100+x.d:0,kb=y?y.y*1e4+y.m*100+y.d:0;return ka-kb});save()}
+ return n}catch(e){console.error(e);return 0}}
 window.addEventListener('storage',e=>{if(e.key===IK||e.key===AK||e.key==='act_xm'||e.key==='cls1:hist'||e.key===null)refresh()});
 window.addEventListener('message',e=>{if(e.data==='nk-refresh')refresh()});
 window.addEventListener('focus',refresh);
-load();draw();
+load();heal();draw();
 })();
 <@@/script>
 </body>
