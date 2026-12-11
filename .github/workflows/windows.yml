@@ -1,0 +1,27 @@
+# بيبني برنامج ويندوز (ملف تسطيب exe) وينزّله في Releases — كل ما الكود يتحدّث
+name: برنامج ويندوز
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['index.html', 'lens.html', 'upd.js', 'version.json', 'desktop/**', '.github/workflows/windows.yml']
+permissions:
+  contents: write
+concurrency:
+  group: windows-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node prepare-web.js
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
