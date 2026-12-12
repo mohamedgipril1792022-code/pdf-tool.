@@ -1,4 +1,4 @@
-const fs=require('fs');
+const fs=require('fs');process.chdir(__dirname);
 const src=process.argv[2]||require('path').join(__dirname,'..');
 const j=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/\uFFFD/g,'\\ufffd');
 let w=fs.readFileSync('wrapper.html','utf8');
