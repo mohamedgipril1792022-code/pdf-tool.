@@ -695,6 +695,17 @@ async function withW(fn){
   try{return await fn(w)}finally{S.free.push(w);const q=S.waiters.shift();if(q)q()}
 }
 async function killPool(){if(S.pool){for(const w of S.pool){try{await w.terminate()}catch(e){}}}S.pool=null;S.free=[];S.waiters=[]}
+/* ===== ذاكرة القراءات المشتركة (نسخة ١٩٠): كل صفحة اتقرت بأي قارئ (ويندوز/جوجل/العادي) تتحفظ ببصمة ملفها ورقمها،
+   ولا تُقرأ تاني أبدًا — والحفظ مشترك بين البرامج كلها عن طريق قارئ ويندوز على اللابتوب (مجلد cache) ===== */
+async function rcFH(f){if(f._sh!==undefined)return f._sh;try{const d=await crypto.subtle.digest('SHA-256',f.buf);f._sh=[...new Uint8Array(d)].slice(0,20).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){f._sh=null}return f._sh}
+async function rcKey(p){try{for(const o of S.doc.parts)if(p>o.off&&p<=o.off+o.f.n){const h=await rcFH(o.f);return h?h+'-p'+(p-o.off):null}}catch(e){}return null}
+async function rcGet(p){const k=await rcKey(p);if(!k)return null;let v=null;
+  try{v=await DB.get('rc:'+k)}catch(e){}
+  if(!(v&&typeof v.text==='string')){v=null;try{if(WO.ok||await winPing()){const r=await fetch(WO.url+'/cache/'+k,{cache:'no-store',signal:AbortSignal.timeout(4000)});if(r.ok){const j=await r.json();if(j&&typeof j.text==='string'){v=j;try{DB.set('rc:'+k,v)}catch(e){}}}}}catch(e){}}
+  return v}
+async function rcPut(p,v){try{if(!v||typeof v.text!=='string'||!v.text.trim())return;v=JSON.parse(JSON.stringify(v));const k=await rcKey(p);if(!k)return;
+  try{await DB.set('rc:'+k,v)}catch(e){}
+  if(WO.ok)await fetch(WO.url+'/cache/'+k,{method:'PUT',body:new Blob([JSON.stringify(v)]),headers:{'Content-Type':'application/octet-stream'}})}catch(e){}}
 async function runRead(pages,fresh){
   if(!pages.length||S.busy)return;
   pages=pages.filter(p=>!(S.raw[p]&&S.raw[p].gg)); /* الصفحة اللي قُرأت بجوجل مش بتتقرأ تاني */
@@ -702,9 +713,14 @@ async function runRead(pages,fresh){
   S.busy=true;S.stop=false;$('go').disabled=true;$('stop').hidden=false;$('bar').hidden=false;
   if(fresh){for(const k in S.raw)if(!(S.raw[k]&&S.raw[k].gg))delete S.raw[k];$('pages').innerHTML=''}$('out').hidden=false;if(fresh)try{liveStart(pages)}catch(e){}
   const W=+$('qual').value;let done=0;
+  /* الصفحات اللي اتقرت قبل كده (في أي برنامج وبأي قارئ) تتعرض من الحفظ من غير قراءة */
+  const q=[];try{for(const p of pages){const cv=S.stop?null:await rcGet(p);if(cv){S.raw[p]=cv;done++}else q.push(p)}
+    if(done){try{for(const p of pages)if(S.raw[p]){await stitchOne(p-1);await stitchOne(p)}}catch(e){}$('bar').firstChild.style.width=Math.round(done/pages.length*100)+'%';render();try{liveTick()}catch(e){}}}
+  catch(e){q.length=0;for(const p of pages)if(!S.raw[p])q.push(p)}
+  const nHit=done;
   try{
-    const wn=await useWin();if(!wn)await getWorker();
-    const q=pages.slice(),N=wn?1:Math.max(1,S.pool?S.pool.length:1);let act=0;
+    const wn=q.length?await useWin():false;if(q.length&&!wn)await getWorker();
+    const N=wn?1:Math.max(1,S.pool?S.pool.length:1);let act=0;
     const lane=async()=>{
       while(q.length&&!S.stop){
         const p=q.shift();act++;
@@ -712,7 +728,7 @@ async function runRead(pages,fresh){
         try{
           const pg=await S.doc.getPage(p);
           const r=await readSmart(k=>pageCanvas(pg,Math.min(W>=3000?5000:3200,W*k)),'3',fr=>regionCanvas(pg,fr,1));
-          S.raw[p]=packRes(r);
+          S.raw[p]=packRes(r);rcPut(p,S.raw[p]);
           try{if(!S.stop){await stitchOne(p-1);await stitchOne(p)}}catch(e){}
         }finally{act--}
         done++;$('bar').firstChild.style.width=Math.round(done/pages.length*100)+'%';render();try{liveTick()}catch(e){}
@@ -720,7 +736,7 @@ async function runRead(pages,fresh){
     };
     await Promise.all(Array.from({length:N},lane));
     if(!S.stop){try{const k=await stitchApps();if(k)save()}catch(e){}}
-    $('status').textContent=S.stop?'توقفت القراءة — تمت قراءة '+done+' صفحة.':'خلصت '+done+' صفحة. راجع الأرقام والأسماء قبل الاعتماد.';
+    $('status').textContent=(S.stop?'توقفت القراءة — تمت قراءة '+done+' صفحة.':'خلصت '+done+' صفحة. راجع الأرقام والأسماء قبل الاعتماد.')+(nHit?' ('+nHit+' منها اتعرضت من القراءات المحفوظة من غير قراءة جديدة)':'');
   }catch(e){
     $('status').textContent='حدث خطأ: '+(e.message||e)+' — تأكد من الاتصال بالإنترنت وأعد المحاولة.';
     await killPool();
@@ -1354,7 +1370,7 @@ async function gPage(p,btn){
       const v=((w.boundingBox&&w.boundingBox.vertices)||[]).map(z=>({x:z.x||0,y:z.y||0}));if(!v.length)continue;const xs=v.map(z=>z.x),ys=v.map(z=>z.y);
       words.push({text:(w.symbols||[]).map(y=>y.text||'').join(''),confidence:Math.round((w.confidence||.95)*100),bbox:{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}})}
     const r={data:{text:txt,words,lines:[],confidence:95},_pg:true};try{r._nums=numScan(c,r)}catch(e){r._nums=[]}
-    c.width=c.height=0;S.raw[p]=packRes(r);S.raw[p].gg=1;GV.pg++;render(true);try{save()}catch(e){}
+    c.width=c.height=0;S.raw[p]=packRes(r);S.raw[p].gg=1;rcPut(p,S.raw[p]);GV.pg++;render(true);try{save()}catch(e){}
     gSt(GT.ok(GV.pg,GV.n));btn.textContent='✓';
   }catch(e){if(String(e&&e.message)===GT.empty)gSt('— '+GT.empty);else gErr(e);btn.textContent=o}
   btn.disabled=false;setTimeout(()=>{btn.textContent=o},1500);
@@ -4530,5 +4546,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٨٩</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٠ · ١٢-١٢-٢٠٢٦</div></body>
 </html>
