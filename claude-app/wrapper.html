@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pdf tools</title>
+<meta name="claude:search" content="برنامج pdf tools للكمبيوتر: رول PDF ورول إكسيل والبحث العام والنسخ ولينس وطباعة الرول والنسخة الاحتياطية. بيتسطب كبرنامج على ويندوز، وبياناته بتتحفظ في ملف على الجهاز.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+/* VOICE: أداة شغل لمحامي؛ كلام قليل وواضح، والبرنامج نفسه هو الأساس
+   IDEA: غلاف رفيع حوالين برنامج pdf tools، بنفس لونه الكحلي والدهبي
+   PICTURE: البرنامج بيملا الشباك، وفوقه شريط كحلي رفيع فيه نسخة الكمبيوتر
+   COLOUR and TYPE: كحلي البرنامج #12263F، دهبي #C9A24B، ورق فاتح #f4f1ea؛ خط Segoe UI / Tahoma
+   LAYOUT: شريط فوق، والباقي كله للبرنامج؛ شاشة البداية كارت واحد في النص */
+:root{color-scheme:light;--bg:#f4f1ea;--card:#fff;--ink:#1f2a33;--mut:#5f6b75;--acc:#12263F;--gold:#C9A24B;--line:#ddd6c8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;min-height:40px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#e6eaf0;color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--acc);color:#fff;padding:3px 12px;min-height:34px;border-bottom:2px solid var(--gold)}
+#bar b{font-size:14px}
+#bar .ver{background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:1px 10px;min-height:0;font-size:12px;font-weight:400}
+#prog{font-size:12px;color:#cdd6e2;flex:1 1 120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acts{display:flex;gap:6px}
+#acts button{background:rgba(255,255,255,.12);color:#fff;min-height:26px;padding:1px 10px;font-size:12px;font-weight:400}
+#vers{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;font-size:14px;color:var(--mut)}
+#fr{flex:1;width:100%;border:0;background:#fff}
+#start{flex:1;overflow:auto;padding:clamp(20px,5vw,56px) max(4vw,16px)}
+.card{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{margin:0 0 8px;font-size:22px;color:var(--acc)}
+.card p{margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:14px;color:var(--mut)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+#toasts{position:fixed;inset-inline-start:14px;bottom:14px;display:grid;gap:8px;z-index:20;max-width:min(460px,calc(100vw - 28px))}
+.toast{background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast .row{margin-top:6px;gap:6px}
+.toast button{min-height:30px;padding:3px 10px;font-size:13px;background:rgba(255,255,255,.16)}
+#dlg{position:fixed;inset:0;background:rgba(18,38,63,.45);display:grid;place-items:center;z-index:30;padding:16px}
+#dlg .box{background:#fff;border-radius:14px;padding:20px;width:min(480px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#dlg .msg{white-space:pre-wrap;margin:0 0 12px;max-height:50vh;overflow:auto}
+#dlg input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>pdf tools</b>
+  <button class="ver" id="ver" type="button" title="تاريخ الإصدار">نسخة الكمبيوتر ١</button>
+  <span id="prog"></span>
+  <div id="acts" hidden>
+    <button type="button" id="upd" title="يدوّر على نسخة أحدث من البرنامج على الموقع">↻ نسخة أحدث؟</button>
+    <button type="button" id="where" title="يفتح المجلد اللي فيه ملف بياناتك">📁 مكان البيانات</button>
+  </div>
+</div>
+<div id="vers" hidden>نسخة الكمبيوتر ١ — اتعملت ١١ ديسمبر ٢٠٢٦: أول نسخة من pdf tools كبرنامج على الكمبيوتر. بياناتك بتتحفظ في ملف على الجهاز (مع نسخة يومية لآخر ١٤ يوم)، والإكسل والورد والنسخ الاحتياطية بيتحفظوا في التنزيلات، والطباعة بتفتح في المتصفح بشباك الطباعة، وقارئ ويندوز وتليجرام وجوجل شغالين. ولما تنزل نسخة جديدة من البرنامج على الموقع، بيقولك وتفتحها بضغطة.</div>
+<main id="start"><div class="card" id="panel"><p><span class="spin"></span>جاري التجهيز...</p></div></main>
+<iframe id="fr" hidden title="برنامج pdf tools"></iframe>
+<div id="toasts" aria-live="polite"></div>
+<div id="dlg" hidden><div class="box" role="dialog" aria-modal="true"><p class="msg" id="dlgM"></p><input id="dlgI" hidden><div class="row" id="dlgB"></div></div></div>
+<img id="ico" hidden alt="" src="data:image/png;base64,@@ICON@@">
+<script type="application/json" id="srcIndex">@@SRCINDEX@@</script>
+<script type="application/json" id="srcLens">@@SRCLENS@@</script>
+<script>
+@@ASYNCIFY@@
+@@SHIM@@
+@@MAIN@@
+</script>
+</body>
+</html>
