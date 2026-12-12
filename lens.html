@@ -6,6 +6,8 @@
    لو القارئ مش شغال (أو على الموبايل) البرنامج يشتغل عادي من المتصفح، واللي اتغيّر يتبعت أول ما القارئ يرجع. */
 (function (APP) {
   if (window.__LAP) return;
+  // نسخة pdf tools اللي جوه Claude بتحفظ بياناتها في ملف على الجهاز بطريقتها — مش محتاجة ده
+  try { if (window.top !== window && window.top.__PT) return; } catch (e) {}
   var L = window.__LAP = { app: APP, ok: false, pend: 0, err: 0 };
   var B = 'http://127.0.0.1:8765/kv/' + encodeURIComponent(APP) + '/';
   var ls; try { ls = window.localStorage; } catch (e) { return; }
@@ -49,14 +51,11 @@
     fetch(B + 'ls?clear=1', { method: 'DELETE' }).catch(function () {});
     return r;
   };
-  // الاسترجاع عند الفتح (متزامن عشان البرنامج يلاقي بياناته من أول سطر)
-  (function restore() {
-    var x = new XMLHttpRequest(), all = null;
-    try { x.open('GET', u('ls') + '?all=1', false); x.send(); if (x.status === 200) all = JSON.parse(x.responseText); } catch (e) { all = null; }
-    if (!all) return;
+  // الاسترجاع عند الفتح: متزامن لو ينفع (عشان البرنامج يلاقي بياناته من أول سطر)، وإلا بعد الفتح ونعيد التحميل مرة
+  function apply(all) {
     L.ok = true;
-    var d = dirty(), first = Object.keys(all).length === 0, k;
-    for (k in all) { if (d['ls|' + k]) continue; if (oGet.call(ls, k) !== all[k]) { try { oSet.call(ls, k, all[k]); } catch (e) {} } }
+    var d = dirty(), first = Object.keys(all).length === 0, k, ch = 0;
+    for (k in all) { if (d['ls|' + k]) continue; if (oGet.call(ls, k) !== all[k]) { try { oSet.call(ls, k, all[k]); ch++; } catch (e) {} } }
     var K = rd(EK + 'ls', {}), gone = [], nk = {};
     for (var i = 0; i < ls.length; i++) {
       k = ls.key(i); if (isMeta(k)) continue;
@@ -64,10 +63,20 @@
       if (first || !(k in all) || d['ls|' + k] === 1) lsPut(k);
       nk[k] = 1;
     }
-    gone.forEach(function (g) { try { oRem.call(ls, g); } catch (e) {} });
+    gone.forEach(function (g) { try { oRem.call(ls, g); ch++; } catch (e) {} });
     for (k in all) nk[k] = 1;
     wr(EK + 'ls', nk);
     for (var id in d) if (d[id] === 'del' && id.indexOf('ls|') === 0) send(id, 'ls', id.slice(3), null, true);
+    return ch;
+  }
+  (function restore() {
+    var all = null;
+    try { var x = new XMLHttpRequest(); x.open('GET', u('ls') + '?all=1', false); x.send(); if (x.status === 200) all = JSON.parse(x.responseText); } catch (e) { all = null; }
+    if (all) { apply(all); return; }
+    fetch(u('ls') + '?all=1', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }).then(function (a) {
+      var ch = apply(a), ss = null; try { ss = window.sessionStorage; } catch (e) {}
+      if (ch && ss && !ss.getItem('__lapR')) { ss.setItem('__lapR', '1'); setTimeout(function () { location.reload(); }, 300); }
+    }).catch(function () {});
   })();
 
   /* ---------- IndexedDB ---------- */
