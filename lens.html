@@ -1,6 +1,235 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* ذاكرة البرنامج على اللاب (نسخة ١ · ١٢-١٢-٢٠٢٦): كل ما يحفظه البرنامج (localStorage و IndexedDB)
+   يتكتب كمان في مجلد data جوه «pdf tools helper» عن طريق قارئ ويندوز، ولما البرنامج يفتح بياخد منه.
+   لو القارئ مش شغال (أو على الموبايل) البرنامج يشتغل عادي من المتصفح، واللي اتغيّر يتبعت أول ما القارئ يرجع. */
+(function (APP) {
+  if (window.__LAP) return;
+  var L = window.__LAP = { app: APP, ok: false, pend: 0, err: 0 };
+  var B = 'http://127.0.0.1:8765/kv/' + encodeURIComponent(APP) + '/';
+  var ls; try { ls = window.localStorage; } catch (e) { return; }
+  if (!ls) return;
+  var SP = Storage.prototype, oSet = SP.setItem, oRem = SP.removeItem, oClr = SP.clear, oGet = SP.getItem;
+  var DK = '__lapDirty', EK = '__lapE:';
+  function isMeta(k) { return k === DK || String(k).indexOf(EK) === 0; }
+  function rd(k, d) { try { var v = oGet.call(ls, k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function wr(k, v) { try { oSet.call(ls, k, JSON.stringify(v)); } catch (e) {} }
+  function dirty() { return rd(DK, {}); }
+  function mark(id, v) { var d = dirty(); if (v == null) delete d[id]; else d[id] = v; wr(DK, d); }
+  function u(ns, k) { return B + encodeURIComponent(ns) + (k == null ? '' : '?k=' + encodeURIComponent(k)); }
+
+  /* ---------- الإرسال للاب (مع إعادة المحاولة) ---------- */
+  var timers = {};
+  function send(id, ns, k, getBody, del, onOk) {
+    mark(id, del ? 'del' : 1);
+    clearTimeout(timers[id]);
+    timers[id] = setTimeout(function () {
+      delete timers[id];
+      L.pend++;
+      Promise.resolve(del ? null : getBody()).then(function (body) {
+        return fetch(u(ns, k), { method: del ? 'DELETE' : 'PUT', body: del ? undefined : body, headers: del ? {} : { 'Content-Type': 'application/octet-stream' } });
+      }).then(function (r) { if (!r.ok) throw Error(r.status); L.ok = true; mark(id, null); return del ? null : r.json().catch(function () { return null; }); })
+        .then(function (j) { if (onOk && j && j.e) onOk(j.e); })
+        .catch(function () { L.err++; })
+        .then(function () { L.pend--; });
+    }, 250);
+  }
+
+  /* ---------- localStorage ---------- */
+  function lsK(k, on) { var K = rd(EK + 'ls', {}); if (on) { if (K[k]) return; K[k] = 1; } else { if (!K[k]) return; delete K[k]; } wr(EK + 'ls', K); }
+  function lsPut(k) { if (isMeta(k)) return; send('ls|' + k, 'ls', k, function () { var v = oGet.call(ls, k); return v == null ? '' : v; }, false, function () { lsK(k, 1); }); }
+  SP.setItem = function (k, v) { var r = oSet.apply(this, arguments); if (this === ls) lsPut(String(k)); return r; };
+  SP.removeItem = function (k) { var r = oRem.apply(this, arguments); if (this === ls && !isMeta(k)) { lsK(String(k), 0); send('ls|' + k, 'ls', String(k), null, true); } return r; };
+  SP.clear = function () {
+    if (this !== ls) return oClr.apply(this, arguments);
+    var keep = {}; for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (isMeta(k)) keep[k] = oGet.call(ls, k); }
+    var r = oClr.apply(this, arguments);
+    for (var k2 in keep) oSet.call(ls, k2, keep[k2]);
+    fetch(B + 'ls?clear=1', { method: 'DELETE' }).catch(function () {});
+    return r;
+  };
+  // الاسترجاع عند الفتح (متزامن عشان البرنامج يلاقي بياناته من أول سطر)
+  (function restore() {
+    var x = new XMLHttpRequest(), all = null;
+    try { x.open('GET', u('ls') + '?all=1', false); x.send(); if (x.status === 200) all = JSON.parse(x.responseText); } catch (e) { all = null; }
+    if (!all) return;
+    L.ok = true;
+    var d = dirty(), first = Object.keys(all).length === 0, k;
+    for (k in all) { if (d['ls|' + k]) continue; if (oGet.call(ls, k) !== all[k]) { try { oSet.call(ls, k, all[k]); } catch (e) {} } }
+    var K = rd(EK + 'ls', {}), gone = [], nk = {};
+    for (var i = 0; i < ls.length; i++) {
+      k = ls.key(i); if (isMeta(k)) continue;
+      if (!first && !(k in all) && K[k] && !d['ls|' + k]) { gone.push(k); continue; } // اتمسح من نسخة تانية
+      if (first || !(k in all) || d['ls|' + k] === 1) lsPut(k);
+      nk[k] = 1;
+    }
+    gone.forEach(function (g) { try { oRem.call(ls, g); } catch (e) {} });
+    for (k in all) nk[k] = 1;
+    wr(EK + 'ls', nk);
+    for (var id in d) if (d[id] === 'del' && id.indexOf('ls|') === 0) send(id, 'ls', id.slice(3), null, true);
+  })();
+
+  /* ---------- IndexedDB ---------- */
+  if (!window.indexedDB || !window.IDBObjectStore) return;
+  function b64(u8) { var s = '', C = 0x8000; for (var i = 0; i < u8.length; i += C) s += String.fromCharCode.apply(null, u8.subarray(i, i + C)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); return u8; }
+  // تحويل أي قيمة (فيها ملفات وصور) لنص، والعكس
+  function enc(v, P) {
+    if (v === null || typeof v !== 'object') return v;
+    if (v instanceof ArrayBuffer) return { $ab: b64(new Uint8Array(v)) };
+    if (ArrayBuffer.isView(v)) return { $ta: v.constructor.name, d: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+    if (v instanceof Date) return { $dt: v.getTime() };
+    if (typeof Blob !== 'undefined' && v instanceof Blob) {
+      var o = { $blob: null, type: v.type, name: v.name, lm: v.lastModified };
+      P.push(v.arrayBuffer().then(function (ab) { o.$blob = b64(new Uint8Array(ab)); }));
+      return o;
+    }
+    if (Array.isArray(v)) return v.map(function (x) { return enc(x, P); });
+    if (v instanceof Map) return { $map: Array.from(v.entries()).map(function (e) { return [enc(e[0], P), enc(e[1], P)]; }) };
+    if (v instanceof Set) return { $set: Array.from(v).map(function (x) { return enc(x, P); }) };
+    var r = {}; for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) r[k] = enc(v[k], P); return r;
+  }
+  function serialize(v) { var P = [], o = enc(v, P); return Promise.all(P).then(function () { return JSON.stringify(o); }); }
+  function dec(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(dec);
+    if ('$ab' in v) return unb64(v.$ab).buffer;
+    if ('$ta' in v) { var u8 = unb64(v.d), T = window[v.$ta] || Uint8Array; return new T(u8.buffer, 0, u8.byteLength / (T.BYTES_PER_ELEMENT || 1)); }
+    if ('$dt' in v) return new Date(v.$dt);
+    if ('$blob' in v) { var bl = new Blob([unb64(v.$blob || '')], { type: v.type || '' }); if (v.name != null && typeof File !== 'undefined') try { return new File([bl], v.name, { type: v.type || '', lastModified: v.lm }); } catch (e) {} return bl; }
+    if ('$map' in v) return new Map(v.$map.map(function (e) { return [dec(e[0]), dec(e[1])]; }));
+    if ('$set' in v) return new Set(v.$set.map(dec));
+    var r = {}; for (var k in v) r[k] = dec(v[k]); return r;
+  }
+  function kstr(key) { return JSON.stringify(enc(key, [])); }
+  var OS = IDBObjectStore.prototype, oPut = OS.put, oAdd = OS.add, oDel = OS.delete, oSClr = OS.clear;
+  var quiet = 0; // لما بنسترجع من اللاب ما نرجعش نبعت تاني
+  function nsOf(store) { return 'idb:' + store.transaction.db.name + ':' + store.name; }
+  function setE(ns, ks, e) { var E = rd(EK + ns, {}); E[ks] = e; wr(EK + ns, E); }
+  function putIdb(ns, ks, getBody) { send('idb|' + ns + '|' + ks, ns, ks, getBody, false, function (e) { setE(ns, ks, e); }); }
+  function wrapW(orig) {
+    return function (value, key) {
+      var req = orig.apply(this, arguments);
+      if (quiet) return req;
+      var store = this, ns = nsOf(store), ser;
+      try { ser = serialize(value); } catch (e) { return req; }
+      req.addEventListener('success', function () {
+        var ks = kstr(req.result);
+        var E = rd(EK + ns, {}); if (!(ks in E)) { E[ks] = ''; wr(EK + ns, E); }
+        putIdb(ns, ks, function () { return ser; });
+      });
+      return req;
+    };
+  }
+  OS.put = wrapW(oPut); OS.add = wrapW(oAdd);
+  OS.delete = function (key) {
+    var req = oDel.apply(this, arguments);
+    if (quiet) return req;
+    var ns = nsOf(this);
+    if (window.IDBKeyRange && key instanceof IDBKeyRange) { var st = this; req.addEventListener('success', function () { fullPush(st.transaction.db, st.name); }); return req; }
+    var ks = kstr(key);
+    req.addEventListener('success', function () { send('idb|' + ns + '|' + ks, ns, ks, null, true); var E = rd(EK + ns, {}); delete E[ks]; wr(EK + ns, E); });
+    return req;
+  };
+  OS.clear = function () {
+    var req = oSClr.apply(this, arguments);
+    if (quiet) return req;
+    var ns = nsOf(this);
+    req.addEventListener('success', function () { fetch(u(ns) + '?clear=1', { method: 'DELETE' }).catch(function () {}); wr(EK + ns, {}); });
+    return req;
+  };
+  var CP = window.IDBCursor && IDBCursor.prototype;
+  if (CP) {
+    var oCU = CP.update, oCD = CP['delete'];
+    var cstore = function (c) { var s = c.source; return s && s.objectStore ? s.objectStore : s; };
+    CP.update = function (value) {
+      var req = oCU.apply(this, arguments); if (quiet) return req;
+      var st = cstore(this), ns = nsOf(st), ks = kstr(this.primaryKey), ser;
+      try { ser = serialize(value); } catch (e) { return req; }
+      req.addEventListener('success', function () { putIdb(ns, ks, function () { return ser; }); });
+      return req;
+    };
+    CP['delete'] = function () {
+      var req = oCD.apply(this, arguments); if (quiet) return req;
+      var st = cstore(this), ns = nsOf(st), ks = kstr(this.primaryKey);
+      req.addEventListener('success', function () { send('idb|' + ns + '|' + ks, ns, ks, null, true); var E = rd(EK + ns, {}); delete E[ks]; wr(EK + ns, E); });
+      return req;
+    };
+  }
+  function allLocal(db, name) {
+    return new Promise(function (res) {
+      var out = [];
+      try {
+        var st = db.transaction(name, 'readonly').objectStore(name), c = st.openCursor();
+        c.onsuccess = function () { var cur = c.result; if (!cur) return res(out); out.push([cur.primaryKey, cur.value]); cur.continue(); };
+        c.onerror = function () { res(out); };
+      } catch (e) { res(out); }
+    });
+  }
+  function fullPush(db, name) {
+    var ns = 'idb:' + db.name + ':' + name;
+    allLocal(db, name).then(function (rows) {
+      fetch(u(ns) + '?clear=1', { method: 'DELETE' }).catch(function () {}).then(function () {
+        var E = {};
+        rows.forEach(function (r) { E[kstr(r[0])] = ''; });
+        wr(EK + ns, E);
+        rows.forEach(function (r) { var ks = kstr(r[0]), v = r[1]; putIdb(ns, ks, function () { return serialize(v); }); });
+      });
+    });
+  }
+  function getJ(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }); }
+  function getT(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); }); }
+  // استرجاع مخزن واحد: اللاب هو الأساس، واللي اتعدّل هنا ولسه ما اتبعتش يتبعت
+  function syncStore(db, name) {
+    var ns = 'idb:' + db.name + ':' + name;
+    return getJ(u(ns) + '?list=1').then(function (lap) {
+      L.ok = true;
+      var E = rd(EK + ns, {}), d = dirty(), lapKeys = Object.keys(lap);
+      return allLocal(db, name).then(function (rows) {
+        var local = {}; rows.forEach(function (r) { local[kstr(r[0])] = r[1]; });
+        var need = lapKeys.filter(function (ks) { return !d['idb|' + ns + '|' + ks] && (E[ks] !== lap[ks] || !(ks in local)); });
+        var drop = Object.keys(local).filter(function (ks) { return !(ks in lap) && (ks in E) && E[ks] !== '' && !d['idb|' + ns + '|' + ks]; });
+        var push = Object.keys(local).filter(function (ks) { return (!(ks in lap) && !(ks in E && E[ks] !== '')) || d['idb|' + ns + '|' + ks] === 1; });
+        return Promise.all(need.map(function (ks) { return getT(u(ns, ks)).then(function (t) { return [ks, dec(JSON.parse(t))]; }).catch(function () { return null; }); }))
+          .then(function (got) {
+            got = got.filter(Boolean);
+            return new Promise(function (res) {
+              if (!got.length && !drop.length) return res();
+              var tx; try { tx = db.transaction(name, 'readwrite'); } catch (e) { return res(); }
+              var st = tx.objectStore(name), inl = st.keyPath != null;
+              quiet++;
+              try {
+                got.forEach(function (g) { var key = dec(JSON.parse(g[0])); try { if (inl) oPut.call(st, g[1]); else oPut.call(st, g[1], key); E[g[0]] = lap[g[0]]; } catch (e) {} });
+                drop.forEach(function (ks) { try { oDel.call(st, dec(JSON.parse(ks))); delete E[ks]; } catch (e) {} });
+              } finally { quiet--; }
+              tx.oncomplete = tx.onerror = tx.onabort = function () { res(); };
+            });
+          }).then(function () {
+            lapKeys.forEach(function (ks) { if (!d['idb|' + ns + '|' + ks]) E[ks] = lap[ks]; });
+            wr(EK + ns, E);
+            push.forEach(function (ks) { var v = local[ks]; if (!(ks in E)) E[ks] = ''; putIdb(ns, ks, function () { return serialize(v); }); });
+            wr(EK + ns, E);
+            for (var id in d) if (d[id] === 'del' && id.indexOf('idb|' + ns + '|') === 0) { var ks2 = id.slice(('idb|' + ns + '|').length); send(id, ns, ks2, null, true); }
+          });
+      });
+    }).catch(function () {});
+  }
+  // قبل ما البرنامج يستلم قاعدة البيانات: نكمّلها من اللاب الأول
+  var oOpen = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function () {
+    var req = oOpen.apply(this, arguments), passing = false;
+    req.addEventListener('success', function (ev) {
+      if (passing) return;
+      ev.stopImmediatePropagation();
+      var db = req.result, names = Array.prototype.slice.call(db.objectStoreNames);
+      var t = setTimeout(go, 6000), done = false;
+      function go() { if (done) return; done = true; clearTimeout(t); passing = true; req.dispatchEvent(new Event('success')); passing = false; }
+      Promise.all(names.map(function (n) { return syncStore(db, n); })).then(go, go);
+    });
+    return req;
+  };
+})(/[?&]app=tasgeel/.test(location.search)?'tasgil':'pdftools');</script>
 <script>/* ملف لينس واحد لبرنامجي pdf tools والتسجيل الجنائي — lens.html?app=tasgeel للتسجيل */
 const MODE=new URLSearchParams(location.search).get('app')==='tasgeel'?'t':'p',KIND=MODE==='t'?(new URLSearchParams(location.search).get('kind')==='d'?'d':'j'):'p',NS=MODE==='t'?'tlens:':'lens:',DBN=MODE==='t'?(KIND==='d'?'tasgeel_lens_docs':'tasgeel_lens'):'pdf_lens';/* KIND: j=أحكام (مراجعة ونقل لمذكرات الرأي) · d=عرائض وتقارير (عدسة فقط) — الإعدادات مشتركة والملفات منفصلة */</script>
 
@@ -4546,5 +4775,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٠ · ١٢-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩١ · ١٢-١٢-٢٠٢٦</div></body>
 </html>
