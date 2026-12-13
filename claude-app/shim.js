@@ -6,6 +6,7 @@ function PT_SHIM() {
   try { let w = W.parent; for (let i = 0; i < 12 && w; i++) { if (w.__PT) { H = w.__PT; break; } if (w === w.parent) break; w = w.parent; } } catch (e) {}
   if (!H) return;
   W.__PTS = 1;
+  if (H.appUpdate) W.__ptAppUpdate = H.appUpdate;
 
   // ---------- localStorage: بيتحفظ في ملف على الكمبيوتر ----------
   const api = {

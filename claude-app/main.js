@@ -255,19 +255,33 @@ function runApp(src) {
   $('prog').textContent = 'البرنامج: النسخة ' + AR(RUNV) + (relOf(src.index) ? ' (' + relOf(src.index) + ')' : '');
   CUR = src;
 }
+// بيجيب آخر نسخة من GitHub ويحفظها في مجلد البيانات. بيرجّع {s:'new'|'same', v, idx, lens}
+async function fetchNewer() {
+  const get = async n => { const r = await curl('GET', UPD + n + '?t=' + Date.now(), [], null); if (r.status !== 200) throw new Error('HTTP ' + r.status); return new TextDecoder().decode(r.body); };
+  const idx = await get('index.html');
+  const v = verOf(idx);
+  if (!(v > RUNV) || idx.length < 500000 || !/id=["']tpl-gs["']/.test(idx)) return { s: 'same', v: RUNV };
+  const lens = await get('lens.html');
+  if (lens.length < 100000) throw new Error('lens');
+  const dir = join(DATA, 'البرنامج'); await D.fs.mkdir(dir, { recursive: true });
+  await D.fs.writeFile(join(dir, 'lens.html.new'), lens, 'utf8'); await D.fs.writeFile(join(dir, 'index.html.new'), idx, 'utf8');
+  await D.fs.rename(join(dir, 'lens.html.new'), join(dir, 'lens.html')); await D.fs.rename(join(dir, 'index.html.new'), join(dir, 'index.html'));
+  return { s: 'new', v, idx, lens };
+}
 async function checkUpdate(manual) {
   try {
-    const get = async n => { const r = await curl('GET', UPD + n + '?t=' + Date.now(), [], null); if (r.status !== 200) throw new Error('HTTP ' + r.status); return new TextDecoder().decode(r.body); };
-    const idx = await get('index.html');
-    const v = verOf(idx);
-    if (!(v > RUNV) || idx.length < 500000 || !/id=["']tpl-gs["']/.test(idx)) { if (manual) toast('✓ ده آخر نسخة (النسخة ' + AR(RUNV) + ').'); return; }
-    const lens = await get('lens.html');
-    if (lens.length < 100000) throw new Error('lens');
-    const dir = join(DATA, 'البرنامج'); await D.fs.mkdir(dir, { recursive: true });
-    await D.fs.writeFile(join(dir, 'lens.html.new'), lens, 'utf8'); await D.fs.writeFile(join(dir, 'index.html.new'), idx, 'utf8');
-    await D.fs.rename(join(dir, 'lens.html.new'), join(dir, 'lens.html')); await D.fs.rename(join(dir, 'index.html.new'), join(dir, 'index.html'));
-    toast('⬇ نزلت نسخة جديدة من البرنامج: النسخة ' + AR(v) + (relOf(idx) ? ' (' + relOf(idx) + ')' : '') + '.', [['افتحها دلوقتي', async () => { await LS.flush(); runApp({ index: idx, lens }); }]], 0);
+    const r = await fetchNewer();
+    if (r.s !== 'new') { if (manual) toast('✓ ده آخر نسخة (النسخة ' + AR(RUNV) + ').'); return; }
+    toast('⬇ نزلت نسخة جديدة من البرنامج: النسخة ' + AR(r.v) + (relOf(r.idx) ? ' (' + relOf(r.idx) + ')' : '') + '.', [['افتحها دلوقتي', async () => { await LS.flush(); runApp({ index: r.idx, lens: r.lens }); }]], 0);
   } catch (e) { if (manual) toast('✗ ماقدرتش أدوّر على نسخة جديدة دلوقتي (محتاج نت): ' + (e.message || e)); }
+}
+// زرار الأسهم اللي جنب رقم النسخة جوه البرنامج: يدوّر ولو فيه أحدث يفتحها على طول
+async function appUpdate() {
+  try {
+    const r = await fetchNewer();
+    if (r.s !== 'new') return { s: 'same' };
+    return { s: 'new', v: r.v, go: () => { LS.flush().then(() => runApp({ index: r.idx, lens: r.lens }), () => runApp({ index: r.idx, lens: r.lens })); } };
+  } catch (e) { return { s: 'err', m: 'محتاج نت' + (e && e.message ? ' (' + e.message + ')' : '') }; }
 }
 
 window.__PT = {
@@ -277,7 +291,7 @@ window.__PT = {
   openUrl: u => { if (!/^https:\/\//i.test(u)) return; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); },
   viaCurl, curl, get fs() { return D.fs; }, get sep() { return SEP; }, join,
   del: async (p, rec) => { try { await D.shell.trashItem(p); } catch (e) { await D.fs.rm(p, { recursive: !!rec, force: true }); } },
-  pickFolder, pickFiles, pickSave
+  pickFolder, pickFiles, pickSave, appUpdate
 };
 
 // ---------- شاشات البداية ----------
