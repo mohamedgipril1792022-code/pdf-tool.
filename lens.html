@@ -360,12 +360,14 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     <button class="pri" id="go" disabled>اقرأ الصفحات المختارة</button>
     <button id="stop" hidden>إيقاف</button>
     <label class="chk"><input type="checkbox" id="autoRd" checked> تلقائي</label>
+    <label class="chk" id="ppickl" title="لكل صفحة: ارسم على الجزء اللي عايزه، أو اختار الصفحة كلها، أو تخطاها"><input type="checkbox" id="ppick" checked> ✂️ في كل صفحة أحدد أقرا منها إيه</label>
   </div>
   <p class="hint">دبل كليك على أي صفحة (أو زر 🔍) لتحديد فقرة جواها وقراءتها فورًا.</p>
   <div id="grid"></div>
   <details id="lset" class="lset"><summary>⚙️ إعدادات القراءة</summary>
   <div class="row">
-    <label class="chk">الدقة
+    <label class="chk" id="presl">طريقة القراءة <select id="preset"><option value="fast">⚡ سريع</option><option value="norm">عادي (الافتراضي)</option><option value="acc">🎯 دقيق (أبطأ)</option><option value="custom" hidden>مخصص</option></select></label>
+    <label class="chk" id="quall">الدقة
       <select id="qual"><option value="1800">عادية (أسرع)</option><option value="2400" selected>عالية — الافتراضي</option><option value="3000">عالية جدًا (للخط الصغير)</option><option value="3600">أقصى دقة (الأبطأ)</option></select>
     </label>
     
@@ -380,7 +382,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     
     
     
-    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><label class="chk" id="gautol"><input type="checkbox" id="gauto"> في التسجيل الجنائي: صفحات أرقام القضايا تتقرأ بجوجل تلقائيًا (لو المفتاح متسجّل) <span class="hint">— الأرقام العربية-الهندية (٠-٩) مش بتتقرأ صح بالتسراكت، فسطور أرقام القضايا بتتقرأ بجوجل؛ والصفحة الواحدة بتتقرأ بجوجل مرة واحدة بس</span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة للصفحة. ولا تُرسَل الصفحة إلا لو فيها أرقام قضايا أو قراءتها ضعيفة، ومرة واحدة فقط لكل حكم: النتيجة تُحفظ مع الحكم ولا تُقرأ تاني بعد الإغلاق.</span></div>
+    <label class="chk"><input type="checkbox" id="win" checked> قارئ ويندوز المحلي <span id="winst" class="hint"></span></label><label class="chk"><input type="checkbox" id="gon"> قارئ جوجل للأرقام والسطور المهمة <span id="gst" class="hint"></span></label><label class="chk" id="gautol"><input type="checkbox" id="gauto"> في التسجيل الجنائي: صفحات أرقام القضايا تتقرأ بجوجل تلقائيًا (لو المفتاح متسجّل) <span class="hint">— الأرقام العربية-الهندية (٠-٩) مش بتتقرأ صح بالتسراكت، فسطور أرقام القضايا بتتقرأ بجوجل؛ والصفحة الواحدة بتتقرأ بجوجل مرة واحدة بس</span></label><div class="row" id="gbox" style="gap:8px;width:100%" hidden><input id="gkey" type="password" autocomplete="off" dir="ltr" placeholder="مفتاح Google Cloud Vision (API key)" style="flex:1;min-width:180px"><button type="button" id="gtest">اختبار المفتاح</button><span class="hint" style="width:100%" id="gsend">يُرسَل إلى جوجل فقط: سطور الأرقام، ومن «قبول الدعوى شكلًا» إلى «وكيل»، والقضايا والتصرف النهائي، وفي تقرير المفوض طلبات المدعي وما انتهى إليه — صورة واحدة للصفحة. ولا تُرسَل الصفحة إلا لو فيها أرقام قضايا أو قراءتها ضعيفة، ومرة واحدة فقط لكل حكم: النتيجة تُحفظ مع الحكم ولا تُقرأ تاني بعد الإغلاق.</span></div><div class="row" id="gqBox" style="gap:8px;width:100%;align-items:center" hidden><span id="gq" class="hint" style="font-weight:700"></span><label class="chk">الحد الأقصى في الشهر <input id="gcap" type="number" min="0" step="50" inputmode="numeric" style="width:90px" dir="ltr"> صورة</label></div>
     <div style="margin:6px 0"><button id="winck" type="button" class="s">🩺 فحص القارئ</button><div id="winckr" style="margin-top:6px;line-height:1.9"></div></div>
     <details class="lset" id="wini"><summary>📥 تثبيت قارئ ويندوز على جهاز آخر</summary>
       <ol class="hint" style="margin:6px 0;padding-inline-start:22px;line-height:1.9"><li>اضغط الزر أدناه لنسخ أمر التثبيت.</li><li>على ذلك الجهاز: كليك يمين على زر ابدأ ← «Terminal (Admin)» أو «Windows PowerShell (Admin)».</li><li>الصق (Ctrl+V) ثم Enter وانتظر حتى تظهر «تم التثبيت بنجاح».</li><li>في Edge: اسمح بـ «Local network» للموقع، ثم أعد فتح البرنامج.</li></ol>
@@ -390,17 +392,17 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
   </div>
   
   <details class="lset" id="ladv"><summary>🔧 خيارات متقدمة (لا حاجة لتغييرها)</summary><div class="row">
-    <label class="chk">مراجعة السطور الضعيفة <select id="so"><option value="off">بدون (الأسرع — الافتراضي)</option><option value="auto">خفيفة (٤ سطور)</option><option value="full">كاملة (أدق وأبطأ)</option></select></label>
+    <label class="chk" id="sol">مراجعة السطور الضعيفة <select id="so"><option value="off">بدون (الأسرع — الافتراضي)</option><option value="auto">خفيفة (٤ سطور)</option><option value="full">كاملة (أدق وأبطأ)</option></select></label>
     <label class="chk"><input type="checkbox" id="crp" checked> قصّ الصفحة على النص وضبط الحجم تلقائياً (أسرع)</label>
     <label class="chk"><input type="checkbox" id="tplOn" checked> تصحيح الفقرات المتكررة بتصحيحاتي السابقة</label>
-    <label class="chk"><input type="checkbox" id="trm"> القراءة من «قبول الطعن شكلًا» إلى «وكيل المدعي» فقط</label>
-    <div class="row" style="gap:8px"><input id="trmS" placeholder="البداية (فارغ = تلقائي: قبول … شكلًا)" style="flex:1;min-width:150px"><input id="trmE" placeholder="النهاية (فارغ = تلقائي: وكيل المدعي)" style="flex:1;min-width:150px"></div>
+    <label class="chk" id="trml"><input type="checkbox" id="trm"> القراءة من «قبول الطعن شكلًا» إلى «وكيل المدعي» فقط</label>
+    <div class="row" id="trmr" style="gap:8px"><input id="trmS" placeholder="البداية (فارغ = تلقائي: قبول … شكلًا)" style="flex:1;min-width:150px"><input id="trmE" placeholder="النهاية (فارغ = تلقائي: وكيل المدعي)" style="flex:1;min-width:150px"></div>
     <label class="chk"><input type="checkbox" id="rep" checked> حذف الترويسة والتذييل المتكررين</label>
     <label class="chk"><input type="checkbox" id="cf" checked> إزالة الأختام الملوّنة</label>
     <label class="chk"><input type="checkbox" id="ds" checked> تقويم الميل</label>
     <label class="chk"><input type="checkbox" id="auto" checked> إعادة تلقائية للصفحات الضعيفة</label>
     <label class="chk"><input type="checkbox" id="wcmp"> مع قارئ ويندوز: اقرأ بالقارئ التاني كمان واختار الأدق لكل سطر (أدق للورق المشكّل — أبطأ شوية)</label>
-    <label class="chk">النموذج <select id="mdl"><option value="ara">عربي (الافتراضي)</option><option value="ara+eng">عربي + إنجليزي</option><option value="fast">عربي سريع</option></select></label>
+    <label class="chk" id="mdll">النموذج <select id="mdl"><option value="ara">عربي (الافتراضي)</option><option value="ara+eng">عربي + إنجليزي</option><option value="fast">عربي سريع</option></select></label>
   </div></details>
   </details>
   <div class="row"><span id="cnt" class="hint"></span></div>
@@ -411,6 +413,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 <section id="out" hidden>
   <div class="panel row" style="margin-top:0">
     <button class="pri" id="cpAll">نسخ الكل</button>
+    <button id="cpClean" hidden title="من غير عناوين الصفحات وأرقام الصفحات والسطور المتكررة في كل صفحة">🧹 نسخ نضيف</button>
     <button id="toOp">⚖️ مراجعة القضايا والتصرف ثم النقل لمذكرات الرأي</button>
     <input id="jdt" inputmode="numeric" placeholder="تاريخ الحكم لكل الدفعة: 31/8/2026" style="flex:1;min-width:190px">
     <button id="txt">تنزيل TXT</button>
@@ -419,6 +422,16 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
   <div id="xbs" hidden></div>
   <div id="pages"></div>
 </section>
+<details class="panel" id="hist" hidden><summary style="cursor:pointer;font-weight:700">🔎 البحث في القراءات القديمة</summary>
+  <div class="row" style="margin-top:8px"><input id="hq" type="search" placeholder="اكتب رقم القضية أو اسم أو كلمة…" style="flex:1;min-width:180px"><span id="hn" class="hint"></span></div>
+  <div id="hres"></div>
+</details>
+<style>#hres .hi{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:var(--card)}#hres .hh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute)}#hres .hs{margin:6px 0;line-height:1.8;white-space:pre-wrap}#hres mark{background:#ffe08a;color:#000;border-radius:3px}
+.res .shw{font-size:13px}.res.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.res.side>*{grid-column:1/-1}.res.side>textarea{grid-column:1;grid-row:2;min-height:60vh}.res.side>.pimg{grid-column:2;grid-row:2;max-height:80vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.res .pimg img{width:100%;display:block}
+@media(max-width:760px){.res.side{display:block}.res.side>.pimg{max-height:55vh;margin-bottom:6px}}
+.res .chips button{background:#fff3cd;color:#6b4200;border:1px solid #e0b252}
+#vg{background:#C9A24B;color:#12263F;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}#vg b{flex:1;min-width:200px}#vg .vgb{display:flex;gap:6px;flex-wrap:wrap}#vg button{font:inherit;font-weight:700}
+#view.guide #vprev,#view.guide #vnext,#view.guide #vcp{display:none}#view.guide #vlist>.res{display:none}#vgl .vgp{margin:6px 0;padding:8px}#vgl .vgp div{white-space:pre-wrap;font-size:14px;line-height:1.8;max-height:28vh;overflow:auto}</style>
 <style>#fjList details{margin:6px 0}#fjList summary{cursor:pointer;font-weight:700;padding:6px 4px}#fjList .fjg{margin-inline-start:14px}#fjList .fji{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:var(--card)}#fjList .fji p{margin:4px 0 6px;line-height:1.7;white-space:pre-wrap}#fjList .fji b{font-size:13px;color:var(--mute)}</style><details class="panel" id="fjBox"><summary style="cursor:pointer;font-weight:700">📋 جمل ثابتة</summary>
   <div class="row" style="margin-top:10px"><span class="hint">مكان تاريخ الجلسة متساب فاضي — اكتبه بإيدك بعد اللصق.</span><span class="hint" id="fjSt"></span></div>
   <div id="fjList" style="margin-top:6px"></div>
@@ -441,6 +454,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 </details>
 </main>
 <div id="view" hidden>
+  <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
   <div class="vtop"><b id="vt"></b>
     <button id="vprev">السابقة</button><button id="vnext">التالية</button>
     <select id="vz" aria-label="تكبير"><option value="fit">ملاءمة الصفحة</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select>
@@ -452,7 +466,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"></script>
+<script id="tessjs" async src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js" onload="window.__tsL=1" onerror="window.__tsL=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const S={doc:null,files:[],sel:new Set(),raw:{},stop:false,busy:false,worker:null};
@@ -493,7 +507,7 @@ async function loadMany(fs){
   const base=(S.doc&&!app&&S.files&&S.files.length)?S.files.slice():[];
   if(app){S.phone=[];$('phWipe').hidden=true}
   S.files=[...base,...add];mkDoc();
-  if(!base.length){S.sel=new Set();S.raw={};S.regs=[];S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
+  if(!base.length){S.sel=new Set();S.raw={};S.regs=[];S.pk={};S.gx=false;S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
   showDoc();await persistFiles();if(!base.length&&!S.pre)await DB.set('state',{});
   S.cached=0;S.hid=bufHash(S.files);
   if(!base.length&&S.hid){try{const hc=await DB.get('res:'+S.hid);
@@ -514,12 +528,12 @@ async function delFile(i){
   const raw={};for(const k in S.raw){const np=mp(+k);if(np)raw[np]=S.raw[k]}
   const sel=[...S.sel].map(mp).filter(Boolean),rc={};for(const k in S.rc){const np=mp(+k);if(np)rc[np]=S.rc[k]}
   const lab={},regs=[];S.regs.forEach(r=>{const np=mp(r.p);if(!np)return;const nl=np+' — منطقة '+r.n;lab[r.label]=nl;regs.push({p:np,n:r.n,fr:r.fr,label:nl})});
-  const cards2=[];cards.forEach(c=>{if(c.pg==='vlist'){if(lab[c.p])cards2.push({...c,p:lab[c.p]})}else{const np=mp(+c.p);if(np)cards2.push({...c,p:String(np)})}});
+  const cards2=[];cards.forEach(c=>{if(c.pg==='vlist'||/منطقة/.test(c.p)){if(lab[c.p])cards2.push({...c,p:lab[c.p]})}else{const np=mp(+c.p);if(np)cards2.push({...c,p:String(np)})}});
   try{closeV()}catch(e){}
   S.files.splice(i,1);mkDoc();
   $('pages').innerHTML='';$('vlist').innerHTML=VH;
   const st={sel,raw,rc,sc:S.sc,regs,cards:cards2,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
-  S.sel=new Set();S.raw={};S.regs=[];S.rc={};
+  S.sel=new Set();S.raw={};S.regs=[];S.pk={};S.gx=false;S.rc={};
   showDoc();await persistFiles();await DB.set('state',st);
   restore(st);if(!Object.keys(S.raw).length&&!cards2.length)$('out').hidden=true;
   upd();$('status').textContent='حُذف «'+f.name+'» — بقي '+S.files.length+' ملف';
@@ -920,6 +934,7 @@ async function getWorker(){
   const key=$('mdl').value;
   if(S.pool&&S.wkey===key)return S.pool;
   if(S.pool){for(const w of S.pool){try{await w.terminate()}catch(e){}}S.pool=null}
+  if(typeof Tesseract==='undefined'&&!window.__tsL){$('status').textContent='تحميل مكتبة القراءة…';await new Promise(r=>{const t=setInterval(()=>{if(window.__tsL||typeof Tesseract!=='undefined'){clearInterval(t);r()}},150);setTimeout(()=>{clearInterval(t);r()},25000)})}
   if(typeof Tesseract==='undefined')throw new Error('تعذّر تحميل مكتبة القراءة — تأكد من الاتصال بالإنترنت.');
   $('status').textContent='تحميل ملف اللغة (أول مرة فقط)…';
   const first=await mkWorker(key),pool=[first],n=poolSize();
@@ -957,16 +972,18 @@ async function runRead(pages,fresh){
   catch(e){q.length=0;for(const p of pages)if(!S.raw[p])q.push(p)}
   const nHit=done;
   try{
-    const wn=q.length?await useWin():false;if(q.length&&!wn)await getWorker();
-    const N=wn?1:Math.max(1,S.pool?S.pool.length:1);let act=0;
+    const gp=!!(q.length&&gPri());let eng=null;const ensureEng=()=>eng||(eng=(async()=>{const w=await useWin();if(!w)await getWorker();return w})());
+    const wn=(q.length&&!gp)?await ensureEng():false;
+    const N=gp?3:(wn?1:Math.max(1,S.pool?S.pool.length:1));let act=0;
     const lane=async()=>{
       while(q.length&&!S.stop){
         const p=q.shift();act++;
         $('status').textContent='جاري القراءة — خلصت '+done+' من '+pages.length+'…';
         try{
-          const pg=await S.doc.getPage(p);
-          const r=await readSmart(k=>pageCanvas(pg,Math.min(W>=3000?5000:3200,W*k)),'3',fr=>regionCanvas(pg,fr,1));
-          S.raw[p]=packRes(r);rcPut(p,S.raw[p]);
+          const pg=await S.doc.getPage(p);let gd=false;
+          if(gp&&gPri()){try{S.raw[p]=await gFull(p);GV.pg++;gd=true;gSt(GT.ok(GV.pg,GV.n))}catch(e){if(String(e&&e.message)!==GT.empty)gErr(e)}}
+          if(!gd){await ensureEng();const r=await readSmart(k=>pageCanvas(pg,Math.min(W>=3000?5000:3200,W*k)),'3',fr=>regionCanvas(pg,fr,1));S.raw[p]=packRes(r)}
+          rcPut(p,S.raw[p]);
           try{if(!S.stop){await stitchOne(p-1);await stitchOne(p)}}catch(e){}
         }finally{act--}
         done++;$('bar').firstChild.style.width=Math.round(done/pages.length*100)+'%';render();try{liveTick()}catch(e){}
@@ -1294,7 +1311,7 @@ async function stitchApps(){
   for(const p of ps){if(S.stop)break;n+=await stitchOne(p)}
   return n;
 }
-$('go').onclick=()=>runRead([...S.sel].sort((a,b)=>a-b),true);
+$('go').onclick=()=>{const ps=[...S.sel].sort((a,b)=>a-b);if(ppOn()){S.gx=false;gdStart(ps)}else runRead(ps,true)};
 $('stop').onclick=()=>{S.stop=true;S.again=false};
 /* قراءة تلقائية بمجرد تحديد الصفحات (الافتراضي شغال) */
 /* القراءة التلقائية شغالة دايمًا عند الفتح (الإيقاف بيبقى للمرة دي بس) */try{localStorage.removeItem(NS+'autoRd')}catch(e){}
@@ -1331,13 +1348,15 @@ $('winins').onclick=()=>{const st=$('wininsS');let t='';
   p.then(()=>{st.textContent='✓ نُسخ — الصقه في PowerShell (Admin)'},()=>{st.textContent='⚠ تعذّر النسخ تلقائيًا';manual()});};
 $('win').onchange=()=>{try{localStorage.setItem(NS+'win',$('win').checked?'1':'0')}catch(e){}if($('win').checked)winPing(true);else{$('winst').textContent='';winCls()}};
 setTimeout(()=>winPing(true),400);
-const GT={wait:'…جارٍ القراءة',empty:'لم يجد جوجل نصًا في الصفحة',need:'— أدخل المفتاح',testing:'— جارٍ الاختبار…',good:'— المفتاح يعمل ✓',bad:'— المفتاح مرفوض: ',err:'— جوجل غير متاح الآن (قُرئت بقارئ ويندوز): ',ok:(p,n)=>'— ✓ '+p.toLocaleString('ar-EG')+' صفحة · صُحِّح '+n.toLocaleString('ar-EG')+' سطر'};
+const GT={cap:'⛔ وصلت للحد الأقصى لجوجل الشهر ده — القراءة بقت بالقارئ التاني',wait:'…جارٍ القراءة',empty:'لم يجد جوجل نصًا في الصفحة',need:'— أدخل المفتاح',testing:'— جارٍ الاختبار…',good:'— المفتاح يعمل ✓',bad:'— المفتاح مرفوض: ',err:'— جوجل غير متاح الآن (قُرئت بقارئ ويندوز): ',ok:(p,n)=>'— ✓ '+p.toLocaleString('ar-EG')+' صفحة · صُحِّح '+n.toLocaleString('ar-EG')+' سطر'};
 /* ===== قارئ جوجل (Cloud Vision): يصحح سطور الأرقام فقط — تُقص السطور وتُرسل في صورة واحدة لكل صفحة ===== */
 const GV={bad:false,n:0,pg:0};
 function gKey(){try{return(localStorage.getItem(NS+'gkey')||'').trim()}catch(e){return''}}
-function gOn(){const c=$('gon');return !!(c&&c.checked&&!GV.bad&&gKey()&&navigator.onLine!==false)}
+function gOn(){const c=$('gon');return !!(c&&c.checked&&!GV.bad&&gKey()&&navigator.onLine!==false&&gqLeft()>0)}
 /* المفتاح متسجّل والجهاز متصل — شرط اتصال/تكلفة بس (من غير مفتاح مفيش قراءة بجوجل خالص) */
-function gReady(){return !!(gKey()&&!GV.bad&&navigator.onLine!==false)}
+function gReady(){return !!(gKey()&&!GV.bad&&navigator.onLine!==false&&gqLeft()>0)}
+/* ٢١٠: في pdf tools جوجل له الأولوية لما المفتاح يكون متسجّل والقارئ مفعّل (والحد الأقصى لسه ماخلصش) */
+function gPri(){return MODE==='p'&&gOn()}
 /* الإعداد الخام لقراءة صفحات أرقام القضايا بجوجل — الافتراضي مفعّل */
 function gAutoRaw(){try{return localStorage.getItem(NS+'gauto')!=='0'}catch(e){return true}}
 /* افتراضي التسجيل الجنائي (١٧٣): صفحة فيها رقم قضية/دعوى تتقرأ بجوجل من غير ما يفعّل القارئ بنفسه،
@@ -1357,7 +1376,21 @@ function gShould(r){
   return byCase?(gAuto()||gOn()):gOn();                              /* أرقام القضايا: افتراضي في التسجيل أو بتفعيل القارئ — غيرها: بتفعيل القارئ */
 }
 function gSt(t){const e=$('gst');if(e)e.textContent=t}
+/* ===== ٢١٠: حد أقصى لجوجل ميتعدّاهوش =====
+   كل طلب بيروح لجوجل بيتعد قبل ما يتبعت (حتى اختبار المفتاح). لما العداد يوصل للحد: مفيش ولا طلب تاني لحد أول الشهر الجاي،
+   والقراءة بترجع للقارئ التاني (ويندوز / المحلي). العداد مشترك بين pdf tools ولينس التسجيل الجنائي على نفس الجهاز. */
+const GQ={k:'gv_quota',ck:'gv_cap',def:1000};
+function gqMon(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function gqGet(){let o=null;try{o=JSON.parse(localStorage.getItem(GQ.k)||'null')}catch(e){}if(!o||o.m!==gqMon()||!(o.n>=0))o={m:gqMon(),n:0};return o}
+function gqCap(){let v=NaN;try{const x=localStorage.getItem(GQ.ck);if(x!=null&&x!=='')v=parseInt(x,10)}catch(e){}return isFinite(v)&&v>=0?v:GQ.def}
+function gqLeft(){return Math.max(0,gqCap()-gqGet().n)}
+function gqAdd(d){const o=gqGet();o.n=Math.max(0,o.n+d);let ok=true;try{localStorage.setItem(GQ.k,JSON.stringify(o));ok=gqGet().n===o.n}catch(e){ok=false}try{gqShow()}catch(e){}return ok}
+function gqShow(){const e=$('gq');if(!e)return;const o=gqGet(),c=gqCap(),f=x=>x.toLocaleString('ar-EG'),full=o.n>=c;
+  e.textContent='جوجل الشهر ده: استعملت '+f(o.n)+' من '+f(c)+' صورة — باقي '+f(Math.max(0,c-o.n))+(full?' ⛔ وصلت للحد، والقراءة بقت بالقارئ التاني لحد أول الشهر الجاي':'');
+  e.style.color=full?'var(--bad)':'';const b=$('gqBox');if(b)b.hidden=!gKey()}
 async function gCall(b64){
+  if(gqLeft()<=0){const e=new Error(GT.cap);e.cap=1;throw e}
+  if(!gqAdd(1)){const e=new Error('ماقدرتش أسجّل عداد جوجل على الجهاز، فوقفت جوجل احتياطي');e.cap=1;throw e}
   const res=await fetch('https://vision.googleapis.com/v1/images:annotate?key='+encodeURIComponent(gKey()),{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({requests:[{image:{content:b64},features:[{type:'DOCUMENT_TEXT_DETECTION'}],imageContext:{languageHints:['ar']}}]})});
   let j=null;try{j=await res.json()}catch(e){}
@@ -1366,6 +1399,7 @@ async function gCall(b64){
   return(j.responses&&j.responses[0])||{};
 }
 function gErr(e){
+  if(e&&e.cap){gSt('— '+String(e.message||GT.cap));try{gqShow()}catch(_){}return}
   const m=String(e&&e.message||e);
   if(e&&(e.code===400||e.code===403)||/API key|PERMISSION|billing|disabled|referer/i.test(m)){GV.bad=true;gSt(GT.bad+m.slice(0,120))}
   else gSt(GT.err+m.slice(0,80));
@@ -1595,20 +1629,28 @@ function autoAll(){
   }
 }
 
+/* ٢١٠: صورة → نتيجة بنفس شكل القارئ المحلي (للصفحة كلها أو لجزء منها) */
+async function gRes(c,full){
+  const resp=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);
+  const fa=resp.fullTextAnnotation,txt=((fa&&fa.text)||'').trim();if(!txt)throw new Error(GT.empty);
+  const words=[];
+  for(const q of(fa.pages||[]))for(const bl of q.blocks||[])for(const pa of bl.paragraphs||[])for(const w of pa.words||[]){
+    const v=((w.boundingBox&&w.boundingBox.vertices)||[]).map(z=>({x:z.x||0,y:z.y||0}));if(!v.length)continue;const xs=v.map(z=>z.x),ys=v.map(z=>z.y);
+    words.push({text:(w.symbols||[]).map(y=>y.text||'').join(''),confidence:Math.round((w.confidence||.95)*100),bbox:{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}})}
+  const r={data:{text:txt,words,lines:[],confidence:95},_pg:!!full};try{r._nums=numScan(c,r)}catch(e){r._nums=[]}
+  return r;
+}
+async function gFull(p){
+  const pg=await S.doc.getPage(p);let c=await pageCanvas(pg,Math.min(3200,Math.max(2400,+$('qual').value||2400)));
+  try{const fo=await fixOrient(c);c=fo.c;if(fo.deg)deskewC(c)}catch(e){}
+  try{const o=packRes(await gRes(c,true));o.gg=1;return o}finally{c.width=c.height=0}
+}
 async function gPage(p,btn){
   if(!gKey()||!navigator.onLine){gSt(GT.need);return}
+  if(gqLeft()<=0){gSt('— '+GT.cap);try{gqShow()}catch(e){}return}
   GV.bad=false;const o=btn.textContent;btn.disabled=true;btn.textContent=GT.wait;
   try{
-    const pg=await S.doc.getPage(p);let c=await pageCanvas(pg,Math.min(3200,Math.max(2400,+$('qual').value||2400)));
-    try{const fo=await fixOrient(c);c=fo.c;if(fo.deg)deskewC(c)}catch(e){}
-    const resp=await gCall(c.toDataURL('image/jpeg',.9).split(',')[1]);
-    const fa=resp.fullTextAnnotation,txt=((fa&&fa.text)||'').trim();if(!txt)throw new Error(GT.empty);
-    const words=[];
-    for(const q of(fa.pages||[]))for(const bl of q.blocks||[])for(const pa of bl.paragraphs||[])for(const w of pa.words||[]){
-      const v=((w.boundingBox&&w.boundingBox.vertices)||[]).map(z=>({x:z.x||0,y:z.y||0}));if(!v.length)continue;const xs=v.map(z=>z.x),ys=v.map(z=>z.y);
-      words.push({text:(w.symbols||[]).map(y=>y.text||'').join(''),confidence:Math.round((w.confidence||.95)*100),bbox:{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}})}
-    const r={data:{text:txt,words,lines:[],confidence:95},_pg:true};try{r._nums=numScan(c,r)}catch(e){r._nums=[]}
-    c.width=c.height=0;S.raw[p]=packRes(r);S.raw[p].gg=1;rcPut(p,S.raw[p]);GV.pg++;render(true);try{save()}catch(e){}
+    S.raw[p]=await gFull(p);rcPut(p,S.raw[p]);GV.pg++;render(true);try{save()}catch(e){}
     gSt(GT.ok(GV.pg,GV.n));btn.textContent='✓';
   }catch(e){if(String(e&&e.message)===GT.empty)gSt('— '+GT.empty);else gErr(e);btn.textContent=o}
   btn.disabled=false;setTimeout(()=>{btn.textContent=o},1500);
@@ -1679,9 +1721,15 @@ async function gFix(c,r){
   if(au){const lab=au.closest('label');if(lab)lab.hidden=MODE!=='t';au.checked=gAutoRaw();
    au.onchange=()=>{try{localStorage.setItem(NS+'gauto',au.checked?'1':'0')}catch(e){}GV.bad=false}}
   try{on.checked=localStorage.getItem(NS+'gon')==='1';ky.value=gKey()}catch(e){}
-  const box=$('gbox'),sh=()=>{if(box)box.hidden=!on.checked;if(on.checked&&!gKey())gSt(GT.need);else if(!on.checked)gSt('')};sh();
+  const box=$('gbox'),sh=()=>{if(box)box.hidden=!on.checked;if(on.checked&&!gKey())gSt(GT.need);else if(!on.checked)gSt('');try{gqShow()}catch(e){}};
+  const cp=$('gcap');if(cp){cp.value=gqCap();cp.onchange=()=>{const v=parseInt(cp.value,10);try{if(isFinite(v)&&v>=0)localStorage.setItem(GQ.ck,String(v));else{localStorage.removeItem(GQ.ck)}}catch(e){}cp.value=gqCap();GV.bad=false;gqShow()}}
+  addEventListener('storage',ev=>{if(ev.key===GQ.k||ev.key===GQ.ck){try{if(cp)cp.value=gqCap();gqShow()}catch(e){}}});
+  if(MODE==='p'){try{if(localStorage.getItem(NS+'g210')!=='1'){localStorage.setItem(NS+'g210','1');if(gKey()){on.checked=true;localStorage.setItem(NS+'gon','1')}}}catch(e){}
+    const lb=on.closest('label');if(lb&&lb.lastChild&&lb.childNodes[1])lb.childNodes[1].textContent=' قارئ جوجل — ليه الأولوية في القراءة لما المفتاح يكون متسجّل ';
+    const gs=$('gsend');if(gs)gs.textContent='لما المفتاح يتسجّل: كل صفحة أو جزء بتختار تقراه بيتبعت لجوجل الأول (صورة واحدة)، ولو جوجل مش متاح أو وصلت للحد الأقصى بيتقرا بالقارئ التاني. القراءة بتتحفظ ومش بتتبعت لجوجل تاني.'}
+  sh();
   on.onchange=()=>{try{localStorage.setItem(NS+'gon',on.checked?'1':'0')}catch(e){}GV.bad=false;sh()};
-  ky.onchange=ky.oninput=()=>{try{localStorage.setItem(NS+'gkey',ky.value.trim())}catch(e){}GV.bad=false;if(on.checked)gSt(gKey()?'':GT.need)};
+  ky.onchange=ky.oninput=()=>{try{localStorage.setItem(NS+'gkey',ky.value.trim())}catch(e){}GV.bad=false;if(on.checked)gSt(gKey()?'':GT.need);try{gqShow()}catch(e){}};
   if(bt)bt.onclick=async()=>{
     if(!gKey()){gSt(GT.need);return}
     gSt(GT.testing);GV.bad=false;
@@ -1693,6 +1741,11 @@ async function gFix(c,r){
 $('autoRd').onchange=()=>{try{localStorage.setItem(NS+'autoRd',$('autoRd').checked?'1':'0')}catch(e){}if($('autoRd').checked)autoSched()};
 function autoRead(){
   if(!$('autoRd').checked||!S.doc||!S.restored)return;
+  if(ppOn()){const pk=S.pk||{};
+    const full=[...S.sel].filter(p=>!S.raw[p]&&pk[p]==='all').sort((a,b)=>a-b);
+    if(full.length){if(S.busy)S.again=true;else runRead(full,false)}
+    if(GD.on||S.gx||S.pre)return;
+    const ask=[...S.sel].filter(p=>!S.raw[p]&&!pk[p]).sort((a,b)=>a-b);if(ask.length)gdStart(ask);return}
   const pages=[...S.sel].filter(p=>!S.raw[p]).sort((a,b)=>a-b);if(!pages.length)return;
   if(S.busy){S.again=true;return}
   runRead(pages,false);
@@ -1730,16 +1783,19 @@ function render(force){
     const txt0=P[p].join('\n\n'),low=S.raw[p].conf<60;
     if(!el){
       el=document.createElement('div');el.className='panel res';el.dataset.p=p;
-      el.innerHTML='<h3><span></span><button type="button">نسخ</button><button type="button" class="gpg" hidden>🔎 جوجل للصفحة</button></h3><textarea dir="rtl"></textarea>';
+      el.innerHTML='<h3><span></span><button type="button">نسخ</button><button type="button" class="shw" title="صورة الصفحة جنب النص عشان تراجع">🖼 الصورة جنب النص</button><button type="button" class="gpg" hidden>🔎 جوجل للصفحة</button></h3><textarea dir="rtl"></textarea>';
       el.querySelector('.gpg').onclick=e=>gPage(+el.dataset.p,e.currentTarget);
+      el.querySelector('.shw').onclick=()=>sideTog(el);if(MODE!=='p')el.querySelector('.shw').hidden=true;
       el.querySelector('button').onclick=async()=>{await copy(el.querySelector('textarea').value);flash(el.querySelector('button'))};
       box.appendChild(el);bindCard(el);
     }
     el.classList.toggle('warn',low);try{el.querySelector('.gpg').hidden=!gReady()}catch(e){}
+    try{if(MODE==='p'&&SIDE.on&&!el._sideDone){el._sideDone=1;sideTog(el,true)}}catch(e){}
     el.querySelector('span').textContent='صفحة '+p+({j:' · حكم',r:' · تقرير مفوض',p:' · عريضة/أخرى'}[S.raw[p].dt]||'')+(S.raw[p].gg?' · قراءة جوجل ✓':'')+(low&&!S.raw[p].gg?' ⚠ جودة القراءة ضعيفة — جرّب الدقة العالية':'');
     setCard(el,txt0||'(لا يوجد نص مقروء في هذه الصفحة)',force);setChips(el,S.raw[p].lw);if(!el._nums||force)setNums(el,S.raw[p].nums)
   });
   try{xbRender()}catch(e){console.error('xb',e)}
+  try{sortPages()}catch(e){}
 }
 try{const v=localStorage.getItem(NS+'so2');if(v)$('so').value=v}catch(e){}
 $('so').onchange=()=>{try{localStorage.setItem(NS+'so2',$('so').value)}catch(e){}};
@@ -1759,7 +1815,7 @@ $('doc').onclick=()=>{
 };
 
 /* ===== قراءة مسلسلة + ذاكرة التصحيحات + مناطق ===== */
-S.rc={};S.sc=0;S.regs=[];S.saved=null;
+S.rc={};S.sc=0;S.regs=[];S.pk={};S.gx=false;S.saved=null;
 let OQ=Promise.resolve(),RQ=Promise.resolve();
 /* ===== قارئ ويندوز المحلي (سكربت على اللابتوب، لا يخرج شيء من الجهاز) ===== */
 const WO={url:'http://127.0.0.1:8765',ok:false,t:0,busy:0,fail:0};
@@ -1936,7 +1992,7 @@ async function openV(p){
   await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;applyZoom();
   S.regs.filter(r=>r.p===p).forEach(r=>{r.box=mkBox(r.fr,r.n);$('vov').appendChild(r.box)});
 }
-function closeV(){$('view').hidden=true;document.body.style.overflow=''}
+function closeV(){$('view').hidden=true;document.body.style.overflow='';if(GD.on){S.gx=GD.i<GD.list.length;gdEnd()}}
 $('vclose').onclick=closeV;$('vprev').onclick=()=>openV(V.p-1);$('vnext').onclick=()=>openV(V.p+1);
 function applyZoom(){const z=$('vz').value,vp=$('vpage'),c=$('vc');
   if(z==='fit'&&c.width){const w=Math.max(140,Math.min(vp.clientWidth-2,(vp.clientHeight-4)*c.width/c.height));$('vwrap').style.width=w+'px';$('vwrap').style.margin='0 auto'}
@@ -1956,19 +2012,145 @@ ov.onpointerup=()=>{if(!D)return;const d=D;D=null;const r=ov.getBoundingClientRe
   const fr={x0:Math.min(d.x,d.x2)/r.width,x1:Math.max(d.x,d.x2)/r.width,y0:Math.min(d.y,d.y2)/r.height,y1:Math.max(d.y,d.y2)/r.height};
   Object.assign(d.el.style,{left:fr.x0*100+'%',top:fr.y0*100+'%',width:(fr.x1-fr.x0)*100+'%',height:(fr.y1-fr.y0)*100+'%'});
   readRegion(fr,d.el,V.p,V.pg)};
+async function regRead(pg,fr){
+  if(gPri()){try{const c=await regionCanvas(pg,fr,1);try{const o=packRes(await gRes(c,false));o.gg=1;GV.pg++;gSt(GT.ok(GV.pg,GV.n));return o}finally{c.width=c.height=0}}
+    catch(e){if(String(e&&e.message)===GT.empty)return{text:'',ft:null,conf:95,lw:[],nums:[],gg:1};gErr(e)}}
+  return packRes(await readSmart(k=>regionCanvas(pg,fr,k),'6'));
+}
 function readRegion(fr,box,p,pg){
   const n=S.rc[p]=(S.rc[p]||0)+1,label=p+' — منطقة '+n;box.textContent=n;
   const reg={p,n,fr,label,box};S.regs.push(reg);
-  const card=addCard($('vlist'),label,'جاري القراءة…',()=>regDel(label));
-  $('out').hidden=false;card.scrollIntoView({block:'nearest'});
+  const gd=GD.on,card=addCard(gd?$('pages'):$('vlist'),label,'جاري القراءة…',()=>regDel(label));
+  $('out').hidden=false;if(gd){try{sortPages()}catch(e){}}else card.scrollIntoView({block:'nearest'});
+  let pv=null;if(gd){pv=document.createElement('div');pv.className='panel vgp';pv.innerHTML='<b></b><div></div>';pv.firstChild.textContent=label;pv.lastChild.textContent='جاري القراءة…';$('vgl').appendChild(pv);pv.scrollIntoView({block:'nearest'})}
   RQ=RQ.then(async()=>{
     try{
-      const o=packRes(await readSmart(k=>regionCanvas(pg,fr,k),'6'));
+      const o=await regRead(pg,fr);
       setCard(card,tidy(o.text).join('\n\n')||'(لا يوجد نص مقروء في هذه المنطقة)',true);setChips(card,o.lw);setNums(card,o.nums);
       card.classList.toggle('warn',o.conf<60);
     }catch(e){setCard(card,'خطأ: '+(e.message||e)+' — تأكد من الاتصال بالإنترنت.',true)}
+    if(pv)pv.lastChild.textContent=card.querySelector('textarea').value;
   });
 }
+
+
+/* ===== ٢١٠: في كل صفحة تحدد تقرا منها إيه (pdf tools بس) =====
+   الصفحة بتفتح كبيرة: ترسم مستطيل على الجزء اللي عايزه (يتقري فورًا — بجوجل الأول لو متسجّل)، أو «الصفحة كلها»، أو «تخطّي».
+   النتايج بتنزل في الصفحة الرئيسية مترتبة بالصفحات. */
+const GD={on:false,list:[],i:0,full:[]};
+function ppOn(){const c=$('ppick');return MODE==='p'&&!!(c&&c.checked)}
+(function(){const c=$('ppick'),l=$('ppickl');if(!c)return;if(MODE!=='p'){c.checked=false;if(l)l.hidden=true;return}
+  try{c.checked=localStorage.getItem(NS+'ppick')!=='0'}catch(e){}
+  c.onchange=()=>{try{localStorage.setItem(NS+'ppick',c.checked?'1':'0')}catch(e){}if(c.checked){S.gx=false;autoSched()}}})();
+function sortPages(){const b=$('pages');if(!b)return;const k=e=>{const n=parseInt(e.dataset.p,10),m=/منطقة\s*(\d+)/.exec(e.dataset.p||'');return[isFinite(n)?n:1e9,m?+m[1]:0]};
+  const a=[...b.children].filter(e=>e.classList&&e.classList.contains('res')),o=a.slice().sort((x,y)=>{const p=k(x),q=k(y);return p[0]-q[0]||p[1]-q[1]});
+  if(o.some((e,i)=>e!==a[i])){const f=document.activeElement;o.forEach(e=>b.appendChild(e));try{if(f&&f!==document.activeElement)f.focus({preventScroll:true})}catch(e){}}}
+function gdStart(pages){if(!pages||!pages.length||!S.doc)return;GD.on=true;GD.list=pages.slice();GD.i=0;GD.full=[];$('vg').hidden=false;$('view').classList.add('guide');gdShow()}
+async function gdShow(){const p=GD.list[GD.i],last=GD.i>=GD.list.length-1;
+  $('vgT').textContent='صفحة '+p+' ('+(GD.i+1).toLocaleString('ar-EG')+' من '+GD.list.length.toLocaleString('ar-EG')+'): ارسم مستطيل حوالين اللي عايز تقراه (تقدر ترسم أكتر من جزء)، أو اختار:';
+  $('vgNext').textContent=last?'خلصت ✓':'التالية ✓';
+  let l=$('vgl');if(!l){l=document.createElement('div');l.id='vgl';$('vlist').prepend(l)}
+  l.innerHTML='<p class="hint">اللي هتحدده هيتقري ويظهر هنا، وكمان في الصفحة الرئيسية مع باقي النتايج مترتب بالصفحات.'+(gPri()?' القراءة بجوجل.':'')+'</p>';
+  await openV(p)}
+function gdMark(p,v){S.pk=S.pk||{};S.pk[p]=v;save()}
+function gdNext(){GD.i++;if(GD.i>=GD.list.length){gdEnd();return}gdShow()}
+function gdEnd(){if(!GD.on)return;const left=GD.list.length-GD.i;GD.on=false;$('vg').hidden=true;$('view').classList.remove('guide');const l=$('vgl');if(l)l.remove();
+  if(!$('view').hidden){$('view').hidden=true;document.body.style.overflow=''}
+  const f=GD.full.slice();GD.full=[];
+  if(f.length){if(S.busy)S.again=true;else runRead(f,false)}
+  else if(!S.busy)$('status').textContent=left>0?'وقفت اختيار الصفحات — فاضل '+left+' صفحة؛ اضغط «اقرأ الصفحات المختارة» عشان تكمّل.':'خلصت الصفحات المختارة.';
+  upd()}
+$('vgAll').onclick=()=>{const p=GD.list[GD.i];if(!S.raw[p])GD.full.push(p);gdMark(p,'all');gdNext()};
+$('vgSkip').onclick=()=>{gdMark(GD.list[GD.i],'skip');gdNext()};
+$('vgNext').onclick=()=>{const p=GD.list[GD.i];gdMark(p,S.regs.some(r=>r.p===p)?'reg':'skip');gdNext()};
+
+
+/* ===================== ٢١٠: إضافات pdf tools =====================
+   (التسجيل الجنائي مش بيتأثر: كل ده في وضع pdf tools بس — MODE 'p') */
+/* --- الصورة جنب النص --- */
+const SIDE={on:(()=>{try{return localStorage.getItem(NS+'side')==='1'}catch(e){return false}})()};
+async function sideTog(el,force){
+  const b=el.querySelector('.shw'),on=force===true?true:!el.classList.contains('side');
+  if(!on){el.classList.remove('side');const im=el.querySelector('.pimg');if(im)im.remove();if(b)b.textContent='🖼 الصورة جنب النص';SIDE.on=false;try{localStorage.setItem(NS+'side','0')}catch(e){}return}
+  if(force!==true){SIDE.on=true;try{localStorage.setItem(NS+'side','1')}catch(e){}}
+  const p=+el.dataset.p;if(!S.doc||!(p>=1&&p<=S.doc.numPages))return;
+  let box=el.querySelector('.pimg');if(!box){box=document.createElement('div');box.className='pimg';box.innerHTML='<img alt="صورة الصفحة">';el.querySelector('textarea').after(box)}
+  el.classList.add('side');if(b)b.textContent='✕ إخفاء الصورة';
+  try{const pg=await S.doc.getPage(p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:1100/v0.width}),c=document.createElement('canvas');
+    c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:v}).promise;box.querySelector('img').src=c.toDataURL('image/jpeg',.82);c.width=c.height=0}catch(e){}
+}
+/* --- نسخ نضيف: من غير عناوين الصفحات وأرقامها والسطور المتكررة في أغلب الصفحات --- */
+function cleanText(arr){
+  const pn=/^[\s\-–—_.()\[\]|/\\]*(صفحة|ص|الصفحة|page)?[\s\-–—_.():]*[0-9٠-٩]{1,4}(\s*(من|\/|of)\s*[0-9٠-٩]{1,4})?[\s\-–—_.()\[\]|]*$/i;
+  const k=l=>GNZ(l).replace(/[^ء-ي]/g,'');
+  const pages=arr.map(a=>a.t.split('\n').map(l=>l.trim()));
+  const cnt={};if(pages.length>=2)pages.forEach(L=>{new Set(L.map(k).filter(x=>x.length>=6)).forEach(x=>cnt[x]=(cnt[x]||0)+1)});
+  const lim=Math.max(2,Math.ceil(pages.length*.5));
+  return pages.map(L=>L.filter(l=>!pn.test(l)).filter(l=>{const x=k(l);return !(x.length>=6&&pages.length>=2&&cnt[x]>=lim&&l.length<120)}).join('\n').replace(/\n{3,}/g,'\n\n').trim()).filter(Boolean).join('\n\n');
+}
+/* --- البحث في القراءات القديمة: سجل بيتحفظ لوحده ومش بيتمسح مع «حذف الملف» --- */
+const HDB={p:null,
+  open(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open(DBN+'_hist',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}}))},
+  async put(k,v){const d=await this.open();if(!d)return false;return new Promise(r=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})},
+  async del(k){const d=await this.open();if(!d)return;return new Promise(r=>{const t=d.transaction('h','readwrite');t.objectStore('h').delete(k);t.oncomplete=()=>r();t.onerror=()=>r()})},
+  async all(){const d=await this.open();if(!d)return[];return new Promise(r=>{const out=[];const q=d.transaction('h').objectStore('h').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push({k:c.key,...c.value});c.continue()}else r(out)};q.onerror=()=>r(out)})}};
+let hsT=0;function histSched(){clearTimeout(hsT);hsT=setTimeout(histSave,2500)}
+async function histSave(){
+  if(MODE!=='p'||!S.doc||!S.saved)return;
+  const pg=all().map(a=>({l:lbl(a),t:a.t})).filter(a=>a.t&&a.t.trim()&&!/^جاري القراءة/.test(a.t));if(!pg.length)return;
+  const k='h:'+(S.hid||savedName());let old=null;try{old=(await HDB.all()).find(e=>e.k===k)}catch(e){}
+  await HDB.put(k,{n:savedName(),t0:(old&&old.t0)||Date.now(),t:Date.now(),pages:pg});
+  try{const L=await HDB.all();if(L.length>400){L.sort((a,b)=>a.t-b.t);for(const e of L.slice(0,L.length-400))await HDB.del(e.k)}}catch(e){}
+  if($('hist')&&$('hist').open)histFind();
+}
+const HN=t=>toEn(GNZ(String(t||''))).replace(/[‎‏]/g,'').replace(/\s+/g,' ').toLowerCase();
+const hEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let hfT=0;
+async function histFind(){
+  const q=HN($('hq').value).trim(),box=$('hres');const L=(await HDB.all()).sort((a,b)=>b.t-a.t);
+  const dt=t=>{try{return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
+  box.innerHTML='';
+  if(!L.length){$('hn').textContent='لسه مفيش قراءات محفوظة — أي ملف هتقراه من هنا ورايح هيتحفظ هنا.';return}
+  const res=[];
+  for(const e of L){
+    if(!q){res.push({e,pg:null,sn:(e.pages[0]&&e.pages[0].t||'').slice(0,160)});continue}
+    for(const p of e.pages){const paras=p.t.split(/\n+/);for(const pa of paras){if(HN(pa).includes(q)){res.push({e,pg:p,sn:pa.length>260?pa.slice(0,260)+'…':pa});break}}if(res.length>=60)break}
+    if(res.length>=60)break}
+  $('hn').textContent=q?(res.length?res.length.toLocaleString('ar-EG')+' نتيجة':'مفيش نتايج'):('كل القراءات المحفوظة: '+L.length.toLocaleString('ar-EG'));
+  for(const r of res.slice(0,q?60:30)){
+    const d=document.createElement('div');d.className='hi';
+    let sn=hEsc(r.sn);try{const raw=$('hq').value.trim();if(raw&&r.sn.includes(raw))sn=hEsc(r.sn).split(hEsc(raw)).join('<mark>'+hEsc(raw)+'</mark>')}catch(e){}
+    d.innerHTML='<div class="hh"><b></b><span></span></div><div class="hs">'+sn+'</div><div class="row"><button type="button" data-a="cp">نسخ'+(r.pg?' الصفحة':' النص كله')+'</button>'+(r.pg?'<button type="button" data-a="all">نسخ النص كله</button>':'')+'<button type="button" data-a="del">حذف من السجل</button></div>';
+    d.querySelector('b').textContent=r.e.n||'ملف';d.querySelector('.hh span').textContent=(r.pg?r.pg.l+' · ':'')+dt(r.e.t);
+    const full=()=>r.e.pages.map(p=>'— '+p.l+' —\n'+p.t).join('\n\n');
+    d.querySelector('[data-a=cp]').onclick=async ev=>{await copy(r.pg?r.pg.t:full());flash(ev.currentTarget)};
+    const ab=d.querySelector('[data-a=all]');if(ab)ab.onclick=async ev=>{await copy(full());flash(ev.currentTarget)};
+    d.querySelector('[data-a=del]').onclick=async()=>{if(!confirm('تمسح «'+(r.e.n||'الملف')+'» من سجل القراءات؟'))return;await HDB.del(r.e.k);histFind()};
+    box.appendChild(d)}
+}
+/* --- الطرق الثلاثة: سريع / عادي / دقيق --- */
+const PRE={fast:{q:'1800',so:'off',auto:false,wcmp:false},norm:{q:'2400',so:'off',auto:true,wcmp:false},acc:{q:'3000',so:'auto',auto:true,wcmp:true}};
+function preCur(){for(const k in PRE){const v=PRE[k];if($('qual').value===v.q&&$('so').value===v.so&&$('auto').checked===v.auto&&$('wcmp').checked===v.wcmp)return k}return'custom'}
+function preSet(k){const v=PRE[k];if(!v)return;$('qual').value=v.q;$('so').value=v.so;$('auto').checked=v.auto;$('wcmp').checked=v.wcmp;
+  try{localStorage.setItem(NS+'so2',v.so);localStorage.setItem(NS+'wcmp',v.wcmp?'1':'0');localStorage.setItem(NS+'preset',k)}catch(e){}try{save()}catch(e){}}
+(function(){
+  const hide=id=>{const e=$(id);if(e)e.hidden=true};
+  if(MODE!=='p'){hide('presl');hide('hist');return}
+  /* الحاجات اللي اتشالت من pdf tools (لسه شغالة في التسجيل الجنائي) */
+  ['phRecv','phSend','fjBox','trml','trmr','wini','sol','mdll','quall'].forEach(hide);
+  try{if($('trm').checked){$('trm').checked=false;$('trm').onchange()}}catch(e){}
+  try{const a=document.querySelector('#ladv>summary');if(a)a.textContent='🔧 خيارات تفصيلية (الطرق اللي فوق كفاية)'}catch(e){}
+  /* الطرق الثلاثة */
+  const sel=$('preset');let k='norm';try{k=localStorage.getItem(NS+'preset')||'norm'}catch(e){}
+  if(PRE[k])preSet(k);sel.value=preCur();sel.querySelector('[value=custom]').hidden=sel.value!=='custom';
+  sel.onchange=()=>{preSet(sel.value);sel.querySelector('[value=custom]').hidden=true};
+  ['qual','auto','wcmp'].forEach(id=>$(id).addEventListener('change',()=>{const c=preCur();sel.querySelector('[value=custom]').hidden=c!=='custom';sel.value=c}));
+  /* نسخ نضيف + البحث */
+  const cc=$('cpClean');cc.hidden=false;cc.onclick=async()=>{await copy(cleanText(all()));flash(cc)};
+  $('hist').hidden=false;$('hist').addEventListener('toggle',()=>{if($('hist').open)histFind()});
+  $('hq').addEventListener('input',()=>{clearTimeout(hfT);hfT=setTimeout(histFind,250)});
+})();
 
 /* ----- لصق لقطة شاشة (Ctrl+V) ----- */
 document.addEventListener('paste',async e=>{
@@ -2048,9 +2230,10 @@ function save(){clearTimeout(svT);svT=setTimeout(saveNow,400)}
 async function saveNow(){
   if(!S.doc||!S.saved)return;
   const cards=[...document.querySelectorAll('.res')].map(e=>({p:e.dataset.p,pg:e.parentNode.id,t:e.querySelector('textarea').value,pl:e._plain,d:!!e._dirty,w:e.classList.contains('warn'),lw:e._lw||[],nu:e._nums||[]}));
-  const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
+  const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),pk:S.pk||{},cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
   if(!S.pre)await DB.set('state',st);
   try{if(S.hid)await DB.set('res:'+S.hid,st)}catch(e){}
+  try{if(MODE==='p')histSched()}catch(e){}
 }
 function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}save()}
 function mkBox(fr,n){const b=document.createElement('div');b.className='box';b.textContent=n;
@@ -2058,14 +2241,14 @@ function mkBox(fr,n){const b=document.createElement('div');b.className='box';b.t
 function restore(st){
   S.sel=new Set(st.sel||[]);S.raw=st.raw||{};S.rc=st.rc||{};S.sc=st.sc||0;
   if(st.rep===false)$('rep').checked=false;if(st.q)$('qual').value=st.q;if(st.m)$('mdl').value=st.m;
-  S.regs=(st.regs||[]).map(r=>({...r,box:null}));
+  S.regs=(st.regs||[]).map(r=>({...r,box:null}));S.pk=st.pk||{};
   const cs=st.cards||[];if(cs.length||Object.keys(S.raw).length)$('out').hidden=false;
   if(Object.keys(S.raw).length)render(true);
   for(const c of cs){
     let el=document.querySelector('.res[data-p="'+c.p+'"]');
     if(!el){
       const isR=c.pg==='vlist';
-      el=addCard(isR?$('vlist'):$('pages'),c.p,c.t,isR?()=>regDel(c.p):null);
+      el=addCard(isR?$('vlist'):$('pages'),c.p,c.t,(isR||/منطقة/.test(c.p))?()=>regDel(c.p):null);
     }
     if(c.d||!el.querySelector('textarea').value){el.querySelector('textarea').value=c.t;el._base=c.t;el._plain=c.pl||c.t;el._dirty=c.d}
     el.classList.toggle('warn',!!c.w);setChips(el,c.lw);setNums(el,c.nu)
@@ -2074,7 +2257,7 @@ function restore(st){
 async function wipeAll(){
   clearTimeout(svT);clearTimeout(atm);S.stop=true;S.again=false;
   try{await DB.del()}catch(e){}
-  S.doc=null;S.files=[];$('flist').innerHTML='';S.saved=null;S.phone=[];S.sel=new Set();S.raw={};S.regs=[];S.rc={};S.sc=0;
+  S.doc=null;S.files=[];$('flist').innerHTML='';S.saved=null;S.phone=[];S.sel=new Set();S.raw={};S.regs=[];S.pk={};S.gx=false;S.rc={};S.sc=0;
   $('grid').innerHTML='';$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('pick').hidden=true;$('delF').hidden=true;$('phWipe').hidden=true;$('fname').textContent='';$('status').textContent='';
   try{closeV()}catch(e){}upd();
 }
@@ -2132,7 +2315,7 @@ async function gotImg(m){
   }catch(e){}
   S.phone.push({w:m.w,h:m.h,buf:m.buf});
   const pdf=pdfFromJpegs(S.phone),np=S.phone.length;
-  if(!app){S.sel=new Set();S.raw={};S.regs=[];S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
+  if(!app){S.sel=new Set();S.raw={};S.regs=[];S.pk={};S.gx=false;S.rc={};S.sc=0;$('pages').innerHTML='';$('vlist').innerHTML=VH;$('out').hidden=true;$('status').textContent=''}
   if(!await openDoc(pdf.slice(0),PN))return 'فشل فتح الصورة';
   S.saved=PN;$('phWipe').hidden=false;await DB.set('file',{name:PN,buf:pdf});await DB.set('phone',S.phone);if(!app)await DB.set('state',{});
   if(m.res){S.raw[np]=m.res;$('out').hidden=false;render(true)}
@@ -4784,5 +4967,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩١ · ١٢-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٢ · ١٤-١٢-٢٠٢٦</div></body>
 </html>
