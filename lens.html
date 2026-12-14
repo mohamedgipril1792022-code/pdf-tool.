@@ -1355,8 +1355,9 @@ function gKey(){try{return(localStorage.getItem(NS+'gkey')||'').trim()}catch(e){
 function gOn(){const c=$('gon');return !!(c&&c.checked&&!GV.bad&&gKey()&&navigator.onLine!==false&&gqLeft()>0)}
 /* المفتاح متسجّل والجهاز متصل — شرط اتصال/تكلفة بس (من غير مفتاح مفيش قراءة بجوجل خالص) */
 function gReady(){return !!(gKey()&&!GV.bad&&navigator.onLine!==false&&gqLeft()>0)}
-/* ٢١٠: في pdf tools جوجل له الأولوية لما المفتاح يكون متسجّل والقارئ مفعّل (والحد الأقصى لسه ماخلصش) */
-function gPri(){return MODE==='p'&&gOn()}
+/* ٢١٠: في pdf tools جوجل له الأولوية لما المفتاح يكون متسجّل والقارئ مفعّل (والحد الأقصى لسه ماخلصش)
+   ١٩٣: ونفس الأولوية في التسجيل الجنائي (أحكام وعرائض) — لو جوجل مقفول أو وصل للحد أو فشل، القراءة بالقارئ التاني */
+function gPri(){return gOn()}
 /* الإعداد الخام لقراءة صفحات أرقام القضايا بجوجل — الافتراضي مفعّل */
 function gAutoRaw(){try{return localStorage.getItem(NS+'gauto')!=='0'}catch(e){return true}}
 /* افتراضي التسجيل الجنائي (١٧٣): صفحة فيها رقم قضية/دعوى تتقرأ بجوجل من غير ما يفعّل القارئ بنفسه،
@@ -1724,7 +1725,7 @@ async function gFix(c,r){
   const box=$('gbox'),sh=()=>{if(box)box.hidden=!on.checked;if(on.checked&&!gKey())gSt(GT.need);else if(!on.checked)gSt('');try{gqShow()}catch(e){}};
   const cp=$('gcap');if(cp){cp.value=gqCap();cp.onchange=()=>{const v=parseInt(cp.value,10);try{if(isFinite(v)&&v>=0)localStorage.setItem(GQ.ck,String(v));else{localStorage.removeItem(GQ.ck)}}catch(e){}cp.value=gqCap();GV.bad=false;gqShow()}}
   addEventListener('storage',ev=>{if(ev.key===GQ.k||ev.key===GQ.ck){try{if(cp)cp.value=gqCap();gqShow()}catch(e){}}});
-  if(MODE==='p'){try{if(localStorage.getItem(NS+'g210')!=='1'){localStorage.setItem(NS+'g210','1');if(gKey()){on.checked=true;localStorage.setItem(NS+'gon','1')}}}catch(e){}
+  {const gm=NS+(MODE==='p'?'g210':'g193');try{if(localStorage.getItem(gm)!=='1'){localStorage.setItem(gm,'1');if(gKey()){on.checked=true;localStorage.setItem(NS+'gon','1')}}}catch(e){}
     const lb=on.closest('label');if(lb&&lb.lastChild&&lb.childNodes[1])lb.childNodes[1].textContent=' قارئ جوجل — ليه الأولوية في القراءة لما المفتاح يكون متسجّل ';
     const gs=$('gsend');if(gs)gs.textContent='لما المفتاح يتسجّل: كل صفحة أو جزء بتختار تقراه بيتبعت لجوجل الأول (صورة واحدة)، ولو جوجل مش متاح أو وصلت للحد الأقصى بيتقرا بالقارئ التاني. القراءة بتتحفظ ومش بتتبعت لجوجل تاني.'}
   sh();
@@ -4967,5 +4968,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٢ · ١٤-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٣ · ١٤-١٢-٢٠٢٦</div></body>
 </html>
