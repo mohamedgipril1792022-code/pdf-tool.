@@ -360,7 +360,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
     <button id="noneB">مسح</button>
     <button class="pri" id="go" disabled>اقرأ الصفحات المختارة</button>
     <button id="stop" hidden>إيقاف</button>
-    <label class="chk"><input type="checkbox" id="autoRd" checked> تلقائي</label>
+    <label class="chk" id="autoRdL" hidden><input type="checkbox" id="autoRd" checked> تلقائي</label>
     <label class="chk" id="ppickl" title="لكل صفحة: ارسم على الجزء اللي عايزه، أو اختار الصفحة كلها، أو تخطاها"><input type="checkbox" id="ppick" checked> ✂️ في كل صفحة أحدد أقرا منها إيه</label>
   </div>
   <p class="hint">دبل كليك على أي صفحة (أو زر 🔍) لتحديد فقرة جواها وقراءتها فورًا.</p>
@@ -2084,7 +2084,9 @@ function readPending(){if(!noAuto())return;
   const f=pendFull();if(f.length){if(S.busy)S.againP=true;else runRead(f,false)}
   $('out').hidden=false;pUpd();save()}
 $('vgRead').onclick=readPending;$('vrd').onclick=readPending;
-if(noAuto()){try{$('autoRd').parentNode.hidden=true}catch(e){}
+/* ٢١٦: مربع «تلقائي» اتشال من pdf tools خالص (مخفي من الأول)، وبيظهر في التسجيل الجنائي بس */
+try{$('autoRdL').hidden=noAuto()}catch(e){}
+if(noAuto()){
   document.querySelectorAll('p.hint').forEach(h=>{if(/وقراءتها فورًا/.test(h.textContent))h.textContent='دبل كليك على أي صفحة (أو زر 🔍) لتحديد فقرة جواها، وبعدين اضغط «📖 اقرأ».';
     else if(/وهتتقرا فورًا/.test(h.textContent))h.textContent='ارسم مستطيل حوالين الفقرة (بالإصبع أو بالماوس). ممكن ترسم أكتر من منطقة، وبعدين اضغط «📖 اقرأ».'});
   pUpd()}
@@ -5037,5 +5039,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٧ · ١٥-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٨ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
