@@ -455,7 +455,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 </details>
 </main>
 <div id="view" hidden>
-  <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
+  <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgPrev" type="button" hidden>→ السابق</button><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
   <div class="vtop"><b id="vt"></b>
     <button id="vprev">السابقة</button><button id="vnext">التالية</button>
     <select id="vz" aria-label="تكبير"><option value="fit">ملاءمة الصفحة</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select>
@@ -2050,9 +2050,12 @@ function sortPages(){const b=$('pages');if(!b)return;const k=e=>{const n=parseIn
 function gdStart(pages){if(!pages||!pages.length||!S.doc)return;GD.on=true;GD.list=pages.slice();GD.i=0;GD.full=[];$('vg').hidden=false;$('view').classList.add('guide');gdShow()}
 async function gdShow(){const p=GD.list[GD.i],last=GD.i>=GD.list.length-1;
   $('vgT').textContent='صفحة '+p+' ('+(GD.i+1).toLocaleString('ar-EG')+' من '+GD.list.length.toLocaleString('ar-EG')+'): ارسم مستطيل حوالين اللي عايز تقراه (تقدر ترسم أكتر من جزء)، أو اختار:';
-  $('vgNext').textContent=last?'خلصت ✓':'التالية ✓';
+  $('vgNext').textContent=last?'خلصت ✓':'التالية ✓';$('vgPrev').hidden=GD.i<1;
   let l=$('vgl');if(!l){l=document.createElement('div');l.id='vgl';$('vlist').prepend(l)}
   l.innerHTML='<p class="hint">اللي هتحدده هيتقري ويظهر هنا، وكمان في الصفحة الرئيسية مع باقي النتايج مترتب بالصفحات.'+(gPri()?' القراءة بجوجل.':'')+'</p>';
+  /* ٢١٣: لو رجعت لصفحة بالسابق، اللي اتحدد فيها قبل كده يظهر تاني (وتقدر تمسحه بالـ✕ أو تزود عليه) */
+  S.regs.filter(r=>r.p===p).forEach(r=>{const c=[...document.querySelectorAll('.res')].find(e=>e.dataset.p===r.label),pv=document.createElement('div');
+    pv.className='panel vgp';pv.innerHTML='<b></b><div></div>';pv.firstChild.textContent=r.label;pv.lastChild.textContent=c?c.querySelector('textarea').value:'';l.appendChild(pv)});
   await openV(p)}
 function gdMark(p,v){S.pk=S.pk||{};S.pk[p]=v;save()}
 function gdNext(){GD.i++;if(GD.i>=GD.list.length){gdEnd();return}gdShow()}
@@ -2062,6 +2065,8 @@ function gdEnd(){if(!GD.on)return;const left=GD.list.length-GD.i;GD.on=false;$('
   if(f.length){if(S.busy)S.again=true;else runRead(f,false)}
   else if(!S.busy)$('status').textContent=left>0?'وقفت اختيار الصفحات — فاضل '+left+' صفحة؛ اضغط «اقرأ الصفحات المختارة» عشان تكمّل.':'خلصت الصفحات المختارة.';
   upd()}
+/* ٢١٣: «السابق» — يرجعك للصفحة اللي قبلها بمربعاتها، واختيارك فيها يتغيّر لو اخترت حاجة تانية */
+$('vgPrev').onclick=()=>{if(!GD.on||GD.i<1)return;GD.i--;const p=GD.list[GD.i],k=GD.full.indexOf(p);if(k>=0)GD.full.splice(k,1);gdShow()};
 $('vgAll').onclick=()=>{const p=GD.list[GD.i];if(!S.raw[p])GD.full.push(p);gdMark(p,'all');gdNext()};
 $('vgSkip').onclick=()=>{gdMark(GD.list[GD.i],'skip');gdNext()};
 $('vgNext').onclick=()=>{const p=GD.list[GD.i];gdMark(p,S.regs.some(r=>r.p===p)?'reg':'skip');gdNext()};
@@ -4977,5 +4982,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٤ · ١٥-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٥ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
