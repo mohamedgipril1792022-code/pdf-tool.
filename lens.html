@@ -431,7 +431,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 .res .shw{font-size:13px}.res.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.res.side>*{grid-column:1/-1}.res.side>textarea{grid-column:1;grid-row:2;min-height:60vh}.res.side>.pimg{grid-column:2;grid-row:2;max-height:80vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.res .pimg img{width:100%;display:block}
 @media(max-width:760px){.res.side{display:block}.res.side>.pimg{max-height:55vh;margin-bottom:6px}}
 .res .chips button{background:#fff3cd;color:#6b4200;border:1px solid #e0b252}
-#vg{background:#C9A24B;color:#12263F;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}#vg b{flex:1;min-width:200px}#vg .vgb{display:flex;gap:6px;flex-wrap:wrap}#vg button{font:inherit;font-weight:700}
+#vg{background:#C9A24B;color:#12263F;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}#vg b{flex:1;min-width:200px}#vg .vgb{display:flex;gap:6px;flex-wrap:wrap}#vg button{font:inherit;font-weight:700}#vg .rd{background:#12263F;color:#fff;border-color:#12263F}#vg .rd:disabled,#vrd:disabled{opacity:.45}
 #view.guide #vprev,#view.guide #vnext,#view.guide #vcp{display:none}#view.guide #vlist>.res{display:none}#vgl .vgp{margin:6px 0;padding:8px}#vgl .vgp div{white-space:pre-wrap;font-size:14px;line-height:1.8;max-height:28vh;overflow:auto}</style>
 <style>#fjList details{margin:6px 0}#fjList summary{cursor:pointer;font-weight:700;padding:6px 4px}#fjList .fjg{margin-inline-start:14px}#fjList .fji{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:var(--card)}#fjList .fji p{margin:4px 0 6px;line-height:1.7;white-space:pre-wrap}#fjList .fji b{font-size:13px;color:var(--mute)}</style><details class="panel" id="fjBox"><summary style="cursor:pointer;font-weight:700">📋 جمل ثابتة</summary>
   <div class="row" style="margin-top:10px"><span class="hint">مكان تاريخ الجلسة متساب فاضي — اكتبه بإيدك بعد اللصق.</span><span class="hint" id="fjSt"></span></div>
@@ -455,11 +455,11 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 </details>
 </main>
 <div id="view" hidden>
-  <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgPrev" type="button" hidden>→ السابق</button><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
+  <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgPrev" type="button" hidden>→ السابق</button><button id="vgRead" type="button" class="rd" hidden>📖 اقرأ</button><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
   <div class="vtop"><b id="vt"></b>
     <button id="vprev">السابقة</button><button id="vnext">التالية</button>
     <select id="vz" aria-label="تكبير" autocomplete="off"><option value="fit">الصفحة كاملة</option><option value="100">عرض الصفحة</option><option value="150">150%</option><option value="200">200%</option></select>
-    <button id="vpan" aria-pressed="false" title="تحريك الصفحة بدل الرسم">✋ تحريك</button><button id="vcp">نسخ كل المناطق</button><button class="pri" id="vclose">إغلاق (Esc)</button></div>
+    <button id="vpan" aria-pressed="false" title="تحريك الصفحة بدل الرسم">✋ تحريك</button><button id="vrd" type="button" class="pri" hidden>📖 اقرأ</button><button id="vcp">نسخ كل المناطق</button><button class="pri" id="vclose">إغلاق (Esc)</button></div>
   <div class="vbody">
     <div id="vpage"><div id="vwrap"><canvas id="vc"></canvas><div id="vov"></div></div></div>
     <div id="vlist"><p class="hint">ارسم مستطيل حوالين الفقرة (بالإصبع أو بالماوس)، وهتتقرا فورًا. ممكن ترسم أكتر من منطقة.</p></div>
@@ -567,7 +567,7 @@ function toggle(p){S.sel.has(p)?S.sel.delete(p):S.sel.add(p);upd();autoSched()}
 function upd(){
   document.querySelectorAll('.th').forEach(t=>{const on=S.sel.has(+t.dataset.p);t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});
   $('cnt').textContent=S.sel.size?S.sel.size+' صفحة مختارة':'لم تُحدَّد صفحات بعد';
-  $('go').disabled=!S.sel.size||S.busy;save();
+  $('go').disabled=(!S.sel.size&&!(noAuto()&&pendN()))||S.busy;try{pUpd()}catch(e){}save();
 }
 function parseRange(s,max){
   const out=new Set();
@@ -1001,6 +1001,8 @@ async function runRead(pages,fresh){
   if(S.again&&!S.stop){S.again=false;autoRead()}
   else if(LV.on){try{liveDone()}catch(e){}}
   else if(!S.stop&&done>0&&!S.pre)setTimeout(()=>{try{if(S.busy||S.pre||document.getElementById('rvw')||[...S.sel].some(p=>!S.raw[p]))return;const n=window.parent.parseJudg(all().map(a=>a.t).join('\n\n')).length;if(n)$('toOp').click()}catch(e){}},500);
+  if(S.againP&&!S.stop){S.againP=false;try{readPending()}catch(e){}}
+  try{pUpd()}catch(e){}
 }
 /* ===== شاشة المراجعة: كل الأحكام، وتفتح تلقائيًا بمجرد انتهاء قراءة أول حكم (والقراءة مستمرة للباقي) =====
    يمين: مربعات القضايا والتصرف — يسار: صورة التطبيق من الحكم وتحتها الصفحة الأولى من مذكرة الدفاع */
@@ -1312,7 +1314,7 @@ async function stitchApps(){
   for(const p of ps){if(S.stop)break;n+=await stitchOne(p)}
   return n;
 }
-$('go').onclick=()=>{const ps=[...S.sel].sort((a,b)=>a-b);if(ppOn()){S.gx=false;gdStart(ps)}else runRead(ps,true)};
+$('go').onclick=()=>{if(noAuto()&&pendN()){readPending();return}const ps=[...S.sel].sort((a,b)=>a-b);if(ppOn()){S.gx=false;gdStart(ps)}else runRead(ps,true)};
 $('stop').onclick=()=>{S.stop=true;S.again=false};
 /* قراءة تلقائية بمجرد تحديد الصفحات (الافتراضي شغال) */
 /* القراءة التلقائية شغالة دايمًا عند الفتح (الإيقاف بيبقى للمرة دي بس) */try{localStorage.removeItem(NS+'autoRd')}catch(e){}
@@ -1745,9 +1747,10 @@ function autoRead(){
   if(!$('autoRd').checked||!S.doc||!S.restored)return;
   if(ppOn()){const pk=S.pk||{};
     const full=[...S.sel].filter(p=>!S.raw[p]&&pk[p]==='all').sort((a,b)=>a-b);
-    if(full.length){if(S.busy)S.again=true;else runRead(full,false)}
+    if(full.length&&!noAuto()){if(S.busy)S.again=true;else runRead(full,false)}
     if(GD.on||S.gx||S.pre)return;
     const ask=[...S.sel].filter(p=>!S.raw[p]&&!pk[p]).sort((a,b)=>a-b);if(ask.length)gdStart(ask);return}
+  if(noAuto())return; /* ٢١٥: pdf tools مش بيقرا لوحده — القراءة بزرار «اقرأ» بس */
   const pages=[...S.sel].filter(p=>!S.raw[p]).sort((a,b)=>a-b);if(!pages.length)return;
   if(S.busy){S.again=true;return}
   runRead(pages,false);
@@ -2044,18 +2047,47 @@ async function regRead(pg,fr){
 function readRegion(fr,box,p,pg){
   const n=S.rc[p]=(S.rc[p]||0)+1,label=p+' — منطقة '+n;box.textContent=n;boxX(box,label);
   const reg={p,n,fr,label,box};S.regs.push(reg);
-  const gd=GD.on,card=addCard(gd?$('pages'):$('vlist'),label,'جاري القراءة…',()=>regDel(label));
+  const na=noAuto(),t0=na?PEND:'جاري القراءة…';
+  const gd=GD.on,card=addCard(gd?$('pages'):$('vlist'),label,t0,()=>regDel(label));
   $('out').hidden=false;if(gd){try{sortPages()}catch(e){}}else card.scrollIntoView({block:'nearest'});
-  let pv=null;if(gd){pv=document.createElement('div');pv.className='panel vgp';pv.innerHTML='<b></b><div></div>';pv.firstChild.textContent=label;pv.lastChild.textContent='جاري القراءة…';$('vgl').appendChild(pv);pv.scrollIntoView({block:'nearest'})}
+  let pv=null;if(gd){pv=document.createElement('div');pv.className='panel vgp';pv.innerHTML='<b></b><div></div>';pv.firstChild.textContent=label;pv.lastChild.textContent=t0;$('vgl').appendChild(pv);pv.scrollIntoView({block:'nearest'})}
+  if(na){reg.pend=true;pUpd();save();return}
+  regQ(reg,card,pv,pg);
+}
+function regQ(reg,card,pv,pg){
   RQ=RQ.then(async()=>{
     try{
-      const o=await regRead(pg,fr);
+      const o=await regRead(pg||await S.doc.getPage(reg.p),reg.fr);
       setCard(card,tidy(o.text).join('\n\n')||'(لا يوجد نص مقروء في هذه المنطقة)',true);setChips(card,o.lw);setNums(card,o.nums);
       card.classList.toggle('warn',o.conf<60);
     }catch(e){setCard(card,'خطأ: '+(e.message||e)+' — تأكد من الاتصال بالإنترنت.',true)}
     if(pv)pv.lastChild.textContent=card.querySelector('textarea').value;
+    save();
   });
 }
+/* ===== ٢١٥: في pdf tools مفيش قراءة لوحدها =====
+   المربع اللي بترسمه و«الصفحة كلها» بيتعلّموا بس، والقراءة (بجوجل أو بالقارئ التاني) مش بتبدأ غير لما تضغط «📖 اقرأ».
+   التسجيل الجنائي (MODE t) زي ما هو. */
+const PEND='⏳ متحدد — لسه ما اتقراش. اضغط «📖 اقرأ» عشان يتقري.';
+function noAuto(){return MODE==='p'}
+function pendFull(){const pk=S.pk||{};return[...S.sel].filter(p=>!S.raw[p]&&pk[p]==='all').sort((a,b)=>a-b)}
+function pendRegs(){return S.regs.filter(r=>r.pend)}
+function pendN(){return pendRegs().length+pendFull().length}
+function pUpd(){if(!noAuto())return;const n=pendN(),t='📖 اقرأ'+(n?' ('+n.toLocaleString('ar-EG')+')':'');
+  for(const id of['vgRead','vrd']){const b=$(id);if(!b)continue;b.hidden=false;b.textContent=t;b.disabled=!n}
+  const g=$('go');if(g){g.textContent=n?'📖 اقرأ اللي اخترته ('+n.toLocaleString('ar-EG')+')':'اقرأ الصفحات المختارة';if(n&&!S.busy)g.disabled=false}}
+function readPending(){if(!noAuto())return;
+  const card=l=>[...document.querySelectorAll('.res')].find(e=>e.dataset.p===l),pv=l=>[...document.querySelectorAll('#vgl .vgp')].find(v=>v.firstChild&&v.firstChild.textContent===l);
+  for(const r of pendRegs()){r.pend=false;let c=card(r.label);const v=pv(r.label);
+    if(!c)c=addCard(GD.on?$('pages'):$('vlist'),r.label,'',()=>regDel(r.label));
+    setCard(c,'جاري القراءة…',true);if(v)v.lastChild.textContent='جاري القراءة…';regQ(r,c,v,null)}
+  const f=pendFull();if(f.length){if(S.busy)S.againP=true;else runRead(f,false)}
+  $('out').hidden=false;pUpd();save()}
+$('vgRead').onclick=readPending;$('vrd').onclick=readPending;
+if(noAuto()){try{$('autoRd').parentNode.hidden=true}catch(e){}
+  document.querySelectorAll('p.hint').forEach(h=>{if(/وقراءتها فورًا/.test(h.textContent))h.textContent='دبل كليك على أي صفحة (أو زر 🔍) لتحديد فقرة جواها، وبعدين اضغط «📖 اقرأ».';
+    else if(/وهتتقرا فورًا/.test(h.textContent))h.textContent='ارسم مستطيل حوالين الفقرة (بالإصبع أو بالماوس). ممكن ترسم أكتر من منطقة، وبعدين اضغط «📖 اقرأ».'});
+  pUpd()}
 
 
 /* ===== ٢١٠: في كل صفحة تحدد تقرا منها إيه (pdf tools بس) =====
@@ -2074,17 +2106,18 @@ async function gdShow(){const p=GD.list[GD.i],last=GD.i>=GD.list.length-1;
   $('vgT').textContent='صفحة '+p+' ('+(GD.i+1).toLocaleString('ar-EG')+' من '+GD.list.length.toLocaleString('ar-EG')+'): ارسم مستطيل حوالين اللي عايز تقراه (تقدر ترسم أكتر من جزء)، أو اختار:';
   $('vgNext').textContent=last?'خلصت ✓':'التالية ✓';$('vgPrev').hidden=GD.i<1;
   let l=$('vgl');if(!l){l=document.createElement('div');l.id='vgl';$('vlist').prepend(l)}
-  l.innerHTML='<p class="hint">اللي هتحدده هيتقري ويظهر هنا، وكمان في الصفحة الرئيسية مع باقي النتايج مترتب بالصفحات.'+(gPri()?' القراءة بجوجل.':'')+'</p>';
+  l.innerHTML='<p class="hint">'+(noAuto()?'اللي هتحدده هيظهر هنا، ومش هيتقري غير لما تضغط «📖 اقرأ» (هنا أو في الصفحة الرئيسية).':'اللي هتحدده هيتقري ويظهر هنا، وكمان في الصفحة الرئيسية مع باقي النتايج مترتب بالصفحات.')+(gPri()?' القراءة بجوجل.':'')+'</p>';
   /* ٢١٣: لو رجعت لصفحة بالسابق، اللي اتحدد فيها قبل كده يظهر تاني (وتقدر تمسحه بالـ✕ أو تزود عليه) */
   S.regs.filter(r=>r.p===p).forEach(r=>{const c=[...document.querySelectorAll('.res')].find(e=>e.dataset.p===r.label),pv=document.createElement('div');
     pv.className='panel vgp';pv.innerHTML='<b></b><div></div>';pv.firstChild.textContent=r.label;pv.lastChild.textContent=c?c.querySelector('textarea').value:'';l.appendChild(pv)});
   await openV(p)}
-function gdMark(p,v){S.pk=S.pk||{};S.pk[p]=v;save()}
+function gdMark(p,v){S.pk=S.pk||{};S.pk[p]=v;try{pUpd()}catch(e){}save()}
 function gdNext(){GD.i++;if(GD.i>=GD.list.length){gdEnd();return}gdShow()}
 function gdEnd(){if(!GD.on)return;const left=GD.list.length-GD.i;GD.on=false;$('vg').hidden=true;$('view').classList.remove('guide');const l=$('vgl');if(l)l.remove();
   if(!$('view').hidden){$('view').hidden=true;document.body.style.overflow=''}
   const f=GD.full.slice();GD.full=[];
-  if(f.length){if(S.busy)S.again=true;else runRead(f,false)}
+  if(noAuto()){const n=pendN();if(!S.busy)$('status').textContent=n?'خلصت الاختيار — اضغط «📖 اقرأ اللي اخترته» عشان القراءة تبدأ.':(left>0?'وقفت اختيار الصفحات — فاضل '+left+' صفحة.':'خلصت الصفحات المختارة.')}
+  else if(f.length){if(S.busy)S.again=true;else runRead(f,false)}
   else if(!S.busy)$('status').textContent=left>0?'وقفت اختيار الصفحات — فاضل '+left+' صفحة؛ اضغط «اقرأ الصفحات المختارة» عشان تكمّل.':'خلصت الصفحات المختارة.';
   upd()}
 /* ٢١٣: «السابق» — يرجعك للصفحة اللي قبلها بمربعاتها، واختيارك فيها يتغيّر لو اخترت حاجة تانية */
@@ -2259,12 +2292,12 @@ function save(){clearTimeout(svT);svT=setTimeout(saveNow,400)}
 async function saveNow(){
   if(!S.doc||!S.saved)return;
   const cards=[...document.querySelectorAll('.res')].map(e=>({p:e.dataset.p,pg:e.parentNode.id,t:e.querySelector('textarea').value,pl:e._plain,d:!!e._dirty,w:e.classList.contains('warn'),lw:e._lw||[],nu:e._nums||[]}));
-  const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label})),pk:S.pk||{},cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
+  const st={sel:[...S.sel],raw:S.raw,rc:S.rc,sc:S.sc,regs:S.regs.map(r=>({p:r.p,n:r.n,fr:r.fr,label:r.label,pend:!!r.pend})),pk:S.pk||{},cards,rep:$('rep').checked,q:$('qual').value,m:$('mdl').value};
   if(!S.pre)await DB.set('state',st);
   try{if(S.hid)await DB.set('res:'+S.hid,st)}catch(e){}
   try{if(MODE==='p')histSched()}catch(e){}
 }
-function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}save()}
+function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}try{pUpd()}catch(e){}save()}
 /* ٢١٢ (لينس ١٩٤): علامة ✕ على كل مربع تحديد جوه الصفحة — تمسح المربع ده بس وقراءته (من غير ما تمسح باقي القراءات) */
 function boxX(box,label){const b=document.createElement('button');b.type='button';b.className='bx';b.textContent='✕';b.title='امسح المربع ده';b.setAttribute('aria-label','امسح مربع '+label);
   b.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -5004,5 +5037,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٦ · ١٥-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٧ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
