@@ -287,7 +287,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 #vpage{min-height:0;-webkit-overflow-scrolling:touch}
 #vpage{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#8a8f96}
 #vwrap{position:relative;width:100%}#vc{width:100%;height:auto;display:block}
-#vov{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+#vov{position:absolute;inset:0;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}#vwrap,#vc{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .box{position:absolute;border:2px solid var(--gold);background:#C9A24B33;color:#12263F;font-weight:800;font-size:.85rem;padding:0 4px}
 .box .bx{position:absolute;top:-14px;left:-14px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#B3261E;color:#fff;font:800 15px/24px system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 4px #0006;z-index:2}
 #vlist{overflow:auto}
@@ -458,7 +458,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
   <div id="vg" hidden><b id="vgT"></b><span class="vgb"><button id="vgPrev" type="button" hidden>→ السابق</button><button id="vgAll">📄 الصفحة كلها</button><button id="vgSkip">⏭ تخطّي الصفحة</button><button class="pri" id="vgNext">التالية ✓</button></span></div>
   <div class="vtop"><b id="vt"></b>
     <button id="vprev">السابقة</button><button id="vnext">التالية</button>
-    <select id="vz" aria-label="تكبير"><option value="fit">ملاءمة الصفحة</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select>
+    <select id="vz" aria-label="تكبير" autocomplete="off"><option value="fit">الصفحة كاملة</option><option value="100">عرض الصفحة</option><option value="150">150%</option><option value="200">200%</option></select>
     <button id="vpan" aria-pressed="false" title="تحريك الصفحة بدل الرسم">✋ تحريك</button><button id="vcp">نسخ كل المناطق</button><button class="pri" id="vclose">إغلاق (Esc)</button></div>
   <div class="vbody">
     <div id="vpage"><div id="vwrap"><canvas id="vc"></canvas><div id="vov"></div></div></div>
@@ -1986,6 +1986,8 @@ $('vocS').onclick=()=>{vocabPut(new Set($('vocT').value.split('\n').map(q=>nk(q.
 const V={p:0,pg:null};let D=null;
 async function openV(p){
   if(!S.doc||p<1||p>S.doc.numPages)return;
+  /* ٢١٤: الصفحة تفتح كاملة دايمًا (لما العارض يتفتح، ومع كل صفحة في اختيار اللي يتقري) — والتكبير لما تطلبه */
+  if($('view').hidden||GD.on)$('vz').value='fit';
   V.p=p;$('view').hidden=false;document.body.style.overflow='hidden';
   $('vt').textContent='صفحة '+p+' من '+S.doc.numPages;$('vov').innerHTML='';
   const pg=await S.doc.getPage(p);V.pg=pg;
@@ -1999,21 +2001,41 @@ $('vclose').onclick=closeV;$('vprev').onclick=()=>openV(V.p-1);$('vnext').onclic
 function applyZoom(){const z=$('vz').value,vp=$('vpage'),c=$('vc');
   if(z==='fit'&&c.width){const w=Math.max(140,Math.min(vp.clientWidth-2,(vp.clientHeight-4)*c.width/c.height));$('vwrap').style.width=w+'px';$('vwrap').style.margin='0 auto'}
   else{$('vwrap').style.width=(z==='fit'?100:z)+'%';$('vwrap').style.margin=''}}
-$('vz').onchange=applyZoom;addEventListener('resize',()=>{if(!$('view').hidden)applyZoom()});
+/* ٢١٤: لما تكبّر، الصفحة تتحط في النص بدل ما الجزء الشمال يتاكل */
+function zCenter(){const vp=$('vpage');requestAnimationFrame(()=>{const x=(vp.scrollWidth-vp.clientWidth)/2;if(x>0)vp.scrollLeft=getComputedStyle(vp).direction==='rtl'?-x:x})}
+$('vz').onchange=()=>{applyZoom();zCenter()};addEventListener('resize',()=>{if(!$('view').hidden)applyZoom()});
 $('vpan').onclick=()=>{V.pan=!V.pan;$('vpan').setAttribute('aria-pressed',V.pan);$('vpan').classList.toggle('pri',V.pan);$('vov').style.touchAction=V.pan?'auto':'none';$('vov').style.cursor=V.pan?'grab':'crosshair'};
 $('vcp').onclick=async()=>{await copy([...document.querySelectorAll('#vlist .res')].map(e=>'— '+e.dataset.p+' —\n'+e.querySelector('textarea').value).join('\n\n'));flash($('vcp'))};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('view').hidden)closeV()});
 const ov=$('vov');
-ov.onpointerdown=e=>{if(e.button>0||V.pan)return;ov.setPointerCapture(e.pointerId);const r=ov.getBoundingClientRect();
-  D={x:e.clientX-r.left,y:e.clientY-r.top,el:document.createElement('div')};D.x2=D.x;D.y2=D.y;D.el.className='box';ov.appendChild(D.el)};
-ov.onpointermove=e=>{if(!D)return;const r=ov.getBoundingClientRect();
-  D.x2=Math.min(Math.max(e.clientX-r.left,0),r.width);D.y2=Math.min(Math.max(e.clientY-r.top,0),r.height);
-  Object.assign(D.el.style,{left:Math.min(D.x,D.x2)+'px',top:Math.min(D.y,D.y2)+'px',width:Math.abs(D.x2-D.x)+'px',height:Math.abs(D.y2-D.y)+'px'})};
-ov.onpointerup=()=>{if(!D)return;const d=D;D=null;const r=ov.getBoundingClientRect();
-  if(Math.abs(d.x2-d.x)<14||Math.abs(d.y2-d.y)<10){d.el.remove();return}
+/* ٢١٤: رسم المربع بقى أمتن — لو الماوس اتساب برّه أو المتصفح لغى السحبة، المربع بيتقفل ويتقري بدل ما يفضل معلّق
+   ومربعات معلقة تتراكم؛ ومفيش تحديد نص أو سحب صورة بيبوّظ الرسم؛ ولو الصفحة مكبّرة وانت بترسم قرب الطرف بتتحرك لوحدها */
+function dPos(e){const r=ov.getBoundingClientRect();return[Math.min(Math.max(e.clientX-r.left,0),r.width),Math.min(Math.max(e.clientY-r.top,0),r.height)]}
+function dDraw(){if(!D)return;Object.assign(D.el.style,{left:Math.min(D.x,D.x2)+'px',top:Math.min(D.y,D.y2)+'px',width:Math.abs(D.x2-D.x)+'px',height:Math.abs(D.y2-D.y)+'px'})}
+function dStopScroll(){if(D&&D.as){cancelAnimationFrame(D.as);D.as=0}}
+function dAuto(){if(!D)return;const vp=$('vpage'),r=vp.getBoundingClientRect(),m=36;let dx=0,dy=0;
+  if(D.cx<r.left+m)dx=-1;else if(D.cx>r.right-m)dx=1;if(D.cy<r.top+m)dy=-1;else if(D.cy>r.bottom-m)dy=1;
+  if(!dx&&!dy){D.as=0;return}vp.scrollLeft+=dx*14;vp.scrollTop+=dy*14;
+  const o=ov.getBoundingClientRect();D.x2=Math.min(Math.max(D.cx-o.left,0),o.width);D.y2=Math.min(Math.max(D.cy-o.top,0),o.height);dDraw();D.as=requestAnimationFrame(dAuto)}
+function dEnd(ok){if(!D)return;const d=D;dStopScroll();D=null;try{ov.releasePointerCapture(d.id)}catch(_){}
+  const r=ov.getBoundingClientRect();
+  if(!ok||Math.abs(d.x2-d.x)<14||Math.abs(d.y2-d.y)<10){d.el.remove();return}
   const fr={x0:Math.min(d.x,d.x2)/r.width,x1:Math.max(d.x,d.x2)/r.width,y0:Math.min(d.y,d.y2)/r.height,y1:Math.max(d.y,d.y2)/r.height};
   Object.assign(d.el.style,{left:fr.x0*100+'%',top:fr.y0*100+'%',width:(fr.x1-fr.x0)*100+'%',height:(fr.y1-fr.y0)*100+'%'});
-  readRegion(fr,d.el,V.p,V.pg)};
+  readRegion(fr,d.el,V.p,V.pg)}
+ov.addEventListener('dragstart',e=>e.preventDefault());
+ov.onpointerdown=e=>{if(e.button>0||V.pan)return;if(D)dEnd(true);
+  if(e.pointerType==='mouse')e.preventDefault();try{const s=getSelection();s&&s.removeAllRanges()}catch(_){}
+  try{ov.setPointerCapture(e.pointerId)}catch(_){}
+  const[x,y]=dPos(e);D={id:e.pointerId,x,y,x2:x,y2:y,cx:e.clientX,cy:e.clientY,as:0,el:document.createElement('div')};D.el.className='box';ov.appendChild(D.el)};
+ov.onpointermove=e=>{if(!D||e.pointerId!==D.id)return;
+  if(e.pointerType==='mouse'&&!(e.buttons&1)){dEnd(true);return}
+  D.cx=e.clientX;D.cy=e.clientY;[D.x2,D.y2]=dPos(e);dDraw();if(!D.as)D.as=requestAnimationFrame(dAuto)};
+ov.onpointerup=e=>{if(D&&e.pointerId===D.id){[D.x2,D.y2]=dPos(e);dEnd(true)}};
+ov.onpointercancel=e=>{if(D&&e.pointerId===D.id)dEnd(true)};
+ov.onlostpointercapture=e=>{if(D&&e.pointerId===D.id)dEnd(true)};
+addEventListener('pointerup',e=>{if(D&&e.pointerId===D.id)dEnd(true)});
+addEventListener('blur',()=>{if(D)dEnd(true)});
 async function regRead(pg,fr){
   if(gPri()){try{const c=await regionCanvas(pg,fr,1);try{const o=packRes(await gRes(c,false));o.gg=1;GV.pg++;gSt(GT.ok(GV.pg,GV.n));return o}finally{c.width=c.height=0}}
     catch(e){if(String(e&&e.message)===GT.empty)return{text:'',ft:null,conf:95,lw:[],nums:[],gg:1};gErr(e)}}
@@ -4982,5 +5004,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٥ · ١٥-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٦ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
