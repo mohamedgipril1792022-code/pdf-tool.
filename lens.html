@@ -289,6 +289,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.9rem}
 #vwrap{position:relative;width:100%}#vc{width:100%;height:auto;display:block}
 #vov{position:absolute;inset:0;cursor:crosshair;touch-action:none}
 .box{position:absolute;border:2px solid var(--gold);background:#C9A24B33;color:#12263F;font-weight:800;font-size:.85rem;padding:0 4px}
+.box .bx{position:absolute;top:-14px;left:-14px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#B3261E;color:#fff;font:800 15px/24px system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 4px #0006;z-index:2}
 #vlist{overflow:auto}
 .fx{display:flex;gap:8px;align-items:center}.fx button{min-height:30px;padding:2px 8px}
 .nr{margin-top:6px}.nr summary{cursor:pointer;font-weight:600;padding:4px 0}.nrl{display:flex;flex-direction:column;gap:6px;margin-top:4px}.nrr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:8px}.nrr.bad{border-color:var(--bad)}.nrr img{height:34px;max-width:40%;background:#fff;border-radius:4px}.nrr input{width:9.5em;min-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:2px 6px;font:inherit}.nrr .bdg{font-size:.85rem}.nrr.ok .bdg{color:var(--ok)}.nrr.bad .bdg{color:var(--bad)}.nrr button{min-height:34px;padding:2px 10px}
@@ -1991,7 +1992,7 @@ async function openV(p){
   const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:1600/v0.width}),c=$('vc');
   c.width=Math.round(v.width);c.height=Math.round(v.height);
   await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;applyZoom();
-  S.regs.filter(r=>r.p===p).forEach(r=>{r.box=mkBox(r.fr,r.n);$('vov').appendChild(r.box)});
+  S.regs.filter(r=>r.p===p).forEach(r=>{r.box=mkBox(r.fr,r.n);boxX(r.box,r.label);$('vov').appendChild(r.box)});
 }
 function closeV(){$('view').hidden=true;document.body.style.overflow='';if(GD.on){S.gx=GD.i<GD.list.length;gdEnd()}}
 $('vclose').onclick=closeV;$('vprev').onclick=()=>openV(V.p-1);$('vnext').onclick=()=>openV(V.p+1);
@@ -2019,7 +2020,7 @@ async function regRead(pg,fr){
   return packRes(await readSmart(k=>regionCanvas(pg,fr,k),'6'));
 }
 function readRegion(fr,box,p,pg){
-  const n=S.rc[p]=(S.rc[p]||0)+1,label=p+' — منطقة '+n;box.textContent=n;
+  const n=S.rc[p]=(S.rc[p]||0)+1,label=p+' — منطقة '+n;box.textContent=n;boxX(box,label);
   const reg={p,n,fr,label,box};S.regs.push(reg);
   const gd=GD.on,card=addCard(gd?$('pages'):$('vlist'),label,'جاري القراءة…',()=>regDel(label));
   $('out').hidden=false;if(gd){try{sortPages()}catch(e){}}else card.scrollIntoView({block:'nearest'});
@@ -2237,6 +2238,14 @@ async function saveNow(){
   try{if(MODE==='p')histSched()}catch(e){}
 }
 function regDel(label){const i=S.regs.findIndex(r=>r.label===label);if(i>=0){S.regs[i].box&&S.regs[i].box.remove();S.regs.splice(i,1)}save()}
+/* ٢١٢ (لينس ١٩٤): علامة ✕ على كل مربع تحديد جوه الصفحة — تمسح المربع ده بس وقراءته (من غير ما تمسح باقي القراءات) */
+function boxX(box,label){const b=document.createElement('button');b.type='button';b.className='bx';b.textContent='✕';b.title='امسح المربع ده';b.setAttribute('aria-label','امسح مربع '+label);
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();e.preventDefault();
+    document.querySelectorAll('.res').forEach(c=>{if(c.dataset.p===label)c.remove()});
+    document.querySelectorAll('#vgl .vgp').forEach(v=>{const t=v.querySelector('b');if(t&&t.textContent===label)v.remove()});
+    if(S.regs.some(r=>r.label===label))regDel(label);else{box.remove();save()}};
+  box.appendChild(b);return b}
 function mkBox(fr,n){const b=document.createElement('div');b.className='box';b.textContent=n;
   Object.assign(b.style,{left:fr.x0*100+'%',top:fr.y0*100+'%',width:(fr.x1-fr.x0)*100+'%',height:(fr.y1-fr.y0)*100+'%'});return b}
 function restore(st){
@@ -4968,5 +4977,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٣ · ١٤-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٤ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
