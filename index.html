@@ -394,7 +394,7 @@ body{display:flex;flex-direction:column}
 #tabs button svg{flex:none}
 #tabs button[aria-selected="true"]{background:#ffffff1a;color:#C9A24B}
 #tabs button[data-k=tools]{display:none}
-@media (max-width:899px){#tabs button[data-k=sp],#tabs button[data-k=nk],#tabs button[data-k=rp],#tabs button[data-k=bk]{display:none}#tabs button[data-k=tools]{display:flex}
+@media (max-width:899px){#tabs button[data-k=sp],#tabs button[data-k=nk],#tabs button[data-k=rp],#tabs button[data-k=bk],#tabs button[data-k=ag]{display:none}#tabs button[data-k=tools]{display:flex}
 #tabs button[data-k=gs]{order:1}#tabs button[data-k=pdf]{order:2}#tabs button[data-k=xl]{order:3}#tabs button[data-k=lens]{order:4}#tabs button[data-k=tools]{order:5}}
 @media (max-width:560px){#tabs{gap:2px}#tabs button{font-size:.6rem;padding:5px 1px;min-height:50px}#tabs button svg{width:20px;height:20px}}
 #views{flex:1;min-height:0;position:relative}
@@ -431,9 +431,10 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="lens" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M21 21l-6-6"/></svg>PDF Lens</button>
 <button role="tab" data-k="rp" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>طباعة الرول</button>
 <button role="tab" data-k="bk" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>النسخة الاحتياطية</button>
+<button role="tab" data-k="ag" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>الأجندة</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="١٥ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢١٦</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="١٦ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢١٧</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -443,6 +444,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <iframe data-k="lens" title="PDF Lens" allow="camera;clipboard-read;clipboard-write"></iframe>
 <iframe data-k="rp" title="طباعة الرول"></iframe>
 <iframe data-k="bk" title="النسخة الاحتياطية"></iframe>
+<iframe data-k="ag" title="الأجندة"></iframe>
 <iframe data-k="gs" title="البحث العام"></iframe>
 <iframe data-k="xm" title="فلتر المرافعة"></iframe>
 <iframe data-k="xa" title="فلتر الأحكام"></iframe>
@@ -6220,6 +6222,385 @@ $('dt').onclick=run('s2',()=>B().detect());$('sd').onclick=run('s2',()=>B().send
 bkRefresh();addEventListener('message',e=>{if(e.data==='bk-refresh')bkRefresh()});
 <@@/script></body></html>
 </script>
+<script id="tpl-ag" type="text/plain"><!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأجندة</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#18202b;--mut:#5d6672;--line:#d8d0bf;--a:#12263F;--afg:#fff;--g:#C9A24B;--hi:#fff4d6;--bad:#b3261e;--ok:#2e7d4f;--th:#ece7dc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--card:#17212d;--ink:#e7ecf2;--mut:#9aa6b2;--line:#2c3a48;--a:#C9A24B;--afg:#12263F;--hi:#3a3115;--bad:#ff8a7a;--ok:#6fd09a;--th:#22303e}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 DigAng,HD,Cairo,Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+button{min-height:40px;padding:6px 14px;border:0;border-radius:10px;background:var(--a);color:var(--afg);font-weight:700;cursor:pointer}
+button.s{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.d{background:transparent;color:var(--bad);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input,select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
+header{background:#12263F;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font:700 22px/1.2 "Traditional Arabic","Noto Naskh Arabic",serif;color:#fff}
+#ver{background:transparent;border:1px solid #ffffff55;color:#C9A24B;font-size:13px;min-height:30px;padding:2px 10px}
+header .sp{flex:1}
+header button{background:#C9A24B;color:#12263F}
+header button.s{color:#fff;border-color:#ffffff55;background:transparent}
+#bar{padding:8px 14px;font-size:14px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#bar.warn{background:var(--hi);color:var(--ink);font-weight:700}
+nav#parts{display:flex;gap:6px;padding:8px 14px 0;flex-wrap:wrap}
+nav#parts button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;font-size:16px}
+nav#parts button.on{background:var(--a);color:var(--afg)}
+nav#parts small{font-weight:400;opacity:.8}
+#wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;padding:0 14px 30px;border-top:3px solid var(--a)}
+@media(max-width:760px){#wrap{grid-template-columns:minmax(0,1fr)}#days{max-height:220px;position:static!important}}
+#days{background:var(--card);border:1px solid var(--line);border-radius:0 0 12px 12px;padding:8px;max-height:calc(100vh - 170px);overflow:auto;position:sticky;top:0}
+#days h4{margin:10px 6px 4px;font-size:14px;color:var(--mut)}
+#days button{display:flex;justify-content:space-between;width:100%;background:transparent;color:var(--ink);font-weight:500;border-radius:8px;min-height:38px}
+#days button.on{background:var(--a);color:var(--afg)}
+#days button.td{outline:2px solid var(--g)}
+#days .n{font-size:13px;opacity:.75}
+#day{padding-top:12px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--mut)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 17px/2 "Traditional Arabic","Noto Naskh Arabic",serif}
+.hd span.v{font-weight:400;border-bottom:1.5px dotted currentColor;padding:0 10px;min-width:110px;display:inline-block;text-align:center}
+.st{text-align:center;margin:4px 0 10px}
+.st b{display:inline-block;border:2px solid currentColor;border-radius:10px;padding:0 24px;font:700 19px/1.7 "Traditional Arabic","Noto Naskh Arabic",serif}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+table.r{width:100%;border-collapse:collapse;font:15px/1.4 "Traditional Arabic","Noto Naskh Arabic",serif}
+table.r th,table.r td{border:1.2px solid var(--ink);text-align:center;padding:2px 4px}
+table.r th{background:var(--th)}
+table.r td.no{font-weight:700;white-space:nowrap}
+table.r td input{width:100%;border:0;background:transparent;min-height:32px;padding:2px;text-align:center;border-radius:4px;font:inherit}
+table.r td input:focus{background:var(--hi)}
+table.r td.auto input{color:var(--mut);font-style:italic}
+table.r tr.hit td{background:var(--hi)}
+table.r td.x,table.r th.x{width:64px;white-space:nowrap}
+table.r td.x button{min-height:32px;padding:0 6px;background:transparent;color:var(--bad);border:0}table.r td.x button[data-ed]{color:var(--ink)}
+.gs{color:var(--g);font-weight:700;cursor:help}
+.none{color:var(--mut);text-align:center;padding:8px}
+.scroll{overflow-x:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(640px,94vw);width:100%;padding:18px}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px}
+.f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 10px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{min-height:1.4em;font-weight:700;margin-top:8px;white-space:pre-line}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+#res .it{display:flex;justify-content:space-between;gap:10px;padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
+#res .it:hover{background:var(--hi)}
+.hint{color:var(--mut);font-size:14px}
+#aM{white-space:pre-line}
+#log li{font-size:14px;margin-bottom:4px}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff;color:#000}
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ .pg{width:210mm;height:296mm;padding:10mm 11mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;font-family:"Traditional Arabic","Noto Naskh Arabic",serif;color:#000;background:#fff}
+ .pg .wm{position:absolute;top:120mm;left:0;right:0;text-align:center;font-size:30mm;font-weight:700;opacity:.06;transform:rotate(-25deg)}
+ .pg .hd{font-size:13pt;display:flex;justify-content:space-between}
+ .pg .hd span.v{min-width:42mm}
+ .pg .st b{font-size:15pt;border:1.5pt solid #000}
+ .pg table{width:100%;border-collapse:collapse;font-size:10.5pt}
+ .pg th,.pg td{border:1pt solid #000;text-align:center;height:7.6mm;padding:0 1.5mm}
+ .pg th{background:#eee;height:7mm}
+ .pg td.no{font-weight:700}
+ .pg .cv{height:100%;border:3pt double #000;border-radius:6mm;text-align:center;padding-top:95mm}
+ .pg .cv h1{font-size:34pt;margin:0 0 4mm}.pg .cv p{font-size:15pt;margin:2mm}
+ .pg .dv{height:100%;border:3pt double #000;border-radius:6mm;text-align:center;padding-top:118mm;font-size:52pt;font-weight:700}
+ .pg .inf{border:2.5pt double #000;border-radius:5mm;padding:12mm 14mm;margin-top:35mm;font-size:16pt;line-height:2.6}
+ .pg .inf b{display:inline-block;width:42mm}
+ .pg .inf span{display:inline-block;min-width:110mm;border-bottom:1.2pt dotted #000;text-align:center;font-weight:700}
+}
+</style></head>
+<body>
+<header>
+ <h1>📅 الأجندة</h1>
+ <button id="ver" type="button" aria-label="النسخة"></button>
+ <span class="sp"></span>
+ <button id="bInfo" type="button">👤 بيانات العضو</button>
+ <button id="bSearch" class="s" type="button">🔍 بحث</button>
+ <button id="bPrint" class="s" type="button">🖨 طباعة</button>
+ <button id="bMore" class="s" type="button">⋯ نسخة احتياطية وغيره</button>
+ <input id="fImp" type="file" accept=".json,application/json" hidden>
+</header>
+<div id="bar"></div>
+<nav id="parts"></nav>
+<div id="wrap"><aside id="days"></aside><section id="day"></section></div>
+
+<dialog id="dInfo"><h3>بيانات العضو</h3>
+ <div class="f">
+  <label for="iName">اسم العضو</label><input id="iName">
+  <label for="iMob">رقم الموبايل</label><input id="iMob" inputmode="tel" dir="ltr">
+  <label for="iSec">القطاع</label><input id="iSec">
+  <label for="iDept">القسم</label><input id="iDept">
+  <label for="iCirc">الدائرة</label><input id="iCirc">
+  <label for="iCourt">المحكمة</label><input id="iCourt">
+  <label for="iYear">العام القضائي</label><input id="iYear" placeholder="٢٠٢٦ / ٢٠٢٧">
+ </div>
+ <p class="hint">المحكمة والدائرة بيتكتبوا في رأس كل صفحة. الاسم والموبايل والقطاع والقسم والدائرة في صفحة البيانات اللي بعد الغلاف.</p>
+ <div class="row"><button id="iSave" type="button">حفظ</button><button class="s" type="button" data-close>إلغاء</button></div>
+</dialog>
+
+<dialog id="dSearch"><h3>بحث برقم الدعوى</h3>
+ <div class="row" style="margin-top:0"><input id="sNo" placeholder="رقم الدعوى" inputmode="numeric" style="flex:2"><input id="sYr" placeholder="السنة" inputmode="numeric" style="flex:1"><button id="sGo" type="button">بحث</button></div>
+ <div id="res"></div>
+ <div class="row"><button class="s" type="button" data-close>قفل</button></div>
+</dialog>
+
+<dialog id="dPrint"><h3>طباعة</h3>
+ <div class="row" style="margin-top:0;flex-direction:column;align-items:stretch">
+  <button id="pDay" type="button">اليوم المفتوح</button>
+  <button id="pMonth" class="s" type="button">الشهر المفتوح (الجزء ده)</button>
+  <button id="pAll" class="s" type="button">الأجندة كلها (الغلاف وبيانات العضو والأجزاء التلاتة)</button>
+  <button id="pBlank" class="s" type="button">الغلاف وبيانات العضو والفواصل بس</button>
+ </div>
+ <p class="hint">من شاشة الطباعة تقدر تختار «حفظ PDF».</p>
+ <div class="msg" id="pMsg"></div>
+ <div class="row"><button class="s" type="button" data-close>قفل</button></div>
+</dialog>
+
+<dialog id="dMore"><h3>نسخة احتياطية وغيره</h3>
+ <div class="row" style="margin-top:0;flex-direction:column;align-items:stretch">
+  <button id="mBak" type="button">⬇ تنزيل نسخة احتياطية من الأجندة</button>
+  <button id="mImp" class="s" type="button">📥 استيراد ملف (نسخة أجندة أو نسخة pdf tools الاحتياطية)</button>
+  <button id="mSeed" class="s" type="button">🔄 هات تاني كل الرولات اللي في البرنامج دلوقتي</button>
+ </div>
+ <p class="hint" id="mWhere"></p>
+ <p class="hint" style="margin-bottom:2px">آخر الرولات اللي اتكتبت في الأجندة:</p>
+ <ul id="log" style="margin:0;padding-inline-start:20px;max-height:180px;overflow:auto"></ul>
+ <div class="row"><button class="s" type="button" data-close>قفل</button></div>
+</dialog>
+
+<dialog id="dAsk"><h3 id="aT"></h3><p id="aM"></p><div class="row"><button id="aYes" type="button">تمام</button><button id="aNo" class="s" type="button">إلغاء</button></div></dialog>
+
+<dialog id="dAdd"><h3 id="nT">إضافة قضية</h3>
+ <div class="f">
+  <label for="nSub">الجزء</label><select id="nSub"></select>
+  <label for="nRoll">رقم الرول</label><input id="nRoll" inputmode="numeric">
+  <label for="nNo">رقم الدعوى</label><input id="nNo" inputmode="numeric">
+  <label for="nYr">السنة</label><input id="nYr" inputmode="numeric">
+  <label for="nPl">المدعي</label><input id="nPl">
+  <label for="nDf">المدعى عليه</label><input id="nDf">
+  <label for="nPrev">الجلسة السابقة</label><input id="nPrev" placeholder="يوم/شهر/سنة">
+  <label for="nDec">القرار</label><input id="nDec">
+ </div>
+ <div class="msg" id="nMsg"></div>
+ <div class="row"><button id="nSave" type="button">حفظ</button><button class="s" type="button" data-close>إلغاء</button></div>
+</dialog>
+
+<dialog id="dNewDay"><h3>جلسة جديدة</h3>
+ <div class="f"><label for="ndDate">التاريخ</label><input id="ndDate" type="date"></div>
+ <div class="row"><button id="ndGo" type="button">فتح</button><button class="s" type="button" data-close>إلغاء</button></div>
+</dialog>
+
+<div id="print"></div>
+
+<script>
+{
+'use strict';
+const VER={n:1,d:'16-12-2026',made:'2026-12-16T20:30:00+02:00',notes:['أول نسخة جوه pdf tools (البرنامج ٢١٧): أي رول مفوضين أو مرافعة أو أحكام بيتفتح بيتكتب هنا لوحده حسب تاريخه ونوعه.','التحضير (تسجيل/متنوع)، المرافعة (عاجل متنوع، عاجل تسجيل، موضوعي متنوع أ وب، موضوعي تسجيل)، الأحكام.','إضافة وتعديل وحذف القضايا، بحث، طباعة، ونسخة احتياطية.','مسح الرول من pdf tools (بإيدك أو التنظيف بعد ١٢ شهر) مش بيمسح حاجة من الأجندة.']};
+const A=window.parent.AG;
+const $=id=>document.getElementById(id);
+const AR=s=>String(s==null?'':s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const EN=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const PARTS=[
+ {k:'t',name:'التحضير',title:'التحضير',subs:['تسجيل','متنوع']},
+ {k:'m',name:'المرافعة',title:'المرافعة',subs:['عاجل متنوع','عاجل تسجيل','موضوعي متنوع (أ)','موضوعي متنوع (ب)','موضوعي تسجيل']},
+ {k:'a',name:'الأحكام',title:'الأحكام',subs:['']}
+];
+const PK={};PARTS.forEach(p=>PK[p.k]=p);
+let S=null;
+let ui={p:'t',d:'',hit:''};
+try{const o=JSON.parse(localStorage.getItem('ag:ui')||'{}');if(PK[o.p])ui.p=o.p}catch(e){}
+const iso=s=>A.iso(s),numNorm=x=>A.numNorm(x);
+const dObj=i=>{const [y,m,d]=i.split('-').map(Number);return new Date(y,m-1,d)};
+const dayName=i=>DAYS[dObj(i).getDay()];
+const dTxt=i=>{if(!i)return '';const [y,m,d]=i.split('-').map(Number);return AR(d+'/'+m+'/'+y)};
+const todayIso=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const prevTxt=v=>{const i=iso(v);return i?dTxt(i):AR(v||'')};
+const save=()=>{IDX=null;A.save()};
+function bar(){const i=A.info();const b=$('bar');
+ if(i.err){b.className='warn';b.textContent='⚠ '+i.err;return}
+ b.className='';const n=Object.keys(S.entries).length;
+ b.textContent=n?('فيها '+AR(n)+' قضية. أي رول تفتحه في «رول PDF» أو «رول إكسيل» بيتكتب هنا لوحده. مسح الرول من البرنامج مش بيمسحه من هنا.'):'';}
+
+/* ===== الجلسة السابقة التلقائية ===== */
+let IDX=null;
+function caseIdx(){if(IDX)return IDX;IDX={};for(const x of Object.values(S.entries)){const k=x.no+'|'+x.yr;(IDX[k]=IDX[k]||[]).push(x.d)}for(const k in IDX)IDX[k]=[...new Set(IDX[k])].sort();return IDX}
+function view(e){const ed=S.edits[e.id]||{};const v=Object.assign({},e,ed);v.prevAuto=false;
+ if(!v.prev&&ed.prev===undefined){const L=caseIdx()[e.no+'|'+e.yr]||[];let best='';for(const d of L){if(d<e.d)best=d;else break}if(best){v.prev=best;v.prevAuto=true}}
+ return v}
+
+/* ===== العرض ===== */
+function byPart(p){return Object.values(S.entries).filter(e=>e.p===p)}
+function render(){
+ bar();
+ const all=Object.values(S.entries);
+ $('parts').innerHTML=PARTS.map(p=>{const n=new Set(all.filter(e=>e.p===p.k).map(e=>e.d)).size;return `<button type="button" data-p="${p.k}" class="${ui.p===p.k?'on':''}">${p.name} <small>(${AR(n)} جلسة)</small></button>`}).join('');
+ const es=byPart(ui.p),dates=[...new Set(es.map(e=>e.d))].sort();
+ if(ui.d&&!dates.includes(ui.d)&&!ui.newDay)ui.d='';
+ if(!ui.d){const t=todayIso();ui.d=dates.find(d=>d>=t)||dates[dates.length-1]||''}
+ const cnt={};es.forEach(e=>cnt[e.d]=(cnt[e.d]||0)+1);
+ let h='<button type="button" class="s" id="bNewDay" style="justify-content:center;margin-bottom:6px">＋ جلسة جديدة</button>',mon='';const t=todayIso();
+ const ds=dates.slice();if(ui.newDay&&ui.d&&!ds.includes(ui.d)){ds.push(ui.d);ds.sort()}
+ for(const d of ds){const mk=d.slice(0,7);if(mk!==mon){mon=mk;const [y,m]=mk.split('-');h+=`<h4>${MONTHS[+m-1]} ${AR(y)}</h4>`}
+  h+=`<button type="button" data-d="${d}" class="${d===ui.d?'on':''} ${d===t?'td':''}"><span>${dayName(d)} ${dTxt(d)}</span><span class="n">${AR(cnt[d]||0)}</span></button>`}
+ if(!ds.length)h+='<p class="hint" style="padding:6px">مفيش جلسات لسه.</p>';
+ $('days').innerHTML=h;
+ renderDay();
+}
+function rowsOf(p,d){const o={};for(const e of byPart(p))if(e.d===d)(o[e.sub||'']||(o[e.sub||'']=[])).push(view(e));for(const k in o)o[k].sort((a,b)=>(+EN(a.m)||1e9)-(+EN(b.m)||1e9)||(+a.no||0)-(+b.no||0));return o}
+function subsOf(p,o){const P=PK[p];const extra=Object.keys(o).filter(k=>!P.subs.includes(k));return P.subs.concat(extra)}
+function subTitle(p,s){return PK[p].title+(s?' — '+s:'')}
+function head(d){const M=S.member;return `<div class="hd"><div>محكمة/ <span class="v">${esc(M.court)}</span><br>دائرة / <span class="v">${esc(M.circ)}</span></div><div>يوم : <span class="v">${d?dayName(d):''}</span><br>الموافق : <span class="v">${dTxt(d)}</span></div></div>`}
+const TH0=`<thead><tr><th rowspan="2" style="width:8%">رقم الرول</th><th rowspan="2" style="width:14%">رقم الدعوى</th><th colspan="2">الخصوم</th><th rowspan="2" style="width:13%">الجلسة السابقة</th><th rowspan="2" style="width:20%">القرار</th></tr><tr><th style="width:23%">المدعي</th><th style="width:22%">المدعى عليه</th></tr></thead>`;
+const TH=TH0,THE=TH0.replace('القرار</th></tr>','القرار</th><th rowspan="2" class="x"></th></tr>');
+const caseTxt=v=>AR(v.no)+(v.yr?' / '+AR(v.yr):'');
+function renderDay(){
+ const box=$('day');
+ if(!Object.keys(S.entries).length&&!ui.newDay){box.innerHTML=`<div class="empty"><p style="font-size:20px;font-weight:700;margin:0 0 8px">الأجندة فاضية</p><p>افتح أي رول في «رول PDF» (المفوضين أو المرافعة أو الأحكام) أو «رول إكسيل»، وقضاياه هتتكتب هنا لوحدها في يومها.</p></div>`;return}
+ const d=ui.d;if(!d){box.innerHTML=`<div class="empty">مفيش جلسات في ${PK[ui.p].name} لسه.</div>`;return}
+ const o=rowsOf(ui.p,d);
+ let h=`<div class="tools"><button type="button" class="s" id="bPrDay">🖨 طباعة اليوم ده</button><button type="button" class="d" id="bDelDay">حذف الجلسة دي من ${PK[ui.p].name}</button></div>`;
+ for(const s of subsOf(ui.p,o)){
+  const rs=o[s]||[];
+  h+=`<div class="sheet">${head(d)}<div class="st"><b>${esc(subTitle(ui.p,s))}</b></div>`;
+  if(rs.length){h+=`<div class="scroll"><table class="r">${THE}<tbody>`;
+   for(const v of rs)h+=`<tr data-id="${esc(v.id)}" class="${ui.hit===v.id?'hit':''}"><td>${AR(v.m)}${v.guess&&!v.man?' <span class="gs" title="الرول مكتوبش فيه الجزء ده، فحطيتها هنا. لو مكانها غلط عدّلها من ✎">؟</span>':''}</td><td class="no">${caseTxt(v)}</td><td>${esc(v.pl)}</td><td>${esc(v.df)}</td><td class="${v.prevAuto?'auto':''}"><input data-f="prev" value="${esc(prevTxt(v.prev))}" aria-label="الجلسة السابقة" title="${v.prevAuto?'متملية لوحدها من آخر ظهور للقضية':''}"></td><td><input data-f="dec" value="${esc(v.dec)}" aria-label="القرار"></td><td class="x"><button type="button" data-ed="${esc(v.id)}" aria-label="تعديل" title="تعديل">✎</button><button type="button" data-del="${esc(v.id)}" aria-label="حذف" title="حذف">✕</button></td></tr>`;
+   h+='</tbody></table></div>'}
+  else h+='<div class="none">مفيش قضايا في الجزء ده.</div>';
+  h+=`<div class="row"><button type="button" class="s" data-add="${esc(s)}">＋ إضافة قضية</button></div></div>`;
+ }
+ box.innerHTML=h;
+ const hit=box.querySelector('tr.hit');if(hit)hit.scrollIntoView({block:'center'});
+}
+function keepUi(){try{localStorage.setItem('ag:ui',JSON.stringify({p:ui.p}))}catch(e){}}
+$('parts').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;ui.p=b.dataset.p;ui.d='';ui.hit='';ui.newDay=0;keepUi();render()};
+$('days').onclick=e=>{if(e.target.closest('#bNewDay')){$('ndDate').value=ui.d||todayIso();$('dNewDay').showModal();return}const b=e.target.closest('[data-d]');if(!b)return;ui.d=b.dataset.d;ui.hit='';render()};
+$('day').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const id=i.closest('tr').dataset.id;const ed=S.edits[id]||(S.edits[id]={});
+ let v=i.value.trim();if(i.dataset.f==='prev'){const x=iso(v);v=x?x.split('-').map(Number).reverse().join('/'):EN(v)}ed[i.dataset.f]=v;save();renderDay()});
+$('day').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-del]');
+ if(del){const id=del.dataset.del,x=S.entries[id];if(!x)return;if(await ask('حذف قضية',`تحذف الدعوى ${caseTxt(x)} من جلسة ${dayName(x.d)} ${dTxt(x.d)}؟\nلو نفس الرول اتفتح تاني مش هترجع.`)){delete S.entries[id];delete S.edits[id];S.gone[id]=1;save();render()}return}
+ const ed=e.target.closest('[data-ed]');
+ if(ed){openCase(ed.dataset.ed);return}
+ const add=e.target.closest('[data-add]');
+ if(add){openCase('',add.dataset.add);return}
+ if(e.target.closest('#bPrDay')){doPrint('day');return}
+ if(e.target.closest('#bDelDay')){const ids=byPart(ui.p).filter(x=>x.d===ui.d).map(x=>x.id);if(!ids.length)return;if(await ask('حذف جلسة',`تحذف ${AR(ids.length)} قضية من ${PK[ui.p].name} يوم ${dayName(ui.d)} ${dTxt(ui.d)}؟`)){ids.forEach(id=>{delete S.entries[id];delete S.edits[id];S.gone[id]=1});ui.d='';save();render()}}
+});
+let EDID='';
+const NF=['nRoll','nNo','nYr','nPl','nDf','nPrev','nDec'];
+function openCase(id,sub,msg){EDID=id||'';const x=id?view(S.entries[id]):null;const P=PK[ui.p];
+ const subs=P.subs.concat(x&&!P.subs.includes(x.sub)?[x.sub]:[]);
+ $('nSub').innerHTML=subs.map(s=>`<option value="${esc(s)}">${esc(subTitle(ui.p,s))}</option>`).join('');$('nSub').value=x?x.sub:(sub!=null?sub:P.subs[0]);
+ const one=P.subs.length<2&&!(x&&x.sub);$('nSub').hidden=one;document.querySelector('label[for=nSub]').hidden=one;
+ const vals=x?[AR(x.m),AR(x.no),AR(x.yr),x.pl,x.df,x.prev&&!x.prevAuto?prevTxt(x.prev):'',x.dec]:['','','','','','',''];
+ NF.forEach((k,i)=>$(k).value=vals[i]);const dd=ui.d||todayIso();$('nT').textContent=x?'تعديل الدعوى '+caseTxt(x):'إضافة قضية — '+dayName(dd)+' '+dTxt(dd);
+ $('nMsg').textContent=msg||'';$('nMsg').className='msg';$('dAdd').showModal()}
+$('nSave').onclick=()=>{const no=numNorm($('nNo').value),yr=numNorm($('nYr').value);const bad=t=>{$('nMsg').textContent=t;$('nMsg').className='msg bad'};
+ if(!no)return bad('اكتب رقم الدعوى.');
+ const d=EDID?S.entries[EDID].d:(ui.d||todayIso()),id=ui.p+'|'+d+'|'+no+'|'+yr;
+ if(S.entries[id]&&id!==EDID)return bad('الدعوى دي موجودة في اليوم ده.');
+ const pv=iso($('nPrev').value),f={m:numNorm($('nRoll').value),pl:$('nPl').value.trim(),df:$('nDf').value.trim(),prev:pv?pv.split('-').map(Number).reverse().join('/'):EN($('nPrev').value.trim()),dec:$('nDec').value.trim()};
+ const sub=$('nSub').value;
+ if(EDID){const old=S.entries[EDID];let ed=S.edits[EDID]||{};
+  if(id!==EDID){const nw=Object.assign({},old,{id,no,yr,src:'hand',fs:{}});delete S.entries[EDID];delete S.edits[EDID];S.gone[EDID]=1;delete S.gone[id];S.entries[id]=nw;ed=Object.assign({},ed)}
+  for(const k in f){if(k==='prev'&&!f.prev&&!old.prev){delete ed.prev;continue}if(f[k]!==(old[k]||''))ed[k]=f[k];else delete ed[k]}
+  const e=S.entries[id];if(sub!==e.sub){e.sub=sub;e.man=1;e.guess=0}
+  if(Object.keys(ed).length)S.edits[id]=ed;else delete S.edits[id];ui.hit=id}
+ else{delete S.gone[id];S.entries[id]=Object.assign({id,p:ui.p,sub,d,no,yr,next:'',note:'',src:'hand',man:1,fs:{}},f);ui.hit=id}
+ ui.d=d;ui.newDay=0;save();$('dAdd').close();render()};
+$('ndGo').onclick=()=>{const d=$('ndDate').value;if(!iso(d))return;ui.d=iso(d);ui.newDay=1;$('dNewDay').close();
+ render();if(!byPart(ui.p).some(x=>x.d===ui.d))openCase('',null,'أضف أول قضية في الجلسة دي.')};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+
+function ask(t,m,only){return new Promise(res=>{$('aT').textContent=t;$('aM').textContent=m;$('aNo').hidden=!!only;const d=$('dAsk');
+ const done=v=>{d.close();$('aYes').onclick=$('aNo').onclick=null;d.oncancel=null;res(v)};$('aYes').onclick=()=>done(true);$('aNo').onclick=()=>done(false);d.oncancel=()=>done(false);d.showModal()})}
+
+/* ===== النسخة ===== */
+$('ver').textContent='نسخة '+AR(VER.n)+' · '+AR(VER.d);
+$('ver').onclick=()=>{const t=new Date(VER.made);let h='';try{h=t.toLocaleString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){h=AR(VER.d)}
+ ask('الأجندة — نسخة '+AR(VER.n),'اتعملت '+h+'.\n'+VER.notes.join('\n'),true)};
+
+/* ===== بيانات العضو ===== */
+const MF={iName:'name',iMob:'mob',iSec:'sec',iDept:'dept',iCirc:'circ',iCourt:'court',iYear:'year'};
+$('bInfo').onclick=()=>{for(const k in MF)$(k).value=S.member[MF[k]]||'';$('dInfo').showModal()};
+$('iSave').onclick=()=>{for(const k in MF)S.member[MF[k]]=$(k).value.trim();save();$('dInfo').close();render()};
+
+/* ===== نسخة احتياطية واستيراد ===== */
+$('bMore').onclick=()=>{const i=A.info();$('mWhere').textContent=i.where?'الأجندة محفوظة في: '+i.where+'.':'';
+ $('log').innerHTML=(S.log||[]).slice(0,25).map(l=>`<li>${esc(l.file)} — ${l.kind==='all'?'':'اتضاف '+AR(l.add)+(l.upd?'، اتحدّث '+AR(l.upd):'')+(l.rm?'، اتشال '+AR(l.rm):'')}${l.kind==='all'?'اتضاف '+AR(l.add):''} <span class="hint">${AR(new Date(l.at).toLocaleDateString('en-GB'))}</span></li>`).join('')||'<li class="hint">لسه مفيش.</li>';
+ $('dMore').showModal()};
+function todayName(){return 'نسخة الأجندة '+todayIso()+'.json'}
+$('mBak').onclick=async()=>{await A.flush();const txt=JSON.stringify(S);
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=todayName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){await ask('نسخة احتياطية','ماقدرتش أنزّل الملف هنا.',true)}};
+$('mImp').onclick=()=>$('fImp').click();
+$('mSeed').onclick=async()=>{const r=A.seedAll(true);$('dMore').close();render();await ask('تم','قريت '+AR(r.n)+' رول من البرنامج، واتضاف منهم '+AR(r.add)+' قضية جديدة. القضايا اللي إنت حذفتها مارجعتش، وتعديلاتك زي ما هي.',true)};
+$('fImp').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;$('dMore').close();
+ let o;const txt=await f.text();
+ if(/^TSBK1/.test(txt)){await ask('مقدرتش أستورد','دي النسخة المشفرة بتاعة تليجرام. هات النسخة العادية: من «النسخة الاحتياطية» ← «⬇ تنزيل نسخة دلوقتي».',true);return}
+ try{o=JSON.parse(txt)}catch(x){await ask('مقدرتش أستورد','الملف ده مش نسخة سليمة.',true);return}
+ if(o&&o.app==='pdf-agenda'){const n=A.merge(o);render();await ask('تم','اتضاف من النسخة '+AR(n)+' قضية مكانتش موجودة. اللي موجود عندك فضل زي ما هو.',true);return}
+ const recs=Array.isArray(o)?o:(o&&Array.isArray(o.gs)?o.gs:null);
+ if(o&&o.ag&&o.ag.app==='pdf-agenda')A.merge(o.ag);
+ if(!recs||!recs.some(r=>r&&A.KIND2PART[r.kind])){render();await ask(o&&o.ag?'تم':'مقدرتش أستورد',o&&o.ag?'اتدمجت الأجندة اللي في النسخة.':'الملف ده مفيهوش رولات مفوضين ولا مرافعة ولا أحكام.',true);return}
+ let add=0,upd=0,n=0;for(const r of recs){const x=A.feed(r.kind,r);if(x){n++;add+=x.add;upd+=x.upd}}
+ render();await ask('تم الاستيراد','قريت '+AR(n)+' رول: اتضاف '+AR(add)+' قضية واتحدّث '+AR(upd)+'.',true);
+};
+
+/* ===== البحث ===== */
+$('bSearch').onclick=()=>{$('dSearch').showModal();$('sNo').focus()};
+$('sNo').onkeydown=$('sYr').onkeydown=e=>{if(e.key==='Enter')search()};
+$('sGo').onclick=search;
+function search(){
+ const n=numNorm($('sNo').value),y=numNorm($('sYr').value);const R=$('res');
+ if(!n&&!y){R.innerHTML='<p class="hint">اكتب رقم الدعوى أو السنة.</p>';return}
+ const hits=Object.values(S.entries).filter(e=>(!n||e.no===n||e.no.split(/\s*\/\s*/).includes(n))&&(!y||e.yr===y||e.yr.endsWith(y)||y.endsWith(e.yr))).map(view).sort((a,b)=>a.d<b.d?-1:1);
+ if(!hits.length){R.innerHTML='<p class="hint">مفيش نتيجة.</p>';return}
+ R.innerHTML=`<p class="hint">${AR(hits.length)} ظهور</p>`+hits.map(v=>`<div class="it" data-id="${esc(v.id)}" role="button" tabindex="0"><span><b>${caseTxt(v)}</b> — ${esc(v.pl)}<br><span class="hint">${esc(subTitle(v.p,v.sub))}</span></span><span style="text-align:left">${dayName(v.d)} ${dTxt(v.d)}<br><span class="hint">${esc(v.dec)}</span></span></div>`).join('');
+}
+$('res').onclick=e=>{const it=e.target.closest('[data-id]');if(!it)return;const x=S.entries[it.dataset.id];if(!x)return;ui.p=x.p;ui.d=x.d;ui.hit=x.id;keepUi();$('dSearch').close();render()};
+
+/* ===== الطباعة: كل صفحة = يوم بجدول ٣٠ سطر ===== */
+const WM='<div class="wm">قضايا الدولة</div>';
+function pgTable(p,d,s,rows){
+ let h='';const N=30;const chunks=[];for(let i=0;i<Math.max(rows.length,1);i+=N)chunks.push(rows.slice(i,i+N));
+ for(const c of chunks){h+=`<div class="pg">${WM}${head(d)}<div class="st"><b>${esc(subTitle(p,s))}</b></div><table>${TH}<tbody>`;
+  for(let i=0;i<N;i++){const v=c[i];h+=v?`<tr><td>${AR(v.m)}</td><td class="no">${caseTxt(v)}</td><td>${esc(v.pl)}</td><td>${esc(v.df)}</td><td>${esc(prevTxt(v.prev))}</td><td>${esc(v.dec)}</td></tr>`:'<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'}
+  h+='</tbody></table></div>'}
+ return h}
+function dayPages(p,d){const o=rowsOf(p,d);let h='';for(const s of subsOf(p,o)){if((o[s]||[]).length)h+=pgTable(p,d,s,o[s])}return h}
+function coverPages(){const M=S.member;return `<div class="pg"><div class="cv"><p style="margin-bottom:14mm">هيئة قضايا الدولة</p><h1>الأجندة القضائية</h1><p>${M.year?'العام القضائي '+esc(AR(M.year)):''}</p><p>${esc(M.name)}</p></div></div>`+
+ `<div class="pg">${WM}<div class="inf">${[['اسم العضو',M.name],['رقم الموبايل',AR(M.mob)],['القطاع',M.sec],['القسم',M.dept],['الدائرة',M.circ]].map(([a,b])=>`<div><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div></div>`}
+const divider=p=>`<div class="pg"><div class="dv">${PK[p].title}</div></div>`;
+function build(kind){
+ if(kind==='day')return ui.d?dayPages(ui.p,ui.d):'';
+ if(kind==='month'){const mk=(ui.d||'').slice(0,7);return [...new Set(byPart(ui.p).filter(e=>e.d.slice(0,7)===mk).map(e=>e.d))].sort().map(d=>dayPages(ui.p,d)).join('')}
+ if(kind==='blank')return coverPages()+PARTS.map(p=>divider(p.k)).join('');
+ return coverPages()+PARTS.map(p=>divider(p.k)+[...new Set(byPart(p.k).map(e=>e.d))].sort().map(d=>dayPages(p.k,d)).join('')).join('');
+}
+function doPrint(kind){
+ const h=build(kind);if(!h){$('pMsg').textContent='مفيش حاجة تتطبع.';$('pMsg').className='msg bad';if(!$('dPrint').open)$('dPrint').showModal();return}
+ $('print').innerHTML=h;if($('dPrint').open)$('dPrint').close();
+ setTimeout(()=>{try{window.print()}catch(e){}},50);
+}
+window.__agendaBuild=build;
+$('bPrint').onclick=()=>{$('pMsg').textContent='';$('dPrint').showModal()};
+$('pDay').onclick=()=>doPrint('day');$('pMonth').onclick=()=>doPrint('month');$('pAll').onclick=()=>doPrint('all');$('pBlank').onclick=()=>doPrint('blank');
+
+/* ===== البداية ===== */
+addEventListener('message',e=>{if(e.data==='ag-refresh'&&S){IDX=null;const a=document.activeElement;if(a&&a.matches&&a.matches('#day input')&&document.hasFocus())return;render()}});
+window.__ag={ui,render,get S(){return S}};
+$('day').innerHTML='<div class="empty">بفتح الأجندة…</div>';
+A.ready.then(()=>{S=A.S;render()});
+}
+<@@/script>
+</body></html>
+</script>
 <script id="tpl-lens" type="text/plain">@src:lens.html</script>
 <script id="tpl-rp" type="text/plain"><!doctype html>
 <html lang="ar" dir="rtl">
@@ -7166,6 +7547,110 @@ window.GS=(function(){
 window.GS.ready.then(function(){try{window.GS.applyAll()}catch(e){console.error(e)}});
 </script>
 <script>
+/* ===== الأجندة (النسخة ٢١٧ · ١٦ ديسمبر ٢٠٢٦): نسخة خاصة بيها من القضايا في IndexedDB (pdftool_agenda)
+   كل رول بيتحفظ في البرنامج (مفوضين/مرافعة/أحكام/رول إكسيل) بيتكتب فيها لوحده حسب تاريخه ونوعه.
+   مسح الرول بإيدك أو التنظيف التلقائي بعد ١٢ شهر مش بيلمسها، وتعديلاتك فيها مش بتتمسح لو الرول اتفتح تاني.
+   على الكمبيوتر (نسخة Claude) بتتحفظ كمان في ملف جوه فولدر بيانات البرنامج. ===== */
+window.AG=(function(){
+ const EN=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ function iso(s){s=EN(s).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  m=s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=s.match(/(\d{4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
+ const numNorm=x=>EN(x).replace(/\s+/g,' ').trim().replace(/^0+(?=\d)/,'');
+ const KIND2PART={mf:'t',mr:'m',xm:'m',ah:'a',xa:'a'};
+ const blank=()=>({app:'pdf-agenda',v:1,at:'',member:{name:'',mob:'',sec:'',dept:'',circ:'',court:'',year:''},entries:{},edits:{},gone:{},log:[],seeded:0});
+ const S=blank();let db=null,ok=false,H=null,FDIR='',saveT=0,saving=null,dirty=false,err='',where='';const Q=[];
+ /* تقسيم الأجزاء: التحضير (تسجيل/متنوع) والمرافعة (عاجل/موضوعي، أ/ب) من بيانات الرول نفسه */
+ function subOf(part,rec,r){
+  if(part==='t'){const t=(rec.fk||'')+' '+String(r[1]||'');if(/تسجيل/.test(t))return {sub:'تسجيل'};if(/متنوع/.test(t))return {sub:'متنوع'};
+   if(/تسجيل/.test(rec.name||''))return {sub:'تسجيل'};if(/متنوع/.test(rec.name||''))return {sub:'متنوع'};return {sub:'متنوع',guess:1}}
+  if(part==='m'){const s1=String(r[1]||''),sec=(rec.secs||[]).find(x=>x&&x.label===s1);
+   const m=(((sec&&sec.kind)||'')+' '+s1+' '+(rec.name||'')).match(/(عاجل|موضوع[يى])\s*(متنوع|تسجيل)/);
+   if(!m)return {sub:'موضوعي متنوع (أ)',guess:1};
+   if(m[1]==='عاجل')return {sub:'عاجل '+m[2]};if(m[2]==='تسجيل')return {sub:'موضوعي تسجيل'};
+   let lt=(sec&&sec.letter)||((s1.match(/\(\s*([أاإآب-ي])\s*\)/)||[])[1])||'';lt=lt.replace(/^[اإآ]$/,'أ');
+   return lt?{sub:'موضوعي متنوع ('+lt+')'}:{sub:'موضوعي متنوع (أ)',guess:1}}
+  return {sub:''};
+ }
+ const F=['m','pl','df','prev','dec','next','note'];
+ function feed(kind,rec,quiet){
+  const part=KIND2PART[kind];if(!part||!rec||!Array.isArray(rec.rows))return null;
+  if(!ok){Q.push([kind,rec]);return null}
+  const fk=kind+'|'+(rec.name||''),seen={};let add=0,upd=0,rm=0;
+  for(const r of rec.rows){if(!Array.isArray(r))continue;
+   const d=iso(r[0]||rec.date||''),no=numNorm(r[3]),yr=numNorm(r[4]);if(!d||!no)continue;
+   const id=part+'|'+d+'|'+no+'|'+yr;seen[id]=1;if(S.gone[id])continue;
+   const sg=subOf(part,rec,r),nw={m:numNorm(r[2]),pl:r[5]||'',df:r[6]||'',prev:r[7]||'',dec:r[8]||'',next:r[9]||'',note:r[10]||''};
+   const old=S.entries[id];
+   if(!old){S.entries[id]=Object.assign({id,p:part,sub:sg.sub,guess:sg.guess?1:0,d,no,yr,src:kind,fs:{[fk]:1}},nw);add++;continue}
+   let ch=false;old.fs=old.fs||{};if(!old.fs[fk]){old.fs[fk]=1;ch=true}
+   for(const k of F)if(nw[k]&&nw[k]!==old[k]){old[k]=nw[k];ch=true}
+   if(!old.man&&old.guess&&!sg.guess){old.sub=sg.sub;old.guess=0;ch=true}
+   if(ch)upd++;
+  }
+  /* لو نفس الرول اتفتح تاني والقضية اتشالت منه (أو تاريخه اتغيّر): تتشال من الأجندة، إلا لو إنت عدّلتها أو ضفتها بإيدك */
+  for(const id in S.entries){const e=S.entries[id];if(e.fs&&e.fs[fk]&&!seen[id]){delete e.fs[fk];if(!Object.keys(e.fs).length&&e.src!=='hand'&&!S.edits[id]){delete S.entries[id];rm++}}}
+  if(add||upd||rm){if(!quiet){S.log.unshift({at:new Date().toISOString(),file:rec.name||'',kind,add,upd,rm});S.log=S.log.slice(0,60)}save()}
+  return {add,upd,rm};
+ }
+ function seedAll(force){let n=0,a=0;try{for(const r of GS.all()){if(!KIND2PART[r.kind])continue;const x=feed(r.kind,r,true);n++;if(x)a+=x.add}}catch(e){}
+  if(!S.seeded||force){S.seeded=Date.now();S.log.unshift({at:new Date().toISOString(),file:'كل الرولات اللي في البرنامج ('+n+')',kind:'all',add:a,upd:0,rm:0});S.log=S.log.slice(0,60);save()}return {n,add:a}}
+ /* ---- الحفظ ---- */
+ function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('pdftool_agenda',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}})}
+ function idbGet(k){return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+ function idbPut(k,v){return new Promise((r,j)=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r();t.onerror=()=>j(t.error);t.onabort=()=>j(t.error)}catch(e){j(e)}})}
+ function findPT(){let w=window;for(let i=0;i<12&&w;i++){try{if(w.__PT)return w.__PT}catch(e){return null}if(w===w.parent)break;w=w.parent}return null}
+ function use(o){if(!o||o.app!=='pdf-agenda')return false;for(const k of Object.keys(S))delete S[k];Object.assign(S,blank(),JSON.parse(JSON.stringify(o)));S.member=Object.assign(blank().member,o.member||{});return true}
+ const fmain=()=>FDIR+H.sep+'بيانات الأجندة.json',fprev=()=>FDIR+H.sep+'بيانات الأجندة - السابق.json';
+ const ready=(async()=>{
+  db=await idbOpen();const a=db?await idbGet('state'):null;let b=null;
+  H=findPT();
+  if(H&&H.fs){try{const base=H.dataDir||(H.sep==='\\'?'~/AppData/Roaming/pdf tools':'~/.pdf-tools');FDIR=(H.join?H.join(base,'الأجندة'):base+'/الأجندة');
+   await H.fs.mkdir(FDIR,{recursive:true});await H.fs.mkdir(FDIR+H.sep+'نسخ يومية',{recursive:true}).catch(()=>{});
+   for(const f of [fmain(),fprev()]){try{if(await H.fs.exists(f)){const o=JSON.parse(await H.fs.readFile(f,'utf8'));if(o&&o.app==='pdf-agenda'){b=o;break}}}catch(e){}}
+  }catch(e){FDIR='';err='ماقدرتش أفتح فولدر الأجندة على الكمبيوتر: '+(e&&e.message||e)}}
+  const pick=(b&&(!a||(b.at||'')>=(a.at||'')))?b:a;if(pick)use(pick);
+  where=FDIR?('ملف على الكمبيوتر: '+FDIR.replace(/^~[\\/]/,'')+' (ومعاه نسخة في المتصفح)'):(db?'قاعدة بيانات المتصفح على الجهاز ده':'');
+  if(!db&&!FDIR)err='المتصفح هنا مش سامح بالحفظ، والأجندة هتضيع لما تقفل. نزّل نسخة احتياطية.';
+  ok=true;if(pick&&pick!==a)save();
+  while(Q.length){const [k,r]=Q.shift();feed(k,r)}
+  try{await GS.ready}catch(e){}
+  if(!S.seeded)seedAll(false);
+  emit();
+ })();
+ function emit(){try{document.querySelectorAll('#views iframe').forEach(f=>{if(f.dataset.k==='ag')try{f.contentWindow.postMessage('ag-refresh','*')}catch(e){}})}catch(e){}}
+ let emT=0;
+ function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,500);clearTimeout(emT);emT=setTimeout(emit,250)}
+ async function flush(){
+  if(!ok||!dirty)return;if(saving){await saving;return flush()}
+  dirty=false;S.at=new Date().toISOString();const snap=JSON.parse(JSON.stringify(S));
+  saving=(async()=>{
+   if(db){try{await idbPut('state',snap);err=err.indexOf('المتصفح')===0?'':err}catch(e){err='ماقدرتش أحفظ الأجندة في المتصفح: '+(e&&e.message||'')}}
+   if(FDIR){const txt=JSON.stringify(snap);try{await H.fs.writeFile(fmain()+'.tmp',txt,'utf8');if(await H.fs.exists(fmain()))await H.fs.copyFile(fmain(),fprev()).catch(()=>{});
+     try{await H.fs.rename(fmain()+'.tmp',fmain())}catch(e){await H.fs.writeFile(fmain(),txt,'utf8')}daily(txt)}catch(e){err='ماقدرتش أحفظ ملف الأجندة: '+(e&&e.message||e)}}
+  })();
+  await saving;saving=null;
+ }
+ let lastD='';
+ async function daily(txt){const t=new Date().toISOString().slice(0,10);if(lastD===t)return;lastD=t;
+  try{const dir=FDIR+H.sep+'نسخ يومية',p=dir+H.sep+'بيانات الأجندة '+t+'.json';if(!(await H.fs.exists(p)))await H.fs.writeFile(p,txt,'utf8');
+   const L=(await H.fs.readdir(dir)).filter(e=>e.isFile&&/^بيانات الأجندة \d{4}-\d\d-\d\d\.json$/.test(e.name)).map(e=>e.name).sort();
+   for(const n of L.slice(0,Math.max(0,L.length-30)))await H.fs.rm(dir+H.sep+n,{force:true}).catch(()=>{})}catch(e){lastD=''}}
+ addEventListener('pagehide',()=>{flush()});
+ /* دمج نسخة احتياطية: بيضيف اللي ناقص بس، ومش بيمسح حاجة موجودة */
+ function merge(o){if(!o||o.app!=='pdf-agenda')return 0;let n=0;
+  for(const id in o.entries||{})if(!S.entries[id]&&!S.gone[id]){S.entries[id]=o.entries[id];n++}
+  for(const id in o.edits||{})if(S.entries[id]&&!S.edits[id])S.edits[id]=o.edits[id];
+  for(const id in o.gone||{})if(!S.entries[id])S.gone[id]=1;
+  for(const k in S.member)if(!S.member[k]&&o.member&&o.member[k])S.member[k]=o.member[k];
+  if(o.seeded&&!S.seeded)S.seeded=o.seeded;save();return n}
+ return {ready,get S(){return S},feed,seedAll,save,flush,merge,replace(o){const r=use(o);if(r)save();return r},subOf,iso,numNorm,KIND2PART,
+  dump:()=>ok?JSON.parse(JSON.stringify(S)):null,info:()=>({where,err,file:FDIR?fmain():'',ok}),get H(){return H}};
+})();
+(function(){const G=window.GS;if(!G||G.__agHook)return;G.__agHook=1;const o=G.put;
+ G.put=function(kind,rec){const r=o.apply(this,arguments);try{window.AG.feed(kind,rec)}catch(e){console.error(e)}return r};})();
+</script>
+<script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -7195,10 +7680,10 @@ function build(k){
   const LAPT=(document.getElementById('lapjs')||{}).textContent?'<script>'+document.getElementById('lapjs').textContent+'<\/script>':''; /* ذاكرة البرنامج على اللاب للصفحات الداخلية كمان */
   return themeTxt(tpl.replace(/<head[^>]*>/i,m=>m+LAPT).replace('@@LIBMAIN@@',()=>lm).replace('@@LIBWORKER@@',()=>lw).replace('@@LIBPDFLIB@@',()=>lp).replace('</head>',()=>HDC+DEFX+'</head>').replace(/<\/body>(?![\s\S]*<\/body>)/,()=>LG));
 }
-const GROUPS={gs:['gs'],pdf:['mf','mr','ah'],xl:['xm','xa'],nk:['nk'],lens:['lens'],rp:['rp'],bk:['bk'],tools:['nk','rp','bk']};
+const GROUPS={gs:['gs'],pdf:['mf','mr','ah'],xl:['xm','xa'],nk:['nk'],lens:['lens'],rp:['rp'],bk:['bk'],ag:['ag'],tools:['nk','rp','bk','ag']};
 const wideQ=window.matchMedia('(min-width:900px)');
-const SUBL={mf:'المفوضين',mr:'المرافعة',ah:'الأحكام',xm:'المرافعة',xa:'الأحكام',sp:'تقسيم الأحكام',nk:'النسخ',lens:'PDF Lens',rp:'طباعة الرول',bk:'النسخة الاحتياطية',ak:'أحكامي'};
-const topOf=k=>(!wideQ.matches&&(k==='nk'||k==='rp'||k==='bk'))?'tools':(Object.keys(GROUPS).find(g=>GROUPS[g].includes(k))||'gs');
+const SUBL={mf:'المفوضين',mr:'المرافعة',ah:'الأحكام',xm:'المرافعة',xa:'الأحكام',sp:'تقسيم الأحكام',nk:'النسخ',lens:'PDF Lens',rp:'طباعة الرول',bk:'النسخة الاحتياطية',ag:'الأجندة',ak:'أحكامي'};
+const topOf=k=>(!wideQ.matches&&(k==='nk'||k==='rp'||k==='bk'||k==='ag'))?'tools':(Object.keys(GROUPS).find(g=>GROUPS[g].includes(k))||'gs');
 function show(k){
   if(GROUPS[k]){let s=GROUPS[k][0];try{const v=localStorage.getItem('sub_'+k);if(v&&GROUPS[k].includes(v))s=v}catch(e){}k=s}
   const top=topOf(k);
@@ -7206,11 +7691,11 @@ function show(k){
   const sub=document.getElementById('sub'),g=GROUPS[top];sub.hidden=g.length<2;
   if(sub.dataset.g!==top){sub.dataset.g=top;sub.innerHTML=g.length<2?'':g.map(x=>'<button data-k="'+x+'" aria-selected="false">'+SUBL[x]+'</button>').join('');sub.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.k))}
   sub.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k)));
-  const vt=document.getElementById('vbTx')||document.getElementById('vbT');if(vt)vt.textContent={gs:'البحث العام',pdf:'رول PDF',xl:'رول إكسيل',sp:'تقسيم الأحكام',nk:'النسخ',lens:'PDF Lens',rp:'طباعة الرول',bk:'النسخة الاحتياطية',ak:'أحكامي',tools:'أدوات'}[top];
+  const vt=document.getElementById('vbTx')||document.getElementById('vbT');if(vt)vt.textContent={gs:'البحث العام',pdf:'رول PDF',xl:'رول إكسيل',sp:'تقسيم الأحكام',nk:'النسخ',lens:'PDF Lens',rp:'طباعة الرول',bk:'النسخة الاحتياطية',ag:'الأجندة',ak:'أحكامي',tools:'أدوات'}[top];
   document.querySelectorAll('#views iframe').forEach(f=>{
     const on=f.dataset.k===k;f.classList.toggle('on',on);
     if(on&&!loaded[k]){loaded[k]=1;if(k==='lens')lensLoad(f);else f.srcdoc=build(k)}
-    else if(on&&(k==='nk'||k==='rp'||k==='xm'||k==='bk')){try{f.contentWindow.postMessage(k+'-refresh','*')}catch(e){}}
+    else if(on&&(k==='nk'||k==='rp'||k==='xm'||k==='bk'||k==='ag')){try{f.contentWindow.postMessage(k+'-refresh','*')}catch(e){}}
   });
   try{localStorage.setItem('combined_tab',k);localStorage.setItem('sub_'+top,k)}catch(e){}
 }
@@ -7230,7 +7715,7 @@ try{wideQ.addEventListener('change',()=>{let c=k0;try{c=localStorage.getItem('co
  document.getElementById('bkS').addEventListener('click',()=>{try{localStorage.setItem('bk:last',String(Date.now()))}catch(e){document.title=document.title}
   const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(crim_|tlens:|tgbk:|tg_)/.test(k)||/gkey$/.test(k))continue;data[k]=localStorage.getItem(k)}}catch(e){alert('تعذر قراءة البيانات');return}
   const gsd=window.GS?GS.dump():[];
-  const b=new Blob([JSON.stringify({app:'pdf-tool',ver:27,at:d.toISOString(),data,gs:gsd})],{type:'application/json'});
+  const b=new Blob([JSON.stringify({app:'pdf-tool',ver:27,at:d.toISOString(),data,gs:gsd,ag:window.AG?AG.dump():null})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نسخة_احتياطية_استخراج_pdf_'+f+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
  const F=document.getElementById('bkF');
  document.getElementById('bkD').addEventListener('click',function(){
@@ -7252,7 +7737,7 @@ try{wideQ.addEventListener('change',()=>{let c=k0;try{c=localStorage.getItem('co
    const n=Object.keys(j.data).length;
    if(!confirm('هيتم استبدال بيانات البرنامج الحالية ('+n+' عنصر) بالنسخة الاحتياطية. متأكد؟'))return;
    for(const k in j.data){if(/^(crim_|tlens:)/.test(k))continue;localStorage.setItem(k,j.data[k])}
-   Promise.resolve(window.GS&&j.gs?GS.load(j.gs):0).then(()=>setTimeout(()=>{alert('تم الاسترجاع.');location.reload()},400))}catch(e){alert(e&&e.message?'مقدرتش أسترجع: '+e.message:'الملف ده مش نسخة احتياطية صالحة.')}});
+   Promise.resolve(window.GS&&j.gs?GS.load(j.gs):0).then(()=>window.AG?AG.ready.then(()=>{if(j.ag)AG.merge(j.ag);(j.gs||[]).forEach(r=>{try{AG.feed(r.kind,r,true)}catch(e){}});return AG.flush()}):0).then(()=>setTimeout(()=>{alert('تم الاسترجاع.');location.reload()},400))}catch(e){alert(e&&e.message?'مقدرتش أسترجع: '+e.message:'الملف ده مش نسخة احتياطية صالحة.')}});
 })();
 </script>
 <script>
@@ -7266,7 +7751,7 @@ try{wideQ.addEventListener('change',()=>{let c=k0;try{c=localStorage.getItem('co
  // بيانات pdf tools فقط (من غير بيانات برنامج التسجيل ولا المفاتيح السرية)
  const SKIP=k=>/^(crim_|tlens:|tgbk:|tg_)/.test(k)||/gkey$/.test(k);
  function obj(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP(k))data[k]=localStorage.getItem(k)}
-  let gs=[];try{gs=window.GS?GS.dump():[]}catch(e){}return Promise.all([Promise.resolve(gs),window.__archAll?window.__archAll():{}]).then(([g,ar])=>({app:'pdf-tool',ver:27,at:new Date().toISOString(),data,gs:g,arch:ar}))}
+  let gs=[];try{gs=window.GS?GS.dump():[]}catch(e){}return Promise.all([Promise.resolve(gs),window.__archAll?window.__archAll():{}]).then(([g,ar])=>({app:'pdf-tool',ver:27,at:new Date().toISOString(),data,gs:g,arch:ar,ag:window.AG?AG.dump():null}))}
  const day=()=>new Date().toISOString().slice(0,10);
  // ---- المجلد ----
  const idb=(m,f)=>new Promise((res,rej)=>{const q=indexedDB.open('pdftools_bk',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>rej(q.error);q.onsuccess=()=>{const t=q.result.transaction('k',m),r=f(t.objectStore('k'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)}});

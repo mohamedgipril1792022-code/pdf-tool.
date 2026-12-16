@@ -2069,7 +2069,8 @@ function regQ(reg,card,pv,pg){
    المربع اللي بترسمه و«الصفحة كلها» بيتعلّموا بس، والقراءة (بجوجل أو بالقارئ التاني) مش بتبدأ غير لما تضغط «📖 اقرأ».
    التسجيل الجنائي (MODE t) زي ما هو. */
 const PEND='⏳ متحدد — لسه ما اتقراش. اضغط «📖 اقرأ» عشان يتقري.';
-function noAuto(){return MODE==='p'}
+/* ٢٠٠: صفحة لينس في التسجيل الجنائي كمان بتقرا بزرار «اقرأ» بس؛ لينس المخفية بتاعة صفحة الرأي (hid=1) بتفضل تقرا لوحدها */
+function noAuto(){return MODE==='p'||!/[?&]hid=1(&|$)/.test(location.search)}
 function pendFull(){const pk=S.pk||{};return[...S.sel].filter(p=>!S.raw[p]&&pk[p]==='all').sort((a,b)=>a-b)}
 function pendRegs(){return S.regs.filter(r=>r.pend)}
 function pendN(){return pendRegs().length+pendFull().length}
@@ -2085,7 +2086,8 @@ function readPending(){if(!noAuto())return;
   $('out').hidden=false;pUpd();save()}
 $('vgRead').onclick=readPending;$('vrd').onclick=readPending;
 /* ٢١٦: مربع «تلقائي» اتشال من pdf tools خالص (مخفي من الأول)، وبيظهر في التسجيل الجنائي بس */
-try{$('autoRdL').hidden=noAuto()}catch(e){}
+/* ١٩٩: مربع «تلقائي» اتشال من التسجيل الجنائي كمان (القراءة التلقائية هناك شغالة زي ما هي) */
+try{$('autoRdL').hidden=true}catch(e){}
 if(noAuto()){
   document.querySelectorAll('p.hint').forEach(h=>{if(/وقراءتها فورًا/.test(h.textContent))h.textContent='دبل كليك على أي صفحة (أو زر 🔍) لتحديد فقرة جواها، وبعدين اضغط «📖 اقرأ».';
     else if(/وهتتقرا فورًا/.test(h.textContent))h.textContent='ارسم مستطيل حوالين الفقرة (بالإصبع أو بالماوس). ممكن ترسم أكتر من منطقة، وبعدين اضغط «📖 اقرأ».'});
@@ -5039,5 +5041,5 @@ $('phG').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.lengt
 })();
 </script>
 <script>(function(){try{if(KIND==='d'||!(window.parent&&window.parent!==window&&window.parent.lensToOpinion)){var h=function(){["toOp","jdt"].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display="none"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",h);else h()}}catch(e){}})()</script>
-<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ١٩٨ · ١٥-١٢-٢٠٢٦</div></body>
+<div id="lensVer" style="text-align:center;font-size:11px;opacity:.55;margin:14px 0 6px">لينس — نسخة ٢٠٠ · ١٥-١٢-٢٠٢٦</div></body>
 </html>
