@@ -289,7 +289,7 @@ window.__PT = {
   ask: (k, m, d) => dialog(m, k, d), notice: m => { if (m) dialog(m, 'a'); },
   print: printFrame, save: saveFile,
   openUrl: u => { if (!/^https:\/\//i.test(u)) return; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); },
-  viaCurl, curl, get fs() { return D.fs; }, get sep() { return SEP; }, join,
+  viaCurl, curl, get fs() { return D.fs; }, get sep() { return SEP; }, get dataDir() { return DATA; }, join,
   del: async (p, rec) => { try { await D.shell.trashItem(p); } catch (e) { await D.fs.rm(p, { recursive: !!rec, force: true }); } },
   pickFolder, pickFiles, pickSave, appUpdate
 };
