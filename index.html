@@ -434,7 +434,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="ag" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>الأجندة</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="١٨ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٣</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="١٨ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٤</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -2598,7 +2598,7 @@ function cellText(items){
 }
 async function parseDoc(doc,name,OPS){
  const out={name,date:'',secs:[],rows:[],doc:doc,cache:{}};
- const secMap={};let hc=null;const cur=secMap['أحكام']={label:'أحكام',kind:'',oi:0,letter:''};out.secs.push(cur);
+ const secMap={};let hc=null,noM=false,seq=0;const cur=secMap['أحكام']={label:'أحكام',kind:'',oi:0,letter:''};out.secs.push(cur);
  for(let p=1;p<=doc.numPages;p++){
   const page=await doc.getPage(p);
   const rows=groupRows(pageSegments(await page.getOperatorList(),OPS));
@@ -2612,10 +2612,12 @@ async function parseDoc(doc,name,OPS){
     if(!out.date){const y=dm[1]||dm[6],mo=dm[2]||dm[5],d=dm[3]||dm[4];out.date=(+d)+'/'+(+mo)+'/'+y}
     continue;
    }
-   if(raws.includes('م')&&r.items.length>=5&&r.items.length<=8){const c=r.items.filter(i=>!/^[A-F]$/.test(i.raw));if(c.length===6||c.length===7){hc=c.map(i=>i.cx);out.notes=c.length===7}continue}
+   if(raws.includes('م')&&r.items.length>=5&&r.items.length<=8){const c=r.items.filter(i=>!/^[A-F]$/.test(i.raw));if(c.length===6||c.length===7){hc=c.map(i=>i.cx);out.notes=c.length===7;noM=false}continue}
+   /* رول من غير عمود «م»: ٥ أو ٦ أعمدة تبدأ برقم الدعوى. نحط عمود «م» وهمي يمين رقم الدعوى ونرقم القضايا بترتيبها */
+   if(!raws.includes('م')&&raws.includes('ق')&&raws.some(x=>/رقم/.test(x))&&r.items.length>=4&&r.items.length<=8){const c=r.items.filter(i=>!/^[A-F]$/.test(i.raw));if(c.length===5||c.length===6){const x=c.map(i=>i.cx);hc=[x[0]+(x[0]-x[1]),...x];out.notes=c.length===6;noM=true}continue}
    if(!hc)continue;
-   const a=r.items.find(i=>/^\d{1,4}$/.test(i.s)&&col(i.cx)===0&&Math.abs(i.cx-hc[0])<14);
-   if(a)anchors.push({y:r.y,m:+a.s,sec:cur,cells:[[],[],[],[],[],[],[]]});
+   const a=noM?r.items.find(i=>/^\d{1,7}$/.test(i.s)&&col(i.cx)===1&&Math.abs(i.cx-hc[1])<18):r.items.find(i=>/^\d{1,4}$/.test(i.s)&&col(i.cx)===0&&Math.abs(i.cx-hc[0])<14);
+   if(a)anchors.push({y:r.y,m:noM?++seq:+a.s,nm:noM,sec:cur,cells:[[],[],[],[],[],[],[]]});
    for(const i of r.items)all.push(i);
   }
   if(!anchors.length)continue;
@@ -2630,7 +2632,7 @@ async function parseDoc(doc,name,OPS){
    const t=c=>cellText(a.cells[c]);
    const nums=c=>(toEn(t(c)).match(/\d+/g)||[]).join(' / ');
    const nmI=a.cells[3].concat(a.cells[4]),ysI=a.cells.flat().map(i=>i.y).concat([a.y]);
-   out.rows.push({m:a.m,no:nums(1),yr:nums(2),pl:t(3),df:t(4),dec:t(5),note:hc.length>6?t(6):'',prev:'',next:'',sec:a.sec.label,file:out,pg:p,bx:nmI.length?[Math.min(...nmI.map(i=>i.x)),Math.max(...nmI.map(i=>i.xe))]:null,by:[Math.min(...ysI)-4.5,Math.max(...ysI)+10.5],fl:{pl:a.cells[3].some(i=>i.bad||i.stray),df:a.cells[4].some(i=>i.bad||i.stray)}});
+   out.rows.push({m:a.m,mSeq:a.nm?1:undefined,no:nums(1),yr:nums(2),pl:t(3),df:t(4),dec:t(5),note:hc.length>6?t(6):'',prev:'',next:'',sec:a.sec.label,file:out,pg:p,bx:nmI.length?[Math.min(...nmI.map(i=>i.x)),Math.max(...nmI.map(i=>i.xe))]:null,by:[Math.min(...ysI)-4.5,Math.max(...ysI)+10.5],fl:{pl:a.cells[3].some(i=>i.bad||i.stray),df:a.cells[4].some(i=>i.bad||i.stray)}});
   }
  }
  for(const r of out.rows){const s=secMap[r.sec];s.n=(s.n||0)+1}
