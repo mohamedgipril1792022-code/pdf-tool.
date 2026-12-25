@@ -434,7 +434,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="ag" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>الأجندة</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٢ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٥</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٥ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٦</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -1165,12 +1165,18 @@ const serial=s=>{const [y,m,d]=s.split('/').map(Number);return Math.round((Date.
 const titleTxt=()=>'جلسة '+dB(toAr(dShow((CURD!=null?CURD:$('sdate').value).trim()).replace(/\//g,'_')))+' تحضير';
 const KINDS=['متنوع','تسجيل'];
 let EDIT=[];
-// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ في المتصفح وبيتطبق تلقائي لو نفس القراءة الغلط ظهرت تاني =====
-const FXK='fix_all';const fxLd=()=>{try{return JSON.parse(localStorage.getItem(FXK)||'{}')}catch(e){return{}}};let FX=fxLd();window.addEventListener('storage',e=>{if(e.key===FXK)FX=fxLd()})
+// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxApply(r){if(r.__o)return;r.__o={};r.__f0=r.fl?Object.assign({},r.fl):{};for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;const x=FX[f+'|'+v];if(x){r[f]=x;if(r.fl)r.fl[f]=false}else if(OKS[f+'|'+v]&&r.fl&&r.fl[f]!==undefined){r.fl[f]=false;r.__f0[f]=false}}}
-function fxSave(r,f,w){if(!FXF[f]||!r.__o||r.__o[f]===undefined)return;const k=f+'|'+r.__o[f];FX=fxLd();if(w&&w!==r.__o[f]){FX[k]=w;try{parent.GS&&parent.GS.applyFix&&parent.GS.applyFix(f,r.__o[f],w)}catch(e){}}else delete FX[k];try{localStorage.setItem(FXK,JSON.stringify(FX))}catch(e){}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
+function fxCommit(){const E=EDC;if(!E)return;const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0||!FXF[f]||!r.__o||r.__o[f]===undefined)return;E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
+ try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ if(f!=='pl'&&f!=='df')return;let n=0;
+ document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=EDIT[+c.dataset.e],g=c.dataset.k;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
+ try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
+$('edta').addEventListener('blur',e=>{if(!(e.relatedTarget&&$('edbox').contains(e.relatedTarget)))fxCommit()});window.addEventListener('pagehide',fxCommit);document.addEventListener('visibilitychange',()=>{if(document.hidden)fxCommit()});
 function tableHtml2(kind,rows){
  rows.forEach(fxApply);
  const hd=['م','رول','رقم الدعوى','سنة','المدعي','المدعي عليه','القرار'];
@@ -1238,19 +1244,19 @@ const layout=()=>'sheet';
 const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
-function closeEd(){try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
+function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
 function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
-function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
+function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
  if(!row)return;
- if(EDC&&EDC.c)EDC.c.classList.remove('act');
- EDC={c,row,f};c.classList.add('act');
+ fxCommit();if(EDC&&EDC.c)EDC.c.classList.remove('act');
+ EDC={c,row,f,v0:row[f]};c.classList.add('act');
  $('edlbl').textContent='تعديل: '+(FLD[f]||f);
  $('edbox').hidden=false;const t=$('edta');t.value=f==='ser'?c.textContent:(row[f]==null?'':row[f]);
  okVis();showOrig(row);infUpd();try{if(matchMedia('(max-width:700px)').matches)setTimeout(()=>{const s=$('stk'),h=s?s.getBoundingClientRect().height:0,r=c.getBoundingClientRect();if(r.top<h+6||r.top>h+70||r.bottom>innerHeight-8)window.scrollBy(0,r.top-h-14)},30)}catch(e){}t.focus({preventScroll:true});try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
 }
-$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}fxSave(EDC.row,EDC.f,w);try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
+$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
 function doneNext(){if(!EDC)return;const cur=EDC.c;const nx=[...document.querySelectorAll('#scaler td.ed.flag')].find(x=>cur.compareDocumentPosition(x)&4);if(nx)nx.click();else closeEd()}
 $('edta').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doneNext()}else if(e.key==='Escape')closeEd()});
 $('eddone').addEventListener('click',doneNext);$('edok').addEventListener('click',okSave);
@@ -1783,19 +1789,19 @@ function rowOf(td){const s=window.__result&&window.__result.sessions[+td.dataset
 const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
-function closeEd(){try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
+function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
 function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
-function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
+function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
  if(!row)return;
- if(EDC&&EDC.c)EDC.c.classList.remove('act');
- EDC={c,row,f};c.classList.add('act');
+ fxCommit();if(EDC&&EDC.c)EDC.c.classList.remove('act');
+ EDC={c,row,f,v0:row[f]};c.classList.add('act');
  $('edlbl').textContent='تعديل: '+(FLD[f]||f);
  $('edbox').hidden=false;const t=$('edta');t.value=f==='ser'?c.textContent:(row[f]==null?'':row[f]);
  okVis();showOrig(row);infUpd();try{if(matchMedia('(max-width:700px)').matches)setTimeout(()=>{const s=$('stk'),h=s?s.getBoundingClientRect().height:0,r=c.getBoundingClientRect();if(r.top<h+6||r.top>h+70||r.bottom>innerHeight-8)window.scrollBy(0,r.top-h-14)},30)}catch(e){}t.focus({preventScroll:true});try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
 }
-$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}fxSave(EDC.row,EDC.f,w);try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
+$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
 function doneNext(){if(!EDC)return;const cur=EDC.c;const nx=[...document.querySelectorAll('#scaler td.ed.flag')].find(x=>cur.compareDocumentPosition(x)&4);if(nx)nx.click();else closeEd()}
 $('edta').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doneNext()}else if(e.key==='Escape')closeEd()});
 $('eddone').addEventListener('click',doneNext);$('edok').addEventListener('click',okSave);
@@ -2065,12 +2071,18 @@ const SECK={};
 const secTitle=k=>k+(SECK[k]?' — '+SECK[k]:'');
 const HD=['م','رول','رقم الدعوى','سنة','المدعي','المدعي عليه','الجلسة السابقة','القرار','الجلسة القادمة'];
 const dcell=v=>isDate(v)?'<bdi dir="ltr">'+esc(v)+'</bdi>':esc(v);
-// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ في المتصفح وبيتطبق تلقائي لو نفس القراءة الغلط ظهرت تاني =====
-const FXK='fix_all';const fxLd=()=>{try{return JSON.parse(localStorage.getItem(FXK)||'{}')}catch(e){return{}}};let FX=fxLd();window.addEventListener('storage',e=>{if(e.key===FXK)FX=fxLd()})
+// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxApply(r){if(r.__o)return;r.__o={};r.__f0=r.fl?Object.assign({},r.fl):{};for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;const x=FX[f+'|'+v];if(x){r[f]=x;if(r.fl)r.fl[f]=false}else if(OKS[f+'|'+v]&&r.fl&&r.fl[f]!==undefined){r.fl[f]=false;r.__f0[f]=false}}}
-function fxSave(r,f,w){if(!FXF[f]||!r.__o||r.__o[f]===undefined)return;const k=f+'|'+r.__o[f];FX=fxLd();if(w&&w!==r.__o[f]){FX[k]=w;try{parent.GS&&parent.GS.applyFix&&parent.GS.applyFix(f,r.__o[f],w)}catch(e){}}else delete FX[k];try{localStorage.setItem(FXK,JSON.stringify(FX))}catch(e){}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
+function fxCommit(){const E=EDC;if(!E)return;const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0||!FXF[f]||!r.__o||r.__o[f]===undefined)return;E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
+ try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ if(f!=='pl'&&f!=='df')return;let n=0;
+ document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=rowOf(c),g=c.dataset.f;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
+ try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
+$('edta').addEventListener('blur',e=>{if(!(e.relatedTarget&&$('edbox').contains(e.relatedTarget)))fxCommit()});window.addEventListener('pagehide',fxCommit);document.addEventListener('visibilitychange',()=>{if(document.hidden)fxCommit()});
 function tableHtml2(kind,rows){
  rows.forEach(fxApply);
  return `<tr><td class="sec" colspan="9">${esc(secTitle(kind))}</td></tr><tr>${HD.map(h=>`<th>${h}</th>`).join('')}</tr>`+
@@ -2683,19 +2695,19 @@ function rowOf(td){const s=window.__result&&window.__result.sessions[+td.dataset
 const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={note:'ملاحظات',ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
-function closeEd(){try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
+function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
 function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
-function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
+function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
  if(!row)return;
- if(EDC&&EDC.c)EDC.c.classList.remove('act');
- EDC={c,row,f};c.classList.add('act');
+ fxCommit();if(EDC&&EDC.c)EDC.c.classList.remove('act');
+ EDC={c,row,f,v0:row[f]};c.classList.add('act');
  $('edlbl').textContent='تعديل: '+(FLD[f]||f);
  $('edbox').hidden=false;const t=$('edta');t.value=f==='ser'?c.textContent:(row[f]==null?'':row[f]);
  okVis();showOrig(row);infUpd();try{if(matchMedia('(max-width:700px)').matches)setTimeout(()=>{const s=$('stk'),h=s?s.getBoundingClientRect().height:0,r=c.getBoundingClientRect();if(r.top<h+6||r.top>h+70||r.bottom>innerHeight-8)window.scrollBy(0,r.top-h-14)},30)}catch(e){}t.focus({preventScroll:true});try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
 }
-$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}fxSave(EDC.row,EDC.f,w);try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
+$('edta').addEventListener('input',()=>{if(!EDC)return;const v=$('edta').value.replace(/\s+/g,' ').trim();let w=v;if((EDC.f==='ser'||EDC.f==='m')&&/^\d+$/.test(v))w=+v;EDC.row[EDC.f]=w;{const _o=EDC.row.__o&&EDC.row.__o[EDC.f];const _ch=_o===undefined||w!==_o;if(EDC.row.fl&&EDC.row.fl[EDC.f]!==undefined)EDC.row.fl[EDC.f]=_ch?false:!!(EDC.row.__f0&&EDC.row.__f0[EDC.f])}try{gsTouch(EDC.row)}catch(_){}EDC.c.textContent=v;EDC.c.classList.toggle('flag',!!(EDC.row.fl&&EDC.row.fl[EDC.f]));okVis();infUpd()});
 function doneNext(){if(!EDC)return;const cur=EDC.c;const nx=[...document.querySelectorAll('#scaler td.ed.flag')].find(x=>cur.compareDocumentPosition(x)&4);if(nx)nx.click();else closeEd()}
 $('edta').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doneNext()}else if(e.key==='Escape')closeEd()});
 $('eddone').addEventListener('click',doneNext);$('edok').addEventListener('click',okSave);
@@ -3013,12 +3025,18 @@ const XW=()=>(NOTE?[9,7,13,14,28,22,18,18]:[10,7,14,16,32,24,22]).concat(CLSON?[
 const DW=()=>(NOTE?[11,9,17,20,38,31,28,31]:[13,10,20,24,47,38,34]).concat(CLSON?[24]:[]);
 const NCOLS=()=>Array.from({length:NC-1},(_,k)=>k+2);
 const dcell=v=>isDate(v)?'<bdi dir="ltr">'+esc(v)+'</bdi>':esc(v);
-// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ في المتصفح وبيتطبق تلقائي لو نفس القراءة الغلط ظهرت تاني =====
-const FXK='fix_all';const fxLd=()=>{try{return JSON.parse(localStorage.getItem(FXK)||'{}')}catch(e){return{}}};let FX=fxLd();window.addEventListener('storage',e=>{if(e.key===FXK)FX=fxLd()})
+// ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxApply(r){if(r.__o)return;r.__o={};r.__f0=r.fl?Object.assign({},r.fl):{};for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;const x=FX[f+'|'+v];if(x){r[f]=x;if(r.fl)r.fl[f]=false}else if(OKS[f+'|'+v]&&r.fl&&r.fl[f]!==undefined){r.fl[f]=false;r.__f0[f]=false}}}
-function fxSave(r,f,w){if(!FXF[f]||!r.__o||r.__o[f]===undefined)return;const k=f+'|'+r.__o[f];FX=fxLd();if(w&&w!==r.__o[f]){FX[k]=w;try{parent.GS&&parent.GS.applyFix&&parent.GS.applyFix(f,r.__o[f],w)}catch(e){}}else delete FX[k];try{localStorage.setItem(FXK,JSON.stringify(FX))}catch(e){}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
+function fxCommit(){const E=EDC;if(!E)return;const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0||!FXF[f]||!r.__o||r.__o[f]===undefined)return;E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
+ try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ if(f!=='pl'&&f!=='df')return;let n=0;
+ document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=rowOf(c),g=c.dataset.f;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
+ try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
+$('edta').addEventListener('blur',e=>{if(!(e.relatedTarget&&$('edbox').contains(e.relatedTarget)))fxCommit()});window.addEventListener('pagehide',fxCommit);document.addEventListener('visibilitychange',()=>{if(document.hidden)fxCommit()});
 function tableHtml2(kind,rows){
  rows.forEach(fxApply);
  return `<tr><td class="sec" colspan="${NC}">${esc(secTitle(kind))}</td></tr><tr>${HDF().map(h=>`<th${h==='عضو'?' style="white-space:nowrap;word-break:keep-all;padding-inline:1px"':''}>${h}</th>`).join('')}</tr>`+
@@ -7577,6 +7595,77 @@ window.GS=(function(){
    return {frame:f,release(){try{f.remove()}catch(e){}}};
   }};
 })();
+/* ذاكرة تصحيح الأسماء (٢٢٦ · ٢٥ ديسمبر ٢٠٢٦): كل تعديل بيتحفظ في fix_all (الخانة كلها) و fix_words (الكلمة الغلط نفسها)،
+   ومشترك بين المفوضين والمرافعة والأحكام، وبين خانتي المدعي والمدعى عليه */
+window.NF=(function(){
+ const KA='fix_all',KW='fix_words';
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
+ const wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+ const clean=s=>String(s==null?'':s).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u0640\u064b-\u065f\u0670]/g,'').replace(/\s+/g,' ').trim();
+ const spell=s=>clean(s).replace(/[أإآٱ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و');
+ const norm=s=>spell(s).replace(/[\s.,،؛:\/\\\-_()]/g,'');
+ const toks=s=>clean(s).split(' ').filter(Boolean);
+ const badCh=s=>/[^\u0621-\u064a]/.test(s);
+ const isName=f=>f==='pl'||f==='df';
+ // أسماء حقيقية: عمرها ما تتعامل على إنها قراءة غلط
+ const REAL=new Set(('محمد محمود احمد حامد حمدي حماده حمد حمدان عبد الله الرحمن الرحيم العزيز العظيم الفتاح الحميد المجيد الغني القادر الكريم الحليم السلام السميع الجواد الباسط الناصر النبي الرازق الرزاق الوهاب اللطيف المنعم المقصود الستار الهادي الحكيم الخالق العال علي على حسن حسين حسان حسنين حسني محسن ابراهيم اسماعيل يوسف يونس موسى عيسى مصطفى خالد خليل خلف خليفه سعيد سعد مسعد مسعود سعودي اسعد سيد السيد سالم سلام سليم سلمان سليمان سلامه اسلام مسلم كمال كامل مكرم كرم كريم جمال جميل جلال جابر جبر جبريل جاد جمعه عمر عمرو عمار عامر عمران معمر عادل عدلي عاطف عطيه عطا عصام عاصم عزت عزيز عزه علاء علام ايمن امين امينه امل امال ايمان ايهاب انور اشرف شريف اكرم ايناس اميره امير اماني انس اسامه اسماء ناصر نصر منصور نصار نبيل نبيله نادر نادي ناديه نجلاء نجوى نعيم نهى نور نوال هاني هناء هاله هشام هاشم هدى هند هيثم هيام وائل وليد والي ولاء وفاء ياسر ياسين يحيى يسري رضا رمضان رجب ربيع رافت رشدي راشد رشاد رامي رحاب رانيا ريهام رزق شعبان شوقي شكري شاكر شحاته شيماء شفيق صابر صبري صبحي صالح صلاح صلاه صفاء صفوت صادق صديق طارق طاهر طه ظافر فتحي فتوح فاروق فريد فؤاد فوزي فوزيه فايز فايزه فاطمه فرج فهمي فهيم فكري قاسم قطب لطفي لبيب ماجد مجدي مجاهد مدحت مرسي مروان مروه مريم مراد معاذ معوض ممدوح منير منيره مني منى مهدي مها ميلاد مينا متولي نعمان نعيمه بدر بدوي بكر بكري بسام بسيوني بشير بلال بهاء بهجت تامر توفيق ثابت ثروت حاتم حازم حافظ حربي حجازي حلمي حنان حنفي حيدر خضر خضري خديجه خيري دسوقي درويش داود دعاء دينا ذكي زكي زكريا زكيه زينب زين زيدان زهير سامي ساميه سامح سامر سمير سميره سماح سناء سهير سهام سلوى سوسن سيف ضياء غاده غانم غريب غنيم عوض عويس عيد عياد عنتر عثمان عفاف عفيفي عبده عبيد عباس ابو ام بن بنت شمس شعير شعيب بصفته وزير رئيس الداخليه العدل المصري الشافعي المصريه').split(' ').map(spell));
+ const lev=(a,b)=>{const n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+ const srt=s=>[...s].sort().join('');
+ // الكلمة موجودة في اسم مقروء سليم في رول تاني؟ (pdfToo=false: رولات الإكسيل بس، لأنها مكتوبة مش مقروءة)
+ function seen(w,skip,pdfToo){
+  for(const r of ((window.GS&&window.GS.all())||[])){const pdf=r.kind==='mf'||r.kind==='mr'||r.kind==='ah';if(pdf&&!pdfToo)continue;
+   for(const a of r.rows)for(const [i,f] of [[5,'pl'],[6,'df']]){const v=a[i];if(!v||v.indexOf(w)<0||skip.includes(v))continue;if(pdf&&String(a[11]||'').split(',').includes(f))continue;if(toks(v).includes(w))return true}}
+  return false}
+ // نوع الغلطة: s إملاء · b حرف مش مقروء · l ترتيب اللام · r محتاج مراجعة · '' مش غلطة قراءة (متتعممش)
+ function kind(a,b,skip){
+  if(!a||!b||a===b||a.length<2)return '';
+  const x=spell(a).replace(/ /g,''),y=spell(b).replace(/ /g,'');
+  if(x===y)return 's';
+  if(badCh(b.replace(/ /g,'')))return '';
+  if(badCh(a.replace(/ /g,'')))return lev(x,y)<=Math.max(2,Math.ceil(y.length/2))&&/[\u0621-\u064a]{2}/.test(a)?'b':'';
+  if(a.length<3||a.split(' ').every(t=>REAL.has(spell(t))))return '';
+  if(srt(x)===srt(y)&&x.replace(/ل/g,'')===y.replace(/ل/g,''))return seen(a,skip,false)?'':'l';
+  if((srt(x)===srt(y)||lev(x,y)<=(y.length>5?2:1))&&!seen(a,skip,true))return 'r';
+  return ''}
+ function pairs(raw,w){
+  const a=toks(raw),b=toks(w);if(!a.length||!b.length)return [];
+  if(a.length===b.length)return a.map((t,i)=>[t,b[i]]).filter(p=>p[0]!==p[1]);
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  const p=a.slice(i,a.length-j),q=b.slice(i,b.length-j);
+  return p.length&&q.length&&p.length<=4?[[p.join(' '),q.join(' ')]]:[]}
+ function learnWords(W,raw,w,old){
+  const has=' '+clean(w)+' ',rs=' '+clean(raw)+' ';
+  for(const k in W)if(rs.includes(' '+k+' ')&&!has.includes(' '+W[k][0]+' '))delete W[k];
+  for(const [p,q] of pairs(raw,w)){const t=kind(p,q,[raw,w,old]);if(!t)continue;for(const k in W)if(W[k][0]===p)W[k]=[q,W[k][1]];delete W[q];W[p]=[q,t]}}
+ let sA=null,sW=null,FX={},W={},IX={};
+ function load(){const a=localStorage.getItem(KA)||'{}',b=localStorage.getItem(KW)||'{}';if(a===sA&&b===sW)return;sA=a;sW=b;FX=rd(KA);W=rd(KW);IX={};
+  for(const k in FX){const i=k.indexOf('|'),f=k.slice(0,i);if(!isName(f))continue;const v=FX[k];for(const n of [norm(k.slice(i+1)),norm(v)])if(n.length>=3)IX[n]=v}}
+ function words(v){
+  const t=toks(v),o=[];let ch=false,rev=false;
+  for(let i=0;i<t.length;){let hit=0;for(let n=Math.min(4,t.length-i);n>0&&!hit;n--){const x=W[t.slice(i,i+n).join(' ')];if(x){o.push(x[0]);hit=n;ch=true;if(x[1]==='r'||x[1]==='b')rev=true}}if(hit)i+=hit;else o.push(t[i++])}
+  return ch?{v:o.join(' '),sure:false,rev}:null}
+ // sure: نفس الاسم اللي اتصحح قبل كده · rev: كلمة منه بس اتصححت ومحتاجة نظرة
+ function find(f,v){
+  try{load()}catch(e){return null}
+  let x=FX[f+'|'+v];if(x)return {v:x,sure:true,rev:false};
+  if(!isName(f))return null;
+  x=FX[(f==='pl'?'df':'pl')+'|'+v]||IX[norm(v)];if(x)return {v:x,sure:true,rev:false};
+  return words(v)}
+ function learn(f,raw,old,w){
+  if(!raw||!w)return;load();const A=rd(KA),D=rd(KW),k=f+'|'+raw;
+  if(old&&old!==raw&&old!==w||old===raw&&w!==raw)for(const q in A)if(q.indexOf(f+'|')===0&&A[q]===old)A[q]=w;
+  delete A[k];if(w!==raw)A[k]=w;
+  if(isName(f))learnWords(D,raw,w,old);
+  wr(KA,A);wr(KW,D);
+  if(w===raw){const h=find(f,raw);if(h&&h.v!==raw){A[k]=raw;wr(KA,A)}}}
+ // أول مرة: نتعلم الكلمات من التصحيحات القديمة المحفوظة
+ function seed(){try{if(localStorage.getItem(KW)!==null)return;const A=rd(KA),D={};for(const k in A){const i=k.indexOf('|');if(isName(k.slice(0,i)))learnWords(D,k.slice(i+1),A[k],'')}wr(KW,D)}catch(e){console.error(e)}}
+ let te=null,tt=0;
+ function toast(m){if(!te){te=document.createElement('div');te.dir='rtl';te.id='nfToast';te.setAttribute('role','status');te.style.cssText='position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:9998;background:#12263F;color:#fff;padding:9px 16px;border-radius:12px;font:700 .85rem DigAng,HD,Cairo,sans-serif;max-width:90vw;text-align:center;pointer-events:none';document.body.appendChild(te)}te.textContent=m;te.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{te.hidden=true},3500)}
+ return {find,learn,seed,toast};
+})();
+if(window.GS&&window.GS.ready)window.GS.ready.then(function(){window.NF.seed()});
 window.GS.ready.then(function(){try{window.GS.applyAll()}catch(e){console.error(e)}});
 </script>
 <script>
