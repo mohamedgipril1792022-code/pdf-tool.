@@ -434,7 +434,7 @@ body.tcol #tabs:hover button{font-size:.95rem;gap:12px;justify-content:flex-star
 <button role="tab" data-k="ag" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>الأجندة</button>
 <button role="tab" data-k="tools" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/></svg>أدوات</button>
 </div>
-<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٥ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٨</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
+<div id="verBar" dir="rtl" aria-label="رقم الإصدار"><span class="ttl" id="vbT"><svg viewBox="0 0 40 40" width="26" height="26" style="vertical-align:middle;margin-inline-end:8px;border-radius:8px"><rect width="40" height="40" fill="#12263F" stroke="#C9A24B" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#C9A24B">PDF</text></svg><span id="vbTx">pdf tools</span></span><span class="vb"><b id="vbN" role="button" tabindex="0" title="تاريخ الإصدار" data-rel="٢٥ ديسمبر ٢٠٢٦" style="cursor:pointer;text-decoration:underline dotted">النسخة ٢٢٩</b><button type="button" id="vbU" title="دوّر على نسخة أحدث وحدّث البرنامج" aria-label="تحديث البرنامج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg></button><i>·</i><span id="vbD"></span></span><span class="bk"><button type="button" id="bkT">🌓 المظهر: تلقائي</button><button type="button" id="bkS">💾 نسخة احتياطية</button><button type="button" id="bkD">🩺 تقرير مشكلة</button><button type="button" id="bkC">🧹 تنظيف القديم</button><button type="button" id="bkR">♻️ استرجاع</button><button type="button" id="bkW">📥 تثبيت قارئ ويندوز على جهاز تاني</button><input type="file" id="bkF" accept=".json,.tsbk,application/json" hidden></span><button type="button" class="mb" id="vbM" aria-label="القائمة">⋮</button></div>
 <div id="sub" hidden></div>
 <div id="views">
 <iframe data-k="mf" title="المفوضين"></iframe>
@@ -1170,11 +1170,18 @@ let EDIT=[];
 // ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
-function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v);if(!(x&&x.sure)&&!OKS[f+'|'+v]){const e=parent.NF.xl(f,v,r.no,r.yr,!!g);if(e){r.__x[f]=e;if(e.v)x=e;else x={v:x?x.v:v,sure:false,rev:true};xlTell()}else delete r.__x[f]}else delete r.__x[f]}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__x={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// الأسماء اللي اتاخدت من رول الإكسيل: رسالة بالعدد وحفظ، وإعادة مطابقة لما رول إكسيل يتضاف بعد الـ PDF
+let _xt=null,_xl='';
+function xlTell(){clearTimeout(_xt);_xt=setTimeout(()=>{let n=0,c=0;const fs=new Map();for(const F of state.files)for(const r of F.rows)for(const f in (r.__x||{})){const e=r.__x[f];if(e.conf&&r.fl&&r.fl[f])c++;else if(e.v&&r.__o[f]!==e.v&&r[f]===e.v){n++;fs.set(F.name,r)}}
+ const k=n+'|'+c+'|'+state.files.map(F=>F.name).join('|');if(k===_xl||!(n||c))return;_xl=k;fs.forEach((r,nm)=>{delete _gsSig[nm];gsTouch(r)});
+ if(window.__GSP)return;const T=[];if(n)T.push('اتاخد من رول الإكسيل '+toAr(n)+(n>2&&n<11?' أسماء':' اسم'));if(c)T.push('مختلف عن الإكسيل: '+toAr(c)+'، راجع الأصفر');try{parent.NF.toast(T.join(' · '))}catch(e){}},400)}
+try{if(!window.__GSP&&parent.GS){let ver=parent.NF.xlVer(),tm=null;const chk=()=>{const v=parent.NF.xlVer();if(v===ver)return;if(EDC){clearTimeout(tm);tm=setTimeout(chk,2000);return}ver=v;let ch=false;for(const F of state.files)for(const r of F.rows)if(r.__o)for(const f of ['pl','df'])if(r.__o[f]!==undefined&&r[f]===r.__a[f]){const b=r[f]+(r.fl&&r.fl[f]);fxOne(r,f);if(b!==r[f]+(r.fl&&r.fl[f]))ch=true}if(ch)build()};parent.GS.on(chk)}}catch(e){console.error(e)}
 // بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
 function fxCommit(now){const E=EDC;if(!E)return;edPaint();const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0)return;try{gsTouch(r,now)}catch(_){}if(!FXF[f]||!r.__o||r.__o[f]===undefined){E.v0=w;return}E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
- try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ {const e=r.__x&&r.__x[f];if(e&&e.conf&&w===e.e){try{P.NF.takeXl(r.no,r.yr,f,o);P.NF.toast('✓ اتحفظ اسم الإكسيل للدعوى دي')}catch(x){}return}}
+ try{P.NF.learn(f,o,v0,w);if(w===o&&r.__x&&r.__x[f])P.NF.keep(f,o);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
  if(f!=='pl'&&f!=='df')return;let n=0;
  document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=EDIT[+c.dataset.e],g=c.dataset.k;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
  try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
@@ -1247,7 +1254,7 @@ const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
 function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
-function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
+function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه')+(r.__x&&r.__x[f]&&r.__x[f].e!==r[f]?'<br>في الإكسيل: <b>'+es(r.__x[f].e)+'</b> <button type="button" id="edxl" style="padding:4px 12px;min-height:34px;font-size:.85rem;background:#C9A24B;color:#12263F">خد ده</button>':'');d.hidden=false;const xb=$('edxl');if(xb)xb.onclick=()=>{if(!EDC)return;$('edta').value=r.__x[f].e;$('edta').dispatchEvent(new Event('input'));edPaint()}}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
 function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
@@ -1794,7 +1801,7 @@ const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
 function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
-function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
+function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه')+(r.__x&&r.__x[f]&&r.__x[f].e!==r[f]?'<br>في الإكسيل: <b>'+es(r.__x[f].e)+'</b> <button type="button" id="edxl" style="padding:4px 12px;min-height:34px;font-size:.85rem;background:#C9A24B;color:#12263F">خد ده</button>':'');d.hidden=false;const xb=$('edxl');if(xb)xb.onclick=()=>{if(!EDC)return;$('edta').value=r.__x[f].e;$('edta').dispatchEvent(new Event('input'));edPaint()}}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
 function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
@@ -2082,11 +2089,18 @@ const dcell=v=>isDate(v)?'<bdi dir="ltr">'+esc(v)+'</bdi>':esc(v);
 // ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
-function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v);if(!(x&&x.sure)&&!OKS[f+'|'+v]){const e=parent.NF.xl(f,v,r.no,r.yr,!!g);if(e){r.__x[f]=e;if(e.v)x=e;else x={v:x?x.v:v,sure:false,rev:true};xlTell()}else delete r.__x[f]}else delete r.__x[f]}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__x={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// الأسماء اللي اتاخدت من رول الإكسيل: رسالة بالعدد وحفظ، وإعادة مطابقة لما رول إكسيل يتضاف بعد الـ PDF
+let _xt=null,_xl='';
+function xlTell(){clearTimeout(_xt);_xt=setTimeout(()=>{let n=0,c=0;const fs=new Map();for(const F of state.files)for(const r of F.rows)for(const f in (r.__x||{})){const e=r.__x[f];if(e.conf&&r.fl&&r.fl[f])c++;else if(e.v&&r.__o[f]!==e.v&&r[f]===e.v){n++;fs.set(F.name,r)}}
+ const k=n+'|'+c+'|'+state.files.map(F=>F.name).join('|');if(k===_xl||!(n||c))return;_xl=k;fs.forEach((r,nm)=>{delete _gsSig[nm];gsTouch(r)});
+ if(window.__GSP)return;const T=[];if(n)T.push('اتاخد من رول الإكسيل '+toAr(n)+(n>2&&n<11?' أسماء':' اسم'));if(c)T.push('مختلف عن الإكسيل: '+toAr(c)+'، راجع الأصفر');try{parent.NF.toast(T.join(' · '))}catch(e){}},400)}
+try{if(!window.__GSP&&parent.GS){let ver=parent.NF.xlVer(),tm=null;const chk=()=>{const v=parent.NF.xlVer();if(v===ver)return;if(EDC){clearTimeout(tm);tm=setTimeout(chk,2000);return}ver=v;let ch=false;for(const F of state.files)for(const r of F.rows)if(r.__o)for(const f of ['pl','df'])if(r.__o[f]!==undefined&&r[f]===r.__a[f]){const b=r[f]+(r.fl&&r.fl[f]);fxOne(r,f);if(b!==r[f]+(r.fl&&r.fl[f]))ch=true}if(ch)build()};parent.GS.on(chk)}}catch(e){console.error(e)}
 // بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
 function fxCommit(now){const E=EDC;if(!E)return;edPaint();const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0)return;try{gsTouch(r,now)}catch(_){}if(!FXF[f]||!r.__o||r.__o[f]===undefined){E.v0=w;return}E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
- try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ {const e=r.__x&&r.__x[f];if(e&&e.conf&&w===e.e){try{P.NF.takeXl(r.no,r.yr,f,o);P.NF.toast('✓ اتحفظ اسم الإكسيل للدعوى دي')}catch(x){}return}}
+ try{P.NF.learn(f,o,v0,w);if(w===o&&r.__x&&r.__x[f])P.NF.keep(f,o);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
  if(f!=='pl'&&f!=='df')return;let n=0;
  document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=rowOf(c),g=c.dataset.f;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
  try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
@@ -2704,7 +2718,7 @@ const SER=(r,i)=>r.ser!==undefined?r.ser:i+1;
 const FLD={note:'ملاحظات',ser:'المسلسل',m:'الرول',no:'رقم الدعوى',yr:'السنة القضائية',pl:'المدعي',df:'المدعي عليه',dec:'القرار',prev:'الجلسة السابقة',next:'الجلسة القادمة'};
 let EDC=null;
 function closeEd(){fxCommit();try{$('edinf').hidden=true}catch(e){}if(EDC&&EDC.c)EDC.c.classList.remove('act');EDC=null;$('edbox').hidden=true;$('orig').hidden=true}
-function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه');d.hidden=false}
+function infUpd(){const d=$('edinf');if(!d)return;if(!EDC||!FXF.pl||!('pl' in EDC.row)){if(d)d.hidden=true;return}const r=EDC.row,f=EDC.f,es=s=>String(s==null?'':s).replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]));const fl=[...document.querySelectorAll('#scaler td.ed.flag')];const i=fl.indexOf(EDC.c);const cnt=fl.length?(i>=0?'<b style="color:#C9A24B">'+(i+1)+' من '+fl.length+'</b> محتاج تصحيح · ':'<b style="color:#C9A24B">'+fl.length+'</b> محتاج تصحيح · '):'';const o=(r.__o&&r.__o[f]!==undefined&&r.__o[f]!==r[f])?' <s style="color:#ff9b9b">'+es(r.__o[f])+'</s>':'';const nm=(k,l)=>l+': '+(k===f?'<b style="color:#C9A24B">'+es(r[k])+'</b>'+o:es(r[k]));d.innerHTML=cnt+'دعوى <b>'+es(r.no)+(r.yr?' / '+es(r.yr):'')+'</b> · رول '+es(r.m)+'<br>'+nm('pl','المدعي')+'<br>'+nm('df','المدعى عليه')+(r.__x&&r.__x[f]&&r.__x[f].e!==r[f]?'<br>في الإكسيل: <b>'+es(r.__x[f].e)+'</b> <button type="button" id="edxl" style="padding:4px 12px;min-height:34px;font-size:.85rem;background:#C9A24B;color:#12263F">خد ده</button>':'');d.hidden=false;const xb=$('edxl');if(xb)xb.onclick=()=>{if(!EDC)return;$('edta').value=r.__x[f].e;$('edta').dispatchEvent(new Event('input'));edPaint()}}
 function okVis(){const b=$('edok');if(b)b.hidden=!(EDC&&EDC.row.fl&&EDC.row.fl[EDC.f])}
 function okSave(){if(!EDC)return;const r=EDC.row,f=EDC.f;if(!r.fl||!r.fl[f])return;const o=(r.__o&&r.__o[f]!==undefined)?r.__o[f]:r[f];OKS=okLd();OKS[f+'|'+o]=1;try{localStorage.setItem(OKK,JSON.stringify(OKS))}catch(e){}if(r[f]!==o)try{parent.NF.learn(f,o,r[f],r[f])}catch(_){}r.fl[f]=false;if(r.__f0)r.__f0[f]=false;EDC.c.classList.remove('flag');try{gsTouch(r)}catch(_){}try{parent.GS&&parent.GS.applyOk&&parent.GS.applyOk(f,o)}catch(_){}doneNext()}
 function openEd(c,row,f){
@@ -3040,11 +3054,18 @@ const dcell=v=>isDate(v)?'<bdi dir="ltr">'+esc(v)+'</bdi>':esc(v);
 // ===== حفظ التصحيحات: أي اسم بتعدّله بيتحفظ ويتطبق تلقائي لو ظهر تاني (المنطق في NF في الصفحة الأم) =====
 const FXF={pl:1,df:1,dec:1,note:1};
 const OKK='ok_all';const okLd=()=>{try{return JSON.parse(localStorage.getItem(OKK)||'{}')}catch(e){return{}}};let OKS=okLd();window.addEventListener('storage',e=>{if(e.key===OKK)OKS=okLd()});
-function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v)}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
-function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+function fxOne(r,f){const v=r.__o[f],g=r.__g[f];let x=null;try{x=parent.NF&&parent.NF.find(f,v);if(!(x&&x.sure)&&!OKS[f+'|'+v]){const e=parent.NF.xl(f,v,r.no,r.yr,!!g);if(e){r.__x[f]=e;if(e.v)x=e;else x={v:x?x.v:v,sure:false,rev:true};xlTell()}else delete r.__x[f]}else delete r.__x[f]}catch(e){}r[f]=x?x.v:v;r.__a[f]=r[f];if(!r.fl||g===undefined)return;let z=!!g;if(x&&x.sure)z=false;else if(x&&x.rev)z=true;if(OKS[f+'|'+v])z=false;r.fl[f]=z;r.__f0[f]=x&&x.sure?!!g:z}
+function fxApply(r){if(r.__o)return;r.__o={};r.__a={};r.__x={};r.__g=r.fl?Object.assign({},r.fl):{};r.__f0=Object.assign({},r.__g);for(const f in FXF){const v=r[f];if(typeof v!=='string'||!v)continue;r.__o[f]=v;fxOne(r,f)}}
+// الأسماء اللي اتاخدت من رول الإكسيل: رسالة بالعدد وحفظ، وإعادة مطابقة لما رول إكسيل يتضاف بعد الـ PDF
+let _xt=null,_xl='';
+function xlTell(){clearTimeout(_xt);_xt=setTimeout(()=>{let n=0,c=0;const fs=new Map();for(const F of state.files)for(const r of F.rows)for(const f in (r.__x||{})){const e=r.__x[f];if(e.conf&&r.fl&&r.fl[f])c++;else if(e.v&&r.__o[f]!==e.v&&r[f]===e.v){n++;fs.set(F.name,r)}}
+ const k=n+'|'+c+'|'+state.files.map(F=>F.name).join('|');if(k===_xl||!(n||c))return;_xl=k;fs.forEach((r,nm)=>{delete _gsSig[nm];gsTouch(r)});
+ if(window.__GSP)return;const T=[];if(n)T.push('اتاخد من رول الإكسيل '+toAr(n)+(n>2&&n<11?' أسماء':' اسم'));if(c)T.push('مختلف عن الإكسيل: '+toAr(c)+'، راجع الأصفر');try{parent.NF.toast(T.join(' · '))}catch(e){}},400)}
+try{if(!window.__GSP&&parent.GS){let ver=parent.NF.xlVer(),tm=null;const chk=()=>{const v=parent.NF.xlVer();if(v===ver)return;if(EDC){clearTimeout(tm);tm=setTimeout(chk,2000);return}ver=v;let ch=false;for(const F of state.files)for(const r of F.rows)if(r.__o)for(const f of ['pl','df'])if(r.__o[f]!==undefined&&r[f]===r.__a[f]){const b=r[f]+(r.fl&&r.fl[f]);fxOne(r,f);if(b!==r[f]+(r.fl&&r.fl[f]))ch=true}if(ch)build()};parent.GS.on(chk)}}catch(e){console.error(e)}
 // بيتنفذ لما تخلص الاسم (مش مع كل حرف): يحفظ التصحيح ويطبقه على باقي الرول المفتوح والرولات المحفوظة
 function fxCommit(now){const E=EDC;if(!E)return;edPaint();const r=E.row,f=E.f,w=r[f],v0=E.v0;if(w===v0)return;try{gsTouch(r,now)}catch(_){}if(!FXF[f]||!r.__o||r.__o[f]===undefined){E.v0=w;return}E.v0=w;if(!w)return;const o=r.__o[f],P=parent;
- try{P.NF.learn(f,o,v0,w);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
+ {const e=r.__x&&r.__x[f];if(e&&e.conf&&w===e.e){try{P.NF.takeXl(r.no,r.yr,f,o);P.NF.toast('✓ اتحفظ اسم الإكسيل للدعوى دي')}catch(x){}return}}
+ try{P.NF.learn(f,o,v0,w);if(w===o&&r.__x&&r.__x[f])P.NF.keep(f,o);if(P.GS&&P.GS.applyFix){P.GS.applyFix(f,o,w);if(v0&&v0!==o)P.GS.applyFix(f,v0,w)}}catch(e){console.error(e)}
  if(f!=='pl'&&f!=='df')return;let n=0;
  document.querySelectorAll('#scaler td.ed').forEach(c=>{const q=rowOf(c),g=c.dataset.f;if(!q||q===r||(g!=='pl'&&g!=='df')||!q.__o||q.__o[g]===undefined||q[g]!==q.__a[g])return;const b=q[g];fxOne(q,g);c.classList.toggle('flag',!!(q.fl&&q.fl[g]));if(q[g]!==b){c.textContent=q[g];n++;if(q.file)delete _gsSig[q.file.name];try{gsTouch(q)}catch(_){}}});
  try{P.NF.toast('✓ اتحفظ، وهيتكتب كده كل مرة'+(n?' — واتصلّح في '+(n===1?'خانة':n===2?'خانتين':toAr(n)+(n<11?' خانات':' خانة'))+' كمان':''))}catch(e){}}
@@ -6018,10 +6039,10 @@ $('fmh').addEventListener('change',async e=>{
  }catch(err){m.textContent='حصل خطأ: '+(err.message||err)}
 });
 $('cmh').addEventListener('click',async()=>{if(!confirm('تمسح ملف المحال المحفوظ؟'))return;await MH.clear();MH.set(null);MH.info();if($('q').value.trim())search()});
-function mhBlock(h,n,y,force){
+function mhBlock(h,n,y,force,cap){
  if(!MH.map)return force?'<span class="hint">ملف المحال مش محفوظ — ارفعه من «الرولات المضافة ← المحال».</span>':'';
  if(!h.length)return force?'<span class="hint">دعوى '+esc(toAr(n))+(y?' / '+esc(toAr(y)):'')+' غير موجودة في المحال.</span>':'';
- return h.slice(0,20).map(x=>'<div style="border:1.5px solid var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:8px"><b>محالة — دعوى '+esc(toAr(x.no))+' / '+esc(toAr(x.ny))+'</b><br>من <b>'+esc(x.src)+'</b> · رقم قديم '+esc(toAr(x.on))+' / '+esc(toAr(x.oy))+' · ورود '+dB(toAr(x.d))+(x.c?' · الدائرة '+esc(toAr(x.c)):'')+'</div>').join('')}
+ return h.slice(0,cap||20).map(x=>'<div style="border:1.5px solid var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:8px"><b>محالة — دعوى '+esc(toAr(x.no))+' / '+esc(toAr(x.ny))+'</b>'+(x.pl?'<br>'+esc(x.pl)+(x.df?' ضد '+esc(x.df):''):'')+'<br>من <b>'+esc(x.src)+'</b> · رقم قديم '+esc(toAr(x.on))+' / '+esc(toAr(x.oy))+' · ورود '+dB(toAr(x.d))+(x.c?' · الدائرة '+esc(toAr(x.c)):'')+'</div>').join('')}
 MH.load();
 window.addEventListener('message',e=>{if(e.data==='open-mh'){const p=$('rollsP');if(p&&p.hidden)$('tgr').click();const b=document.querySelector('.tabs button[data-t="mh"]');if(b)b.click();$('mmh').scrollIntoView({block:'center'})}});
 
@@ -6064,7 +6085,10 @@ function search(){
  }else{words=nz(q0).split(' ').filter(Boolean);y=qy0.replace(/\D/g,'');if(!words.length){o.innerHTML='<span class="err">اكتب الاسم أو جزء منه.</span>';return}}
  const mhH=mode==='no'?MH.find(n,y):[];
  const tgB=mode==='no'?tgBlock(TG.find(n,y)):'';
- if(scope==='mh'){o.innerHTML=mode!=='no'?'<span class="hint">المحال بيتدوّر فيه برقم الدعوى بس.</span>':mhBlock(mhH,n,y,true);return}
+ // سجل الوارد مفيهوش أسماء: الاسم بيجيب رقم الدعوى من الرولات المحفوظة، والرقم بيجيب بياناتها من المحال
+ const mhNm=ok=>{const seen=new Set(),out=[];if(!MH.map)return out;for(const rec of G.all()){const pdf=isPdf(rec.kind);for(const r of rec.rows){const a=String(toEn(r[3])).replace(/^0+/,''),b=String(toEn(r[4])),k=a+'/'+b;if(seen.has(k))continue;const x=MH.map.get(k);if(!x||y&&!(b===y||b.endsWith(y)||y.endsWith(b))||!parent.NF.match(words,r[5],r[6],pdf))continue;seen.add(k);out.push(Object.assign({},x,{pl:r[5],df:r[6]}))}}return out.sort((p,q)=>String(q.d).localeCompare(String(p.d)))};
+ if(scope==='mh'){if(mode==='no'||!MH.map){o.innerHTML=mhBlock(mhH,n,y,true);return}
+  const h=mhNm();o.innerHTML=(h.length?'<p class="hint ok">'+toAr(h.length)+' دعوى محالة'+(h.length>100?' — ظاهر أول ١٠٠، اكتب باقي الاسم أو السنة':'')+'</p>'+mhBlock(h,'','',true,100):'<span class="hint">مفيش دعوى محالة بالاسم ده في الرولات المحفوظة.</span>')+'<p class="hint">سجل الوارد مفيهوش أسماء، فالاسم بيتجاب من الرولات المحفوظة. الدعوى اللي لسه ماجتش في رول دوّر عليها برقمها.</p>';return}
  const hits=[],seenH=new Set();let fuzzy=0;
  for(const rec of G.all()){
   const pdf=isPdf(rec.kind);
@@ -6123,7 +6147,7 @@ function search(){
   return `<details class="gd"><summary><b>${esc(toAr(last.no))} / ${esc(toAr(last.yr))}</b> — ${esc(ref.pl||'')}${ref.df?' ضد '+esc(ref.df):''} <span class="hint">(${toAr(g.length)} ظهور — آخرها ${dTxt(last.d)})</span></summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${inner}</div></details>`;
  }).join('');
  const pdfNote=hits.some(h=>isPdf(h.k))?'<p class="hint">نتائج الـ PDF قراءتها تقريبية وممكن يكون فيها أخطاء'+(fuzzy?'، وفيه '+toAr(fuzzy)+' نتيجة ب'+(mode==='no'?'رقم':'اسم')+' قريب (علامة ≈)':'')+'.</p>':'';
- o.innerHTML=tgB+(scope==='all'?mhBlock(mhH,n,y,false):'')+(groups.length>1?`<p class="hint ok">${toAr(total)} دعوى${total>groups.length?' — ظاهر أحدث '+toAr(groups.length)+'، اكتب باقي الاسم أو السنة عشان تضيّق البحث':''}</p>`:'')+pdfNote+gHtml;
+ o.innerHTML=tgB+(scope==='all'?mhBlock(mode==='no'?mhH:total<=5?mhNm():[],n,y,false):'')+(groups.length>1?`<p class="hint ok">${toAr(total)} دعوى${total>groups.length?' — ظاهر أحدث '+toAr(groups.length)+'، اكتب باقي الاسم أو السنة عشان تضيّق البحث':''}</p>`:'')+pdfNote+gHtml;
  o._hits=hits;
 }
 function setAct(h,v){
@@ -7694,7 +7718,33 @@ window.NF=(function(){
   let best=0;for(const [f,r] of [['pl',pl],['df',df]]){if(!r)continue;const t=[r];if(pdf){const x=find(f,r);if(x&&x.v!==r)t.push(x.v)}
    for(const v of t){const hay=nz(v),tk=hay.split(' ');let ap=false;if(words.every(w=>{if(hay.includes(w))return true;if(pdf&&w.length>=5&&tk.some(x=>x.length===w.length&&ham(x,w)===1)){ap=true;return true}return false}))best=Math.max(best,ap?1:2)}}
   return best}
- return {find,learn,seed,toast,nz,match};
+ // ===== الاسم من رول الإكسيل (٢٢٩): نفس رقم الدعوى والسنة. أسماء الإكسيل مكتوبة مش مقروءة، بس الرقم نفسه ممكن يتقري غلط، فلازم الاسمين يبقوا قريبين
+ let xv='',XL=new Map();
+ const xlVer=()=>((window.GS&&window.GS.all())||[]).filter(r=>r.kind==='xm'||r.kind==='xa').map(r=>r.id+':'+r.at).sort().join('|');
+ const xkey=(n,y)=>toEn(n==null?'':n).replace(/\D/g,'').replace(/^0+/,'')+'/'+toEn(y==null?'':y).replace(/\D/g,'');
+ function xlLoad(){const v=xlVer();if(v===xv)return;xv=v;XL=new Map();const dk=d=>{const m=toEn(d||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?+m[3]*10000+ +m[2]*100+ +m[1]:0};
+  for(const r of window.GS.all()){if(r.kind!=='xm'&&r.kind!=='xa')continue;for(const a of r.rows){const k=xkey(a[3],a[4]);if(k[0]==='/'||k.endsWith('/'))continue;const d=dk(a[0]||r.date),o=XL.get(k)||{};for(const [i,f] of [[5,'pl'],[6,'df']]){const t=clean(a[i]);if(t&&(!o[f]||d>=o[f].d))o[f]={v:t,d}}XL.set(k,o)}}}
+ const real=t=>REAL.has(t)||/^عبد./.test(t)&&REAL.has(t.slice(3));
+ // v: الاسم اللي يتكتب (null = سيب المقروء) · conf: الاسمين مختلفين ومحتاج نظرة · e: اسم الإكسيل
+ function xl(f,raw,no,yr,flagged){
+  if(!isName(f)||!raw)return null;xlLoad();const o=XL.get(xkey(no,yr));if(!o||!o[f])return null;const e=o[f].v;if(e===raw||rd('xl_take')[xkey(no,yr)+'|'+f]===raw)return {v:e,e,sure:true};
+  const tk=s=>nz(s).replace(/[^\u0621-\u064a\ufffd ]/g,' ').split(' ').filter(t=>t&&!/^واخر(ين|ون|ي|يات)?$/.test(t)),A=tk(raw),B=tk(e),a=A.join(''),b=B.join('');if(!b)return null;
+  const take=(sure,rev)=>({v:e,e,sure,rev:!!rev});
+  const bare=s=>spell(s).replace(/ واخر(ين|ون|ي|يات)?$/,'').replace(/[^\u0621-\u064a]/g,'');
+  if(a===b)return flagged||bare(raw)!==bare(e)?take(true):null;
+  const sim=1-lev(a,b)/Math.max(a.length,b.length);
+  if(f==='df')return flagged&&sim>=.6?take(true):null;
+  const sub=(p,q,h)=>p.length&&p.every(t=>q.some(u=>h?lev(t,u)<=1:t===u));
+  if(sub(A,B)||sub(B,A))return flagged?take(true):null;
+  const other=A.some(t=>real(t)&&!B.includes(t));
+  if(sim>=.6){if(flagged)return take(!other,other);if(!other&&A.length===B.length)return take(false)}
+  else if(!flagged&&(sub(A,B,1)||sub(B,A,1)))return null;
+  return {v:null,e,conf:true}}
+ // اختار اسم الإكسيل المختلف: للقضية دي بس، من غير ما يتعمّم على نفس الاسم في قضايا تانية
+ function takeXl(no,yr,f,raw){const T=rd('xl_take');T[xkey(no,yr)+'|'+f]=raw;wr('xl_take',T)}
+ // رجّع الاسم للمقروء بإيده: مايتبدّلش تاني
+ function keep(f,raw){const A=rd(KA);if(A[f+'|'+raw]===raw)return;A[f+'|'+raw]=raw;wr(KA,A)}
+ return {find,learn,seed,toast,nz,match,xl,xlVer,keep,takeXl};
 })();
 if(window.GS&&window.GS.ready)window.GS.ready.then(function(){window.NF.seed()});
 window.GS.ready.then(function(){try{window.GS.applyAll()}catch(e){console.error(e)}});
